@@ -2,6 +2,8 @@
 
 A Retrieval-Augmented Generation (RAG) application that enables Wisconsin law enforcement officers to query state statutes, case law, and department policies through a conversational chat interface.
 
+
+# Demo Video ↓
 [![Demo video](https://img.youtube.com/vi/1F9aKxEJcyU/maxresdefault.jpg)](https://youtu.be/1F9aKxEJcyU)
 
 ---
