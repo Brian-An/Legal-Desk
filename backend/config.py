@@ -1,6 +1,9 @@
-from typing import List
+from typing import List, Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings
+
+ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 
 
 class Settings(BaseSettings):
@@ -14,7 +17,9 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
 
     # LLM Settings
-    LLM_MODEL: str = "gpt-3.5-turbo"
+    LLM_MODEL: str = "gpt-6-luna"
+    LLM_REASONING_EFFORT: ReasoningEffort = "low"
+    LLM_MAX_COMPLETION_TOKENS: int = Field(default=1536, gt=0)
     LLM_TEMPERATURE: float = 0.3
     EMBEDDING_MODEL: str = "text-embedding-3-small"
 

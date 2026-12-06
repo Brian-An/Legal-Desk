@@ -4,7 +4,6 @@ import type {
   ChatResponse,
   SearchRequest,
   SearchResponse,
-  HealthResponse,
 } from "./types";
 
 class APIError extends Error {
@@ -44,7 +43,4 @@ export const api = {
     });
   },
 
-  health(): Promise<HealthResponse> {
-    return request<HealthResponse>("/health");
-  },
 };

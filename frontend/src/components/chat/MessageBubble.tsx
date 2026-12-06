@@ -1,104 +1,96 @@
 "use client";
 
-import { User, Bot } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import type { Message } from "@/lib/types";
 import { CitationCard } from "./CitationCard";
 import { ConfidenceBadge } from "./ConfidenceBadge";
+import { InlineCitation } from "./InlineCitation";
 import { FlagBanner } from "./FlagBanner";
 import { ExportButton } from "./ExportButton";
 
 interface MessageBubbleProps {
   message: Message;
   query?: string;
+  onRetry?: () => void;
 }
 
-export function MessageBubble({ message, query }: MessageBubbleProps) {
-  const isUser = message.role === "user";
+export function MessageBubble({ message, query, onRetry }: MessageBubbleProps) {
   const time = new Date(message.timestamp).toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
   });
 
+  if (message.role === "user") {
+    return (
+      <article className="user-message" aria-label="Your question">
+        <div className="message-meta">You <time>{time}</time></div>
+        <div className="question-bubble">{message.content}</div>
+      </article>
+    );
+  }
+
+  if (message.failed) {
+    return (
+      <div className="request-error">
+        <AlertCircle size={20} aria-hidden="true" />
+        <p role="alert">{message.content}</p>
+        {onRetry && <button type="button" onClick={onRetry} className="utility-button">Retry</button>}
+      </div>
+    );
+  }
+
+  const { disclaimer, sources, answer_paragraphs: paragraphs, evidence_status: evidenceStatus } = message;
+  const sourcesById = new Map(sources?.map((source, index) => [source.chunk_id, { source, number: index + 1 }]));
+  const showEvidenceNotice = evidenceStatus === "partial";
+  const flags = message.flags && evidenceStatus
+    ? { ...message.flags, LOW_CONFIDENCE: false }
+    : message.flags;
+  const content = disclaimer && message.content.endsWith(disclaimer)
+    ? message.content.slice(0, -disclaimer.length).trimEnd()
+    : message.content;
+
   return (
-    <div
-      className={`flex gap-3 animate-fade-in ${isUser ? "flex-row-reverse" : ""}`}
-    >
-      {/* Avatar */}
-      <div
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-        style={{
-          background: isUser ? "var(--accent-primary)" : "var(--border-medium)",
-        }}
-      >
-        {isUser ? <User size={16} /> : <Bot size={16} />}
+    <article className="assistant-message" aria-label="Research answer">
+      <header className="answer-header">
+        <h2>Research answer</h2>
+        <time>{time}</time>
+      </header>
+      {flags && <FlagBanner flags={flags} />}
+      {showEvidenceNotice && (
+        <p className="evidence-notice">The available sources only cover part of this question.</p>
+      )}
+      <div className="answer-content">
+        {paragraphs?.length
+          ? paragraphs.map(({ text, citations }) => (
+            <p key={JSON.stringify([text, citations])}>
+              {text}
+              {citations.map(({ chunk_id, quote }) => {
+                const match = sourcesById.get(chunk_id);
+                return match && (
+                  <InlineCitation key={JSON.stringify([chunk_id, quote])} {...match} quote={quote} query={query} />
+                );
+              })}
+            </p>
+          ))
+          : content}
       </div>
-
-      {/* Message content */}
-      <div
-        className={`flex max-w-[80%] flex-col gap-2 ${isUser ? "items-end" : "items-start"}`}
-      >
-        <div
-          className="px-4 py-3"
-          style={{
-            background: isUser
-              ? "var(--user-bubble-bg)"
-              : "var(--assistant-bubble-bg)",
-            color: isUser
-              ? "var(--user-bubble-text)"
-              : "var(--assistant-bubble-text)",
-            borderRadius: "var(--radius-card)",
-            fontSize: "var(--font-size-sm)",
-            lineHeight: "1.6",
-          }}
-        >
-          {/* Flags */}
-          {!isUser && message.flags && <FlagBanner flags={message.flags} />}
-
-          {/* Message text */}
-          <div className="whitespace-pre-wrap">{message.content}</div>
-
-          {/* Citations */}
-          {!isUser && message.sources && message.sources.length > 0 && (
-            <div className="mt-3 flex flex-col gap-2">
-              {message.sources.map((source, i) => (
-                <CitationCard key={source.chunk_id || i} source={source} index={i} query={query} />
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Footer: timestamp, confidence, export */}
-        <div
-          className={`flex items-center gap-2 flex-wrap ${isUser ? "flex-row-reverse" : ""}`}
-        >
-          <span
-            className="text-xs"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            {time}
-          </span>
-
-          {!isUser && message.confidence_score !== undefined && (
-            <ConfidenceBadge score={message.confidence_score} />
-          )}
-
-          {!isUser && <ExportButton message={message} />}
-        </div>
-
-        {/* Disclaimer */}
-        {!isUser && message.disclaimer && (
-          <p
-            className="text-xs italic mt-1"
-            style={{
-              color: "var(--text-secondary)",
-              fontSize: "var(--font-size-sm)",
-              opacity: 0.7,
-            }}
-          >
-            {message.disclaimer}
-          </p>
-        )}
-      </div>
-    </div>
+      {sources && sources.length > 0 && (
+        <section className="answer-sources">
+          <div className="answer-sources-header">
+            <h3>{paragraphs?.length ? "Sources cited" : "Retrieved sources"}</h3>
+            {!evidenceStatus && message.confidence_score !== undefined && <ConfidenceBadge score={message.confidence_score} />}
+          </div>
+          <div className="source-list">
+            {sources.map((source, index) => (
+              <CitationCard key={source.chunk_id || JSON.stringify([source.source_file, source.title, source.context_header, source.document])} source={source} query={query} number={paragraphs?.length ? index + 1 : undefined} />
+            ))}
+          </div>
+        </section>
+      )}
+      <footer className="answer-footer">
+        <ExportButton message={message} />
+        {disclaimer && <p>{disclaimer}</p>}
+      </footer>
+    </article>
   );
 }

@@ -1,315 +1,189 @@
 "use client";
 
-import { Plus, MessageSquare, Trash2, Menu, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { Menu, PanelLeftClose, PanelLeftOpen, Pin, SquarePen, X } from "lucide-react";
 import { useChatStore } from "@/store/chatStore";
 import { useUIStore } from "@/store/uiStore";
-import { useHealth } from "@/hooks/useHealth";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { FieldModeToggle } from "@/components/common/FieldModeToggle";
+import { APP_NAME } from "@/lib/constants";
 import { groupConversations } from "@/lib/utils";
+import { ChatActions } from "./ChatActions";
+import { ChatDialog } from "./ChatDialog";
+import { OverlayDialog } from "./OverlayDialog";
 
-export function Sidebar() {
-  const conversations = useChatStore((s) => s.conversations);
-  const activeConversationId = useChatStore((s) => s.activeConversationId);
-  const createConversation = useChatStore((s) => s.createConversation);
-  const setActiveConversation = useChatStore((s) => s.setActiveConversation);
-  const deleteConversation = useChatStore((s) => s.deleteConversation);
-  const sidebarOpen = useUIStore((s) => s.sidebarOpen);
-  const setSidebarOpen = useUIStore((s) => s.setSidebarOpen);
-  const health = useHealth();
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-
-  const grouped = groupConversations(conversations);
-
-  const handleNewChat = () => {
-    createConversation();
-    if (!isDesktop) setSidebarOpen(false);
-  };
-
-  const handleSelect = (id: string) => {
-    setActiveConversation(id);
-    if (!isDesktop) setSidebarOpen(false);
-  };
-
-  // Mobile: overlay sidebar
-  if (!isDesktop) {
-    return (
-      <>
-        {/* Hamburger toggle */}
-        <button
-          onClick={() => setSidebarOpen(true)}
-          className="fixed left-3 top-3 z-40 rounded p-2 transition-all duration-200"
-          style={{
-            background: "var(--bg-card)",
-            border: "1px solid var(--border-light)",
-            borderRadius: "var(--radius-button)",
-            color: "var(--text-primary)",
-          }}
-        >
-          <Menu size={20} />
-        </button>
-
-        {/* Overlay */}
-        {sidebarOpen && (
-          <div className="fixed inset-0 z-50">
-            <div
-              className="absolute inset-0 animate-fade-in"
-              style={{ background: "rgba(0, 0, 0, 0.5)" }}
-              onClick={() => setSidebarOpen(false)}
-            />
-            <aside
-              className="absolute left-0 top-0 bottom-0 flex w-72 flex-col overflow-hidden"
-              style={{
-                background: "var(--bg-secondary)",
-                borderRight: "1px solid var(--border-light)",
-                animation: "slideRight 0.3s ease-out forwards",
-              }}
-            >
-              <SidebarContent
-                onNewChat={handleNewChat}
-                onClose={() => setSidebarOpen(false)}
-                health={health}
-                grouped={grouped}
-                activeConversationId={activeConversationId}
-                onSelect={handleSelect}
-                onDelete={deleteConversation}
-              />
-            </aside>
-          </div>
-        )}
-      </>
-    );
-  }
-
-  // Desktop: fixed sidebar
-  if (!sidebarOpen) {
-    return (
-      <aside
-        className="flex h-full w-16 shrink-0 flex-col items-center border-r py-3"
-        style={{
-          background: "var(--bg-secondary)",
-          borderColor: "var(--border-light)",
-        }}
-      >
-        <button
-          onClick={() => setSidebarOpen(true)}
-          className="rounded p-2 transition-all duration-200"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          <Menu size={20} />
-        </button>
-        <button
-          onClick={handleNewChat}
-          className="mt-2 rounded p-2 transition-all duration-200"
-          style={{ color: "var(--accent-primary)" }}
-          title="New chat"
-        >
-          <Plus size={20} />
-        </button>
-      </aside>
-    );
-  }
+export function MobileHistoryButton() {
+  const mobileHistoryOpen = useUIStore((s) => s.mobileHistoryOpen);
+  const setMobileHistoryOpen = useUIStore((s) => s.setMobileHistoryOpen);
 
   return (
-    <aside
-      className="flex h-full w-[280px] shrink-0 flex-col overflow-hidden border-r"
-      style={{
-        background: "var(--bg-secondary)",
-        borderColor: "var(--border-light)",
-      }}
+    <button
+      type="button"
+      className="icon-button mobile-history-button"
+      aria-label="Open chats"
+      aria-haspopup="dialog"
+      aria-expanded={mobileHistoryOpen}
+      onClick={() => setMobileHistoryOpen(true)}
     >
-      <SidebarContent
-        onNewChat={handleNewChat}
-        onClose={() => setSidebarOpen(false)}
-        health={health}
-        grouped={grouped}
-        activeConversationId={activeConversationId}
-        onSelect={handleSelect}
-        onDelete={deleteConversation}
-      />
-    </aside>
+      <Menu size={21} aria-hidden="true" />
+    </button>
   );
 }
 
-function SidebarContent({
-  onNewChat,
-  onClose,
-  health,
-  grouped,
-  activeConversationId,
-  onSelect,
-  onDelete,
-}: {
-  onNewChat: () => void;
-  onClose: () => void;
-  health: ReturnType<typeof useHealth>;
-  grouped: ReturnType<typeof groupConversations>;
-  activeConversationId: string | null;
-  onSelect: (id: string) => void;
-  onDelete: (id: string) => void;
-}) {
+export function Sidebar({ onNewChat }: { onNewChat: () => void }) {
+  const sidebarOpen = useUIStore((s) => s.sidebarOpen);
+  const setSidebarOpen = useUIStore((s) => s.setSidebarOpen);
+  const mobileHistoryOpen = useUIStore((s) => s.mobileHistoryOpen);
+  const setMobileHistoryOpen = useUIStore((s) => s.setMobileHistoryOpen);
+  const closeSourcePanel = useUIStore((s) => s.closeSourcePanel);
+  const setActiveConversation = useChatStore((s) => s.setActiveConversation);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+
+  const startNewChat = () => {
+    closeSourcePanel();
+    setActiveConversation(null);
+    onNewChat();
+  };
+
   return (
     <>
-      {/* Header */}
-      <div
-        className="flex items-center justify-between px-4 py-3 border-b"
-        style={{ borderColor: "var(--border-light)" }}
-      >
-        <div className="flex items-center gap-2">
-          <span
-            className="text-sm font-semibold uppercase"
-            style={{ color: "var(--text-primary)" }}
-          >
-            Chats
-          </span>
-          {health && (
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{
-                background:
-                  health.status === "ok"
-                    ? "var(--color-success)"
-                    : "var(--color-error)",
-              }}
-              title={`Backend: ${health.status} (${health.collection_count} docs)`}
-            />
-          )}
-        </div>
-        <button
-          onClick={onClose}
-          className="rounded p-1 transition-all duration-200"
-          style={{ color: "var(--text-secondary)" }}
-        >
-          <X size={18} />
-        </button>
-      </div>
-
-      {/* New chat button */}
-      <div className="px-3 py-3">
-        <button
-          onClick={onNewChat}
-          className="flex w-full items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-all duration-300 hover:scale-[1.02]"
-          style={{
-            background: "var(--accent-primary)",
-            color: "#ffffff",
-            borderRadius: "var(--radius-button)",
-          }}
-        >
-          <Plus size={16} />
-          New Chat
-        </button>
-      </div>
-
-      {/* Conversation list */}
-      <div className="flex-1 overflow-y-auto px-1 py-2 field-mode-hide">
-        {grouped.today.length === 0 &&
-          grouped.yesterday.length === 0 &&
-          grouped.older.length === 0 && (
-            <p
-              className="px-3 py-4 text-center text-xs"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              No conversations yet
-            </p>
-          )}
-        <ConversationGroup
-          label="Today"
-          items={grouped.today}
-          activeId={activeConversationId}
-          onSelect={onSelect}
-          onDelete={onDelete}
-        />
-        <ConversationGroup
-          label="Yesterday"
-          items={grouped.yesterday}
-          activeId={activeConversationId}
-          onSelect={onSelect}
-          onDelete={onDelete}
-        />
-        <ConversationGroup
-          label="Older"
-          items={grouped.older}
-          activeId={activeConversationId}
-          onSelect={onSelect}
-          onDelete={onDelete}
-        />
-      </div>
-
-      {/* Field mode toggle */}
-      <div
-        className="border-t px-3 py-3"
-        style={{ borderColor: "var(--border-light)" }}
-      >
-        <FieldModeToggle />
-      </div>
+      <aside className={sidebarOpen ? "sidebar desktop-sidebar" : "sidebar sidebar-rail desktop-sidebar"} aria-label="Chats">
+        {sidebarOpen ? (
+          <SidebarContent onNewChat={startNewChat} onClose={() => setSidebarOpen(false)} />
+        ) : (
+          <>
+            <button type="button" className="icon-button" aria-label="Expand chats" onClick={() => setSidebarOpen(true)}>
+              <PanelLeftOpen size={20} aria-hidden="true" />
+            </button>
+            <button type="button" className="icon-button" aria-label="New chat" onClick={startNewChat}>
+              <SquarePen size={19} aria-hidden="true" />
+            </button>
+          </>
+        )}
+      </aside>
+      {mobileHistoryOpen && !isDesktop && (
+        <OverlayDialog className="history-drawer" label="Chats" onClose={() => setMobileHistoryOpen(false)}>
+          <div className="sidebar">
+            <SidebarContent mobile onNewChat={startNewChat} onClose={() => setMobileHistoryOpen(false)} />
+          </div>
+        </OverlayDialog>
+      )}
     </>
   );
 }
 
-function ConversationGroup({
-  label,
-  items,
-  activeId,
-  onSelect,
-  onDelete,
+function SidebarContent({
+  mobile = false,
+  onNewChat,
+  onClose,
 }: {
-  label: string;
-  items: { id: string; title: string }[];
-  activeId: string | null;
-  onSelect: (id: string) => void;
-  onDelete: (id: string) => void;
+  mobile?: boolean;
+  onNewChat: () => void;
+  onClose: () => void;
 }) {
-  if (items.length === 0) return null;
+  const conversations = useChatStore((s) => s.conversations);
+  const activeId = useChatStore((s) => s.activeConversationId);
+  const setActiveConversation = useChatStore((s) => s.setActiveConversation);
+  const renameConversation = useChatStore((s) => s.renameConversation);
+  const togglePin = useChatStore((s) => s.toggleConversationPin);
+  const deleteConversation = useChatStore((s) => s.deleteConversation);
+  const closeSourcePanel = useUIStore((s) => s.closeSourcePanel);
+  const fieldMode = useUIStore((s) => s.fieldMode);
+  const [dialog, setDialog] = useState<{ id: string; kind: "rename" | "delete" } | null>(null);
+  const newChatButton = useRef<HTMLButtonElement>(null);
+  const chatToEdit = dialog && conversations.find(({ id }) => id === dialog.id);
+  const { pinned, recent } = groupConversations(conversations);
+  const groups = [
+    { label: "Pinned", items: pinned },
+    { label: "Your chats", items: recent },
+  ];
+  const CloseIcon = mobile ? X : PanelLeftClose;
+
   return (
-    <div className="mb-4">
-      <h4
-        className="mb-2 px-3 text-xs font-semibold uppercase"
-        style={{ color: "var(--text-secondary)" }}
-      >
-        {label}
-      </h4>
-      <div className="flex flex-col gap-0.5">
-        {items.map((conv) => (
-          <div
-            key={conv.id}
-            className="group flex items-center gap-2 rounded px-3 py-2 cursor-pointer transition-all duration-200"
-            style={{
-              background:
-                conv.id === activeId ? "var(--border-light)" : "transparent",
-              borderRadius: "var(--radius-button)",
-            }}
-            onClick={() => onSelect(conv.id)}
-          >
-            <MessageSquare
-              size={14}
-              className="shrink-0"
-              style={{ color: "var(--text-secondary)" }}
-            />
-            <span
-              className="flex-1 truncate text-sm"
-              style={{
-                color:
-                  conv.id === activeId
-                    ? "var(--text-primary)"
-                    : "var(--text-secondary)",
-              }}
-            >
-              {conv.title}
-            </span>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(conv.id);
-              }}
-              className="hidden rounded p-1 transition-all duration-200 hover:scale-[1.1] group-hover:block"
-              style={{ color: "var(--color-error)" }}
-              title="Delete conversation"
-            >
-              <Trash2 size={14} />
-            </button>
+    <>
+      <div className="sidebar-brand">
+        <p>{APP_NAME}</p>
+        <button
+          type="button"
+          className="icon-button sidebar-close"
+          aria-label={mobile ? "Close chats" : "Collapse chats"}
+          onClick={onClose}
+        >
+          <CloseIcon size={18} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="sidebar-actions">
+        <button
+          ref={newChatButton}
+          type="button"
+          className="new-chat"
+          onClick={() => {
+            onNewChat();
+            if (mobile) onClose();
+          }}
+        >
+          <SquarePen size={17} aria-hidden="true" /> New chat
+        </button>
+      </div>
+      <nav className="conversation-history" aria-label="Chat history" hidden={fieldMode}>
+        {groups.map(({ label, items }) => items.length > 0 && (
+          <div className="history-group" key={label}>
+            <h2>{label}</h2>
+            <ul>
+              {items.map((conversation) => {
+                const triggerId = `${mobile ? "drawer" : "sidebar"}-actions-${conversation.id}`;
+                return (
+                  <li key={conversation.id} className="history-row" data-active={conversation.id === activeId}>
+                    <button
+                      type="button"
+                      className="history-select"
+                      title={conversation.title}
+                      aria-current={conversation.id === activeId ? "true" : undefined}
+                      onClick={() => {
+                        closeSourcePanel();
+                        setActiveConversation(conversation.id);
+                        if (mobile) onClose();
+                      }}
+                    >
+                      {conversation.pinned && <Pin size={14} aria-hidden="true" />}
+                      <span>{conversation.title}</span>
+                    </button>
+                    <ChatActions
+                      triggerId={triggerId}
+                      title={conversation.title}
+                      pinned={conversation.pinned}
+                      onRename={() => setDialog({ id: conversation.id, kind: "rename" })}
+                      onPin={() => {
+                        togglePin(conversation.id);
+                        requestAnimationFrame(() => document.getElementById(triggerId)?.focus({ preventScroll: true }));
+                      }}
+                      onDelete={() => setDialog({ id: conversation.id, kind: "delete" })}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         ))}
-      </div>
-    </div>
+      </nav>
+      <div className="sidebar-footer"><FieldModeToggle /></div>
+      {dialog && chatToEdit && (
+        <ChatDialog
+          kind={dialog.kind}
+          title={chatToEdit.title}
+          onClose={() => setDialog(null)}
+          onConfirm={(title) => {
+            if (dialog.kind === "rename") {
+              renameConversation(dialog.id, title);
+            } else {
+              if (dialog.id === activeId) closeSourcePanel();
+              deleteConversation(dialog.id);
+              requestAnimationFrame(() => newChatButton.current?.focus({ preventScroll: true }));
+            }
+            setDialog(null);
+          }}
+        />
+      )}
+    </>
   );
 }

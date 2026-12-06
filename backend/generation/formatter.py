@@ -8,6 +8,9 @@ import logging
 import statistics
 from pathlib import Path
 
+from pydantic import BaseModel, Field, ValidationError
+
+from backend.generation.prompt import passage_excerpts
 from backend.generation.safety import build_safety_addendum
 
 logger = logging.getLogger(__name__)
@@ -112,82 +115,120 @@ def compute_response_metadata(
     }
 
 
-# ---------------------------------------------------------------------------
-# Final response assembly
-# ---------------------------------------------------------------------------
+class DraftCitation(BaseModel):
+    passage: int = Field(gt=0)
+    excerpt: int = Field(gt=0)
+
+
+class DraftParagraph(BaseModel):
+    text: str = Field(min_length=1)
+    citations: list[DraftCitation] = Field(max_length=2)
+
+
+class AnswerDraft(BaseModel):
+    complete: bool
+    paragraphs: list[DraftParagraph] = Field(max_length=4)
+
+
+NO_EVIDENCE_ANSWER = (
+    "I couldn't find a passage that supports an answer in the available sources. "
+    "Try a specific statute, case name, or department."
+)
+
+
+def _format_source(passage: dict) -> dict:
+    file_name = passage.get("source_file") or ""
+    title = passage.get("title") or (Path(file_name).stem if file_name else "Source")
+    return {
+        "title": title,
+        "source_file": file_name,
+        "context_header": passage.get("context_header", ""),
+        "source_type": passage.get("source_type", ""),
+        "document": passage["document"],
+        "score": passage.get("score", 0.0),
+        "chunk_id": passage["id"],
+        "statute_numbers": passage.get("statute_numbers", ""),
+        "case_citations": passage.get("case_citations", ""),
+        "start_page": passage.get("start_page") or 0,
+        "end_page": passage.get("end_page") or 0,
+    }
+
+
+def _merge_quotes(document: str, first: str, second: str) -> str:
+    """Keep both excerpts addressable through one source link."""
+    first_start = document.index(first)
+    second_start = document.index(second)
+    start = min(first_start, second_start)
+    end = max(first_start + len(first), second_start + len(second))
+    return document[start:end]
+
 
 def format_response(
     raw_llm_response: str,
     search_results: list[dict],
     enhanced_query: dict,
     query: str,
+    passages: list[dict],
 ) -> dict:
-    """Format the final response with citations, confidence, safety, and disclaimer.
+    """Return only paragraphs that point to a verbatim excerpt in the prompt."""
+    try:
+        draft = AnswerDraft.model_validate_json(raw_llm_response, strict=True)
+    except ValidationError:
+        logger.warning("The model returned an invalid answer draft")
+        draft = AnswerDraft(complete=False, paragraphs=[])
 
-    Steps:
-        1. Use LLM plain-text response directly.
-        2. Compute confidence metadata.
-        3. Run safety checks.
-        4. Merge safety flags into metadata.
-        5. Append addendum text and disclaimer.
+    paragraphs = []
+    cited_passages = {}
+    missing_citations = False
+    excerpts_by_passage = [passage_excerpts(passage["document"]) for passage in passages]
+    for paragraph in draft.paragraphs:
+        text = paragraph.text.strip()
+        if not text:
+            continue
 
-    Returns:
-        dict with:
-            - answer: str (main text + addenda + disclaimer)
-            - sources: list[dict] (top 3 sources)
-            - confidence_score: float
-            - flags: dict of boolean flags
-            - disclaimer: str
-    """
-    # 1. Use raw LLM text directly (no JSON parsing needed)
-    answer_text = raw_llm_response.strip()
+        citations = {}
+        for citation in paragraph.citations:
+            if citation.passage > len(passages):
+                missing_citations = True
+                continue
+            passage = passages[citation.passage - 1]
+            excerpts = excerpts_by_passage[citation.passage - 1]
+            if citation.excerpt > len(excerpts):
+                missing_citations = True
+                continue
 
-    # 2. Confidence
-    metadata = compute_response_metadata(search_results, answer_text, enhanced_query)
+            chunk_id = passage["id"]
+            cited_passages[chunk_id] = passage
+            quote = excerpts[citation.excerpt - 1]
+            if chunk_id in citations:
+                quote = _merge_quotes(passage["document"], citations[chunk_id]["quote"], quote)
+            citations[chunk_id] = {"chunk_id": chunk_id, "quote": quote}
 
-    # 3. Safety
-    safety_sources = [r.get("metadata", {}) for r in search_results[:5]]
-    safety = build_safety_addendum(query, answer_text, safety_sources)
+        if citations:
+            paragraphs.append({"text": text, "citations": list(citations.values())})
 
-    # 4. Merge safety flags
-    metadata["OUTDATED_POSSIBLE"] = safety["outdated_possible"]
-    metadata["JURISDICTION_NOTE"] = safety["jurisdiction_note"]
-    metadata["USE_OF_FORCE_CAUTION"] = safety["use_of_force_caution"]
+    if not paragraphs:
+        evidence_status = "insufficient"
+    elif draft.complete and not missing_citations and len(paragraphs) == len(draft.paragraphs):
+        evidence_status = "supported"
+    else:
+        evidence_status = "partial"
 
-    # 5. Final answer (notes and disclaimer are returned as separate fields)
-    final_answer = answer_text
-
-    # 6. Build sources from actual search result metadata, capped at 3
-    formatted_sources = []
-    for r in search_results:
-        meta = r.get("metadata", {})
-        source_file = meta.get("source_file", "")
-        title = meta.get("title", "")
-        if not title and source_file:
-            title = Path(source_file).stem
-        formatted_sources.append({
-            "title": title or "Unknown",
-            "source_file": source_file,
-            "context_header": meta.get("context_header", ""),
-            "relevance": "",
-            "source_type": meta.get("source_type", ""),
-            "document": r.get("document", "")[:500],
-            "score": r.get("boosted_score", r.get("rrf_score", 0.0)),
-            "chunk_id": r.get("id", ""),
-            "statute_numbers": meta.get("statute_numbers", ""),
-            "case_citations": meta.get("case_citations", ""),
-        })
-    formatted_sources = formatted_sources[:3]
+    answer = "\n\n".join(paragraph["text"] for paragraph in paragraphs) or NO_EVIDENCE_ANSWER
+    metadata = compute_response_metadata(search_results, answer, enhanced_query)
+    safety = build_safety_addendum(query, answer, list(cited_passages.values()))
 
     return {
-        "answer": final_answer,
-        "sources": formatted_sources,
-        "confidence_score": metadata["confidence_score"],
+        "answer": answer,
+        "answer_paragraphs": paragraphs,
+        "evidence_status": evidence_status,
+        "sources": [_format_source(passage) for passage in cited_passages.values()],
+        "confidence_score": metadata["confidence_score"] if paragraphs else 0.0,
         "flags": {
-            "LOW_CONFIDENCE": metadata["LOW_CONFIDENCE"],
-            "OUTDATED_POSSIBLE": metadata["OUTDATED_POSSIBLE"],
-            "JURISDICTION_NOTE": metadata["JURISDICTION_NOTE"],
-            "USE_OF_FORCE_CAUTION": metadata["USE_OF_FORCE_CAUTION"],
+            "LOW_CONFIDENCE": metadata["LOW_CONFIDENCE"] or evidence_status != "supported",
+            "OUTDATED_POSSIBLE": safety["outdated_possible"],
+            "JURISDICTION_NOTE": safety["jurisdiction_note"],
+            "USE_OF_FORCE_CAUTION": safety["use_of_force_caution"],
         },
         "disclaimer": DISCLAIMER,
     }

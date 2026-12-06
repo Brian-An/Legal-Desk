@@ -3,44 +3,37 @@ import type { SourceInfo } from "@/lib/types";
 
 interface UIState {
   sidebarOpen: boolean;
-  sourcePanelOpen: boolean;
+  mobileHistoryOpen: boolean;
   activeSource: SourceInfo | null;
   activeQuery: string | null;
+  activeQuote: string | null;
   fieldMode: boolean;
 
   setSidebarOpen: (open: boolean) => void;
-  toggleSidebar: () => void;
-  setSourcePanelOpen: (open: boolean) => void;
-  setActiveSource: (source: SourceInfo | null) => void;
-  openSourcePanel: (source: SourceInfo, query?: string) => void;
+  setMobileHistoryOpen: (open: boolean) => void;
+  openSourcePanel: (source: SourceInfo, query?: string, quote?: string) => void;
   closeSourcePanel: () => void;
   toggleFieldMode: () => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
   sidebarOpen: true,
-  sourcePanelOpen: false,
+  mobileHistoryOpen: false,
   activeSource: null,
   activeQuery: null,
+  activeQuote: null,
   fieldMode: false,
 
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
-  toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
-
-  setSourcePanelOpen: (open) => set({ sourcePanelOpen: open }),
-  setActiveSource: (source) => set({ activeSource: source }),
-  openSourcePanel: (source, query) =>
-    set({ activeSource: source, activeQuery: query ?? null, sourcePanelOpen: true }),
-  closeSourcePanel: () =>
-    set({ sourcePanelOpen: false, activeSource: null, activeQuery: null }),
-
+  setMobileHistoryOpen: (open) => set({ mobileHistoryOpen: open }),
+  openSourcePanel: (source, query, quote) =>
+    set({ activeSource: source, activeQuery: query ?? null, activeQuote: quote ?? null }),
+  closeSourcePanel: () => set({ activeSource: null, activeQuery: null, activeQuote: null }),
   toggleFieldMode: () => {
     set((state) => {
-      const next = !state.fieldMode;
-      if (typeof document !== "undefined") {
-        document.documentElement.classList.toggle("field-mode", next);
-      }
-      return { fieldMode: next };
+      const fieldMode = !state.fieldMode;
+      document.documentElement.classList.toggle("field-mode", fieldMode);
+      return { fieldMode };
     });
   },
 }));

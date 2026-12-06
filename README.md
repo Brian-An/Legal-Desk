@@ -39,7 +39,8 @@ A Retrieval-Augmented Generation (RAG) application that enables Wisconsin law en
 2. **Query expansion** — The system expands law enforcement abbreviations (e.g., "OWI" → "Operating While Intoxicated") and maps informal terms to their legal equivalents.
 3. **Hybrid retrieval** — Two search strategies run in parallel: keyword matching (BM25) finds exact statute references, while semantic search finds conceptually related passages. Results are fused via Reciprocal Rank Fusion.
 4. **Context assembly** — Top-ranked chunks are assembled within a token budget, automatically following cross-references ("see also § 940.01") to pull in cited statutes.
-5. **Answer generation** — An LLM generates a prose answer grounded in the retrieved context, with confidence scoring, safety flags, citation cards, and a mandatory legal disclaimer.
+5. **Answer generation** - GPT-6 Luna drafts an answer using numbered excerpts from the retrieved passages.
+   The API resolves each citation to its original text and returns an evidence status, safety flags, and a disclaimer.
 
 For the full technical architecture, pipeline diagrams, and design rationale, see [ARCHITECTURE.md](ARCHITECTURE.MD).
 
@@ -63,7 +64,7 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 | -------------------- | -------------------------------------------------- | ---------------------------------------------- |
 | **Backend**          | FastAPI, Python 3.11+                              | Async API server                               |
 | **Vector Store**     | ChromaDB (persistent, cosine distance)             | Document embedding storage and semantic search |
-| **LLM / Embeddings** | OpenAI (`gpt-3.5-turbo`, `text-embedding-3-small`) | Response generation and document embedding     |
+| **LLM / Embeddings** | OpenAI (`gpt-6-luna`, `text-embedding-3-small`) | Response generation and document embedding     |
 | **Keyword Search**   | rank-bm25                                          | BM25Okapi keyword ranking                      |
 | **PDF Parsing**      | pdfplumber, python-docx, BeautifulSoup             | Multi-format document ingestion                |
 | **Token Counting**   | tiktoken (`cl100k_base`)                           | Chunk sizing and context budget management     |
@@ -104,7 +105,7 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   ├── utils/
 │   │   ├── abbreviations.py     # 35 law enforcement abbreviation mappings
 │   │   └── legal_terms.py       # 34 colloquial-to-legal term mappings
-│   └── tests/                   # 174 test cases (see TESTS.md)
+│   └── tests/                   # 179 test cases (see TESTS.md)
 ├── data/
 │   ├── statute/                 # Wisconsin statute PDFs
 │   ├── case_law/                # Case law PDFs
@@ -157,7 +158,9 @@ Edit `.env` and replace the placeholder:
 OPENAI_API_KEY=sk-your-actual-api-key-here
 
 # Optional — defaults shown
-LLM_MODEL=gpt-3.5-turbo
+LLM_MODEL=gpt-6-luna
+LLM_REASONING_EFFORT=low
+LLM_MAX_COMPLETION_TOKENS=1536
 LLM_TEMPERATURE=0.3
 EMBEDDING_MODEL=text-embedding-3-small
 API_HOST=0.0.0.0
@@ -338,7 +341,7 @@ Open **http://localhost:3000** in your browser.
 ## Running Tests
 
 ```bash
-# All tests (174 test cases)
+# All tests (179 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -363,8 +366,10 @@ All settings are managed via environment variables loaded from `.env` through `p
 | Variable                 | Default                     | Description                                                |
 | ------------------------ | --------------------------- | ---------------------------------------------------------- |
 | `OPENAI_API_KEY`         | _(required)_                | OpenAI API key for embeddings and generation               |
-| `LLM_MODEL`              | `gpt-3.5-turbo`             | Chat completion model                                      |
-| `LLM_TEMPERATURE`        | `0.3`                       | LLM response temperature (0 = deterministic, 1 = creative) |
+| `LLM_MODEL`              | `gpt-6-luna`             | Model that writes the answer |
+| `LLM_REASONING_EFFORT`   | `low`                       | Reasoning effort for Luna models                          |
+| `LLM_MAX_COMPLETION_TOKENS` | `1536`                    | Per-answer cap on generated tokens, including reasoning   |
+| `LLM_TEMPERATURE`        | `0.3`                       | Sampling temperature for legacy models that support it |
 | `EMBEDDING_MODEL`        | `text-embedding-3-small`    | Embedding model for document and query vectors             |
 | `API_HOST`               | `0.0.0.0`                   | Backend server bind address                                |
 | `API_PORT`               | `8000`                      | Backend server port                                        |

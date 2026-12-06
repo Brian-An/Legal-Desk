@@ -1,6 +1,6 @@
 """Pydantic request/response models for the API layer."""
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -25,6 +25,8 @@ class SourceInfo(BaseModel):
     chunk_id: str = ""
     statute_numbers: str = ""
     case_citations: str = ""
+    start_page: int = 0
+    end_page: int = 0
 
     @field_validator(
         "context_header", "relevance", "source_file", "source_type",
@@ -46,11 +48,23 @@ class ResponseFlags(BaseModel):
     USE_OF_FORCE_CAUTION: bool = False
 
 
+class PassageCitation(BaseModel):
+    chunk_id: str
+    quote: str
+
+
+class AnswerParagraph(BaseModel):
+    text: str
+    citations: list[PassageCitation]
+
+
 class ChatResponse(BaseModel):
     """Response body for the /chat endpoint."""
 
     answer: str
     sources: list[SourceInfo] = []
+    answer_paragraphs: list[AnswerParagraph] = []
+    evidence_status: Literal["supported", "partial", "insufficient"] | None = None
     confidence_score: float = Field(..., ge=0.0, le=1.0)
     flags: ResponseFlags = ResponseFlags()
     disclaimer: str

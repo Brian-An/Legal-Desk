@@ -56,7 +56,7 @@ flowchart TB
     subgraph GENERATION ["③ Generation (Per-Query)"]
         direction TB
         PROMPT["build_prompt()<br/><i>System prompt + Context + Sources + Question</i>"]
-        LLM["generate_response()<br/><i>OpenAI GPT-3.5-Turbo</i>"]
+        LLM["generate_response()<br/><i>OpenAI GPT-6 Luna</i>"]
         SAFETY["build_safety_addendum()<br/><i>Use-of-force · Outdated · Jurisdiction flags</i>"]
         FORMAT["format_response()<br/><i>Confidence score · Citations · Disclaimer</i>"]
 
@@ -172,10 +172,10 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 
 | Step         | Module         | Function                  | Description                                                                                                                                                                                                                                                                                                                          |
 | ------------ | -------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Prompt Build | `prompt.py`    | `build_prompt()`          | Constructs the user prompt by injecting numbered context chunks, source list, and the original question. The **system prompt** defines the assistant's role as a Wisconsin law enforcement legal information assistant with strict rules: no inline citation brackets, no fabrication, acknowledge contradictions, clean prose only. |
-| LLM Call     | `llm.py`       | `generate_response()`     | Calls OpenAI Chat Completions via a **lazy singleton client**. Configurable model (`gpt-3.5-turbo` default), temperature (`0.3`), and max tokens.                                                                                                                                                                                    |
+| Prompt Build | `prompt.py`    | `build_prompt()`          | Sends numbered passages and excerpts with the question. The model returns short paragraphs with references to those excerpts. |
+| LLM Call     | `llm.py`       | `generate_response()`     | Calls OpenAI Chat Completions via a **lazy singleton client**. Uses low reasoning effort and a 1,536-token completion cap with GPT-6 Luna.                                                                                                                                                                                    |
 | Safety       | `safety.py`    | `build_safety_addendum()` | Three independent checks: **use-of-force detection** (17 trigger terms like "deadly force", "taser", "vehicle pursuit"), **outdated source flagging** (>10 years based on filename year), **jurisdiction mismatch** (general query returning local results). Produces flags and addendum text.                                       |
-| Format       | `formatter.py` | `format_response()`       | Assembles the final response: raw LLM text + **algorithmic confidence score** (0.0–1.0) + safety flags + top 3 sources + mandatory legal disclaimer.                                                                                                                                                                                 |
+| Format       | `formatter.py` | `format_response()`       | Resolves excerpt IDs against the context sent to the model. Returns cited paragraphs, source metadata, evidence status, safety flags, and the disclaimer. |
 
 ### API Layer (`backend/api/`)
 
@@ -313,8 +313,10 @@ All performance-critical parameters are exposed via environment variables throug
 | `CHUNK_TARGET_TOKENS`    | 1 000                  | Larger chunks = fewer vectors, less granularity     |
 | `CHUNK_OVERLAP_FRACTION` | 0.15                   | Overlap between adjacent chunks for continuity      |
 | `EMBEDDING_BATCH_SIZE`   | 100                    | Embedding API batch size                            |
-| `LLM_MODEL`              | gpt-3.5-turbo          | Can upgrade to gpt-4 for quality at cost of latency |
-| `LLM_TEMPERATURE`        | 0.3                    | Lower = more deterministic responses                |
+| `LLM_MODEL`              | gpt-6-luna          | Model that writes the answer |
+| `LLM_REASONING_EFFORT`   | low                    | Reasoning effort for Luna models                   |
+| `LLM_MAX_COMPLETION_TOKENS` | 1 536                | Per-answer cap on generated tokens, including reasoning |
+| `LLM_TEMPERATURE`        | 0.3                    | Sampling temperature for legacy models that support it                |
 | `EMBEDDING_MODEL`        | text-embedding-3-small | Can upgrade to text-embedding-3-large for quality   |
 
 ---

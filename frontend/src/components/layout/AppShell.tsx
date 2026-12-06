@@ -3,20 +3,11 @@
 import { Sidebar } from "./Sidebar";
 import { SourcePanel } from "./SourcePanel";
 
-interface AppShellProps {
-  children: React.ReactNode;
-}
-
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, onNewChat }: { children: React.ReactNode; onNewChat: () => void }) {
   return (
-    <div
-      className="flex h-screen overflow-hidden"
-      style={{ background: "var(--bg-primary)" }}
-    >
-      <Sidebar />
-      <main className="flex flex-1 flex-col overflow-hidden">
-        {children}
-      </main>
+    <div className="app-shell">
+      <Sidebar onNewChat={onNewChat} />
+      <main className="workspace">{children}</main>
       <SourcePanel />
     </div>
   );

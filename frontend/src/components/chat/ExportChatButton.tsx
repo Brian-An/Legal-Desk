@@ -10,16 +10,21 @@ interface ExportChatButtonProps {
 }
 
 export function ExportChatButton({ conversation }: ExportChatButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = copyStatus === "copied";
 
   if (!conversation || conversation.messages.length === 0) return null;
 
   const getReportText = () => formatConversationForReport(conversation);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(getReportText());
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    try {
+      await navigator.clipboard.writeText(getReportText());
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+    setTimeout(() => setCopyStatus("idle"), 2500);
   };
 
   const handleDownload = () => {
@@ -41,37 +46,29 @@ export function ExportChatButton({ conversation }: ExportChatButtonProps) {
     URL.revokeObjectURL(url);
   };
 
+  const copyLabel = copied ? "Copied" : copyStatus === "failed" ? "Copy failed" : "Copy chat";
   return (
-    <div className="flex items-center gap-1">
+    <div className="utility-actions">
       <button
+        type="button"
         onClick={handleCopy}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-all duration-200 hover:scale-[1.02]"
-        style={{
-          background: copied ? "var(--color-success)" : "var(--bg-card)",
-          border: `1px solid ${copied ? "var(--color-success)" : "var(--border-light)"}`,
-          borderRadius: "var(--radius-badge)",
-          color: copied ? "#fff" : "var(--text-secondary)",
-          whiteSpace: "nowrap",
-        }}
-        title="Copy entire chat history to clipboard in report format"
+        className="utility-button"
+        data-copied={copied}
+        aria-label={copyLabel}
+        title={copyLabel}
       >
-        {copied ? <Check size={14} /> : <ClipboardCopy size={14} />}
-        {copied ? "Copied!" : "Copy Chat"}
+        {copied ? <Check size={17} aria-hidden="true" /> : <ClipboardCopy size={17} aria-hidden="true" />}
+        <span>{copyLabel}</span>
       </button>
       <button
+        type="button"
         onClick={handleDownload}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-all duration-200 hover:scale-[1.02]"
-        style={{
-          background: "var(--bg-card)",
-          border: "1px solid var(--border-light)",
-          borderRadius: "var(--radius-badge)",
-          color: "var(--text-secondary)",
-          whiteSpace: "nowrap",
-        }}
-        title="Download chat history as a text file for report writing"
+        className="utility-button"
+        aria-label="Download chat as text"
+        title="Download chat as text"
       >
-        <Download size={14} />
-        Export .txt
+        <Download size={17} aria-hidden="true" />
+        <span>Download</span>
       </button>
     </div>
   );

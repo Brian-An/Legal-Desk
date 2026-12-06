@@ -67,5 +67,5 @@ export const QUICK_ACTIONS: QuickAction[] = [
 ];
 
 export const STORAGE_KEY = "rag-conversations";
-
-export const HEALTH_POLL_INTERVAL = 30_000;
+export const CHAT_TITLE_LIMIT = 100;
+export const APP_NAME = "Legal Desk";

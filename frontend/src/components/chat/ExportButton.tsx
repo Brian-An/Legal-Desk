@@ -10,28 +10,24 @@ interface ExportButtonProps {
 }
 
 export function ExportButton({ message }: ExportButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = copyStatus === "copied";
 
   const handleCopy = async () => {
     const text = formatForReport(message);
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+    setTimeout(() => setCopyStatus("idle"), 2500);
   };
 
   return (
-    <button
-      onClick={handleCopy}
-      className="inline-flex items-center gap-1 px-2 py-1 text-xs transition-all duration-200 hover:scale-[1.02]"
-      style={{
-        color: copied ? "var(--color-success)" : "var(--text-secondary)",
-        borderRadius: "var(--radius-button)",
-        border: `1px solid ${copied ? "var(--color-success)" : "var(--border-light)"}`,
-      }}
-      title="Copy to Clipboard (Report Format)"
-    >
-      {copied ? <Check size={12} /> : <Copy size={12} />}
-      {copied ? "Copied" : "Copy for Report"}
+    <button type="button" onClick={handleCopy} className="utility-button" data-copied={copied}>
+      {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+      {copied ? "Copied" : copyStatus === "failed" ? "Copy failed" : "Copy for report"}
     </button>
   );
 }

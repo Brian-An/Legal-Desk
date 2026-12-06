@@ -1,58 +1,35 @@
 "use client";
 
-import {
-  Scale,
-  Car,
-  Search,
-  Shield,
-  CarFront,
-  ShieldAlert,
-  FileSearch,
-  Siren,
-} from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { QUICK_ACTIONS } from "@/lib/constants";
 
-interface QuickActionGridProps {
-  onAction: (query: string) => void;
-}
+const INITIAL_TOPICS = 3;
 
-const ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
-  Scale,
-  Car,
-  Search,
-  Shield,
-  CarFront,
-  ShieldAlert,
-  FileSearch,
-  Siren,
-};
+export function QuickActionGrid({ onAction }: { onAction: (query: string) => void }) {
+  const [showAll, setShowAll] = useState(false);
+  const topics = showAll ? QUICK_ACTIONS : QUICK_ACTIONS.slice(0, INITIAL_TOPICS);
 
-export function QuickActionGrid({ onAction }: QuickActionGridProps) {
   return (
-    <div
-      className="flex items-center gap-2 overflow-x-auto px-4 py-2 no-scrollbar"
-      style={{ borderTop: "1px solid var(--border-light)" }}
-    >
-      {QUICK_ACTIONS.map((action) => {
-        const Icon = ICON_MAP[action.icon];
-        return (
-          <button
-            key={action.id}
-            onClick={() => onAction(action.query)}
-            className="flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-all duration-200 hover:scale-[1.02]"
-            style={{
-              background: "var(--bg-card)",
-              border: "1px solid var(--border-light)",
-              borderRadius: "var(--radius-badge)",
-              color: "var(--text-secondary)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {Icon && <Icon size={14} />}
-            {action.label}
+    <section className="quick-actions field-mode-hide" aria-label="Suggested questions">
+      <div className="suggestion-list" id="topic-options">
+        {topics.map(({ id, label, query }) => (
+          <button type="button" className="suggestion" key={id} onClick={() => onAction(query)}>
+            <ArrowUpRight size={14} aria-hidden="true" />
+            <span>{label}</span>
           </button>
-        );
-      })}
-    </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="topic-disclosure"
+        aria-expanded={showAll}
+        aria-controls="topic-options"
+        onClick={() => setShowAll((open) => !open)}
+      >
+        {showAll ? "Fewer suggestions" : "More suggestions"}
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+    </section>
   );
 }

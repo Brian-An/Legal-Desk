@@ -13,7 +13,21 @@ export interface SourceInfo {
   chunk_id: string;
   statute_numbers: string;
   case_citations: string;
+  start_page?: number;
+  end_page?: number;
 }
+
+export interface PassageCitation {
+  chunk_id: string;
+  quote: string;
+}
+
+export interface AnswerParagraph {
+  text: string;
+  citations: PassageCitation[];
+}
+
+export type EvidenceStatus = "supported" | "partial" | "insufficient";
 
 export interface ResponseFlags {
   LOW_CONFIDENCE: boolean;
@@ -30,6 +44,8 @@ export interface ChatRequest {
 export interface ChatResponse {
   answer: string;
   sources: SourceInfo[];
+  answer_paragraphs?: AnswerParagraph[];
+  evidence_status?: EvidenceStatus | null;
   confidence_score: number;
   flags: ResponseFlags;
   disclaimer: string;
@@ -52,11 +68,6 @@ export interface SearchResponse {
   enhanced_query: Record<string, unknown>;
 }
 
-export interface HealthResponse {
-  status: "ok" | "degraded";
-  collection_count: number;
-}
-
 // ============================================================
 // Application Types
 // ============================================================
@@ -68,7 +79,10 @@ export interface Message {
   role: MessageRole;
   content: string;
   timestamp: number;
+  failed?: boolean;
   sources?: SourceInfo[];
+  answer_paragraphs?: AnswerParagraph[];
+  evidence_status?: EvidenceStatus | null;
   confidence_score?: number;
   flags?: ResponseFlags;
   disclaimer?: string;
@@ -77,6 +91,8 @@ export interface Message {
 export interface Conversation {
   id: string;
   title: string;
+  pinned?: boolean;
+  titleEdited?: boolean;
   messages: Message[];
   session_id: string;
   created_at: number;

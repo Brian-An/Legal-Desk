@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
-import { Send, Loader2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowUp, LoaderCircle } from "lucide-react";
 
 interface ChatInputProps {
   onSend: (query: string) => void;
@@ -10,82 +10,43 @@ interface ChatInputProps {
 
 export function ChatInput({ onSend, isLoading }: ChatInputProps) {
   const [value, setValue] = useState("");
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  const handleSubmit = useCallback(() => {
-    const trimmed = value.trim();
-    if (!trimmed || isLoading) return;
-    onSend(trimmed);
-    setValue("");
-    // Reset textarea height
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-    }
-  }, [value, isLoading, onSend]);
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit();
-    }
-  };
-
-  const handleInput = () => {
-    const el = textareaRef.current;
-    if (el) {
-      el.style.height = "auto";
-      el.style.height = Math.min(el.scrollHeight, 160) + "px";
-    }
-  };
+  const formRef = useRef<HTMLFormElement>(null);
 
   return (
-    <div
-      className="border-t px-4 py-3"
-      style={{ borderColor: "var(--border-light)" }}
-    >
-      <div
-        className="mx-auto flex max-w-3xl items-end gap-2"
+    <div className="composer">
+      <form
+        ref={formRef}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const question = value.trim();
+          if (!question || isLoading) return;
+          onSend(question);
+          setValue("");
+        }}
       >
         <textarea
-          ref={textareaRef}
           value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-            handleInput();
+          onChange={(event) => setValue(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              formRef.current?.requestSubmit();
+            }
           }}
-          onKeyDown={handleKeyDown}
-          placeholder="Ask about Wisconsin statutes, case law, or policies..."
+          aria-label="Question"
+          placeholder="Ask a research question"
           rows={1}
-          disabled={isLoading}
-          className="flex-1 resize-none px-4 py-3 text-sm outline-none transition-all duration-200 placeholder:opacity-50"
-          style={{
-            background: "var(--bg-secondary)",
-            color: "var(--text-primary)",
-            borderRadius: "var(--radius-input)",
-            border: "1px solid var(--border-light)",
-            minHeight: "48px",
-            fontSize: "var(--font-size-sm)",
-          }}
+          maxLength={2000}
         />
         <button
-          onClick={handleSubmit}
+          type="submit"
+          className="send-button"
           disabled={!value.trim() || isLoading}
-          className="flex items-center justify-center transition-all duration-300 hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
-          style={{
-            background: "var(--accent-primary)",
-            color: "#ffffff",
-            borderRadius: "var(--radius-button)",
-            minHeight: "48px",
-            minWidth: "48px",
-          }}
+          aria-label="Send question"
         >
-          {isLoading ? (
-            <Loader2 size={20} className="animate-spin" />
-          ) : (
-            <Send size={20} />
-          )}
+          {isLoading ? <LoaderCircle size={20} className="loading-icon" aria-hidden="true" /> : <ArrowUp size={21} aria-hidden="true" />}
         </button>
-      </div>
+      </form>
     </div>
   );
 }

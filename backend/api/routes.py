@@ -17,10 +17,8 @@ from backend.api.models import (
     ResponseFlags,
     SearchRequest,
     SearchResponse,
-    SourceInfo,
 )
-from backend.config import settings
-from backend.generation.formatter import format_response
+from backend.generation.formatter import DISCLAIMER, NO_EVIDENCE_ANSWER, format_response
 from backend.generation.llm import generate_response
 from backend.generation.prompt import build_prompt, get_system_prompt
 from backend.ingestion.ingest import get_chroma_client, get_or_create_collection
@@ -52,45 +50,31 @@ async def chat(request: ChatRequest):
         # 3. Relevance boosting
         boosted_results = await _run_sync(apply_relevance_boost, search_results, enhanced)
 
-        if not boosted_results:
-            from backend.generation.formatter import DISCLAIMER
+        # 4. Build context window with cross-reference following
+        context = await _run_sync(build_context_window, boosted_results)
+        passages = context["sources"]
 
+        if not passages:
             return ChatResponse(
-                answer="I could not find relevant information in the available legal documents "
-                       "to answer your question. Please try rephrasing or ask about a specific "
-                       f"Wisconsin statute or policy.\n\n{DISCLAIMER}",
-                sources=[],
+                answer=NO_EVIDENCE_ANSWER,
+                evidence_status="insufficient",
                 confidence_score=0.0,
                 flags=ResponseFlags(LOW_CONFIDENCE=True),
                 disclaimer=DISCLAIMER,
             )
 
-        # 4. Build context window with cross-reference following
-        context = await _run_sync(build_context_window, boosted_results)
-
         # 5. Build prompt
-        prompt = build_prompt(request.query, context["context_text"], context["sources"])
+        prompt = build_prompt(request.query, passages)
         system_prompt = get_system_prompt()
 
         # 6. Generate LLM response
-        raw_response = await _run_sync(
-            generate_response,
-            prompt,
-            system_prompt,
-            settings.LLM_MODEL,
-            settings.LLM_TEMPERATURE,
-        )
+        raw_response = await _run_sync(generate_response, prompt, system_prompt)
 
-        # 7. Format response (parse JSON, score confidence, apply safety, add disclaimer)
-        formatted = format_response(raw_response, boosted_results, enhanced, request.query)
-
-        return ChatResponse(
-            answer=formatted["answer"],
-            sources=[SourceInfo(**s) for s in formatted["sources"]],
-            confidence_score=formatted["confidence_score"],
-            flags=ResponseFlags(**formatted["flags"]),
-            disclaimer=formatted["disclaimer"],
+        # 7. Check citations against the passages sent to the model
+        formatted = format_response(
+            raw_response, boosted_results, enhanced, request.query, passages,
         )
+        return ChatResponse(**formatted)
 
     except Exception as e:
         logger.error(f"Error processing chat request: {e}", exc_info=True)

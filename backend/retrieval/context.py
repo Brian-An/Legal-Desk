@@ -12,6 +12,24 @@ from backend.retrieval.cross_ref import detect_cross_references, fetch_cross_ref
 logger = logging.getLogger(__name__)
 
 
+def _describe_passage(chunk: dict) -> dict:
+    metadata = chunk.get("metadata", {})
+    return {
+        "id": chunk["id"],
+        "document": chunk["document"],
+        "source_file": metadata.get("source_file", ""),
+        "context_header": metadata.get("context_header", ""),
+        "statute_numbers": metadata.get("statute_numbers", ""),
+        "case_citations": metadata.get("case_citations", ""),
+        "source_type": metadata.get("source_type", ""),
+        "jurisdiction": metadata.get("jurisdiction", ""),
+        "start_page": metadata.get("start_page", 0),
+        "end_page": metadata.get("end_page", 0),
+        "title": metadata.get("title", ""),
+        "score": chunk.get("boosted_score", chunk.get("rrf_score", 0.0)),
+    }
+
+
 def build_context_window(
     ranked_chunks: list[dict],
     token_limit: int = 4000,
@@ -59,16 +77,7 @@ def build_context_window(
         total_tokens += chunk_tokens
         seen_ids.add(doc_id)
 
-        meta = chunk.get("metadata", {})
-        sources.append({
-            "id": doc_id,
-            "source_file": meta.get("source_file", ""),
-            "context_header": meta.get("context_header", ""),
-            "statute_numbers": meta.get("statute_numbers", ""),
-            "source_type": meta.get("source_type", ""),
-            "start_page": meta.get("start_page", 0),
-            "title": meta.get("title", ""),
-        })
+        sources.append(_describe_passage(chunk))
 
         # Detect and follow cross-references
         refs = detect_cross_references(text)
@@ -93,16 +102,7 @@ def build_context_window(
                 total_tokens += xref_tokens
                 seen_ids.add(xref_id)
 
-                xref_meta = xref_chunk.get("metadata", {})
-                sources.append({
-                    "id": xref_id,
-                    "source_file": xref_meta.get("source_file", ""),
-                    "context_header": xref_meta.get("context_header", ""),
-                    "statute_numbers": xref_meta.get("statute_numbers", ""),
-                    "source_type": xref_meta.get("source_type", ""),
-                    "start_page": xref_meta.get("start_page", 0),
-                    "title": xref_meta.get("title", ""),
-                })
+                sources.append(_describe_passage(xref_chunk))
 
     context_text = "\n\n---\n\n".join(context_parts)
 

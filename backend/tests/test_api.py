@@ -47,6 +47,7 @@ _MOCK_CONTEXT = {
     "context_text": "OWI is defined under section 346.63...",
     "sources": [{
         "id": "c1",
+        "document": "OWI is defined under section 346.63...",
         "source_file": "data/statues/statue_2.pdf",
         "context_header": "Chapter 346 > § 346.63",
         "statute_numbers": "346.63",

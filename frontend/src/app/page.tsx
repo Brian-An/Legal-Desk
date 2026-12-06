@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { MobileHistoryButton } from "@/components/layout/Sidebar";
 import { ChatStream } from "@/components/chat/ChatStream";
 import { ChatInput } from "@/components/input/ChatInput";
 import { QuickActionGrid } from "@/components/input/QuickActionGrid";
@@ -10,64 +11,41 @@ import { useChat } from "@/hooks/useChat";
 import { useChatStore } from "@/store/chatStore";
 
 export default function Home() {
-  const { sendMessage, messages, isLoading } = useChat();
+  const { sendMessage, conversation, isLoading } = useChat();
   const loadFromStorage = useChatStore((s) => s.loadFromStorage);
-  const conversations = useChatStore((s) => s.conversations);
-  const activeConversationId = useChatStore((s) => s.activeConversationId);
-
-  const activeConversation = conversations.find(
-    (c) => c.id === activeConversationId,
-  );
+  const hasMessages = Boolean(conversation?.messages.length);
+  const [composerVersion, setComposerVersion] = useState(0);
 
   useEffect(() => {
     loadFromStorage();
   }, [loadFromStorage]);
 
   return (
-    <AppShell>
-      <div className="flex h-full flex-col">
-        {/* Header bar with title + export controls */}
-        <div
-          className="flex shrink-0 items-center justify-between px-4 py-2"
-          style={{ borderBottom: "1px solid var(--border-light)" }}
-        >
-          <span
-            className="text-sm font-semibold truncate"
-            style={{ color: "var(--text-primary)" }}
-          >
-            {activeConversation ? activeConversation.title : "New Conversation"}
-          </span>
-          <ExportChatButton conversation={activeConversation} />
-        </div>
+    <AppShell onNewChat={() => setComposerVersion((version) => version + 1)}>
+      <header className={hasMessages ? "workspace-header" : "workspace-header empty-workspace-header"}>
+        <MobileHistoryButton />
+        {conversation && hasMessages && <>
+          <h1 className="workspace-title">{conversation.title}</h1>
+          <ExportChatButton conversation={conversation} />
+        </>}
+      </header>
 
-        {messages.length === 0 && !isLoading ? (
-          <EmptyState />
+      <div className={hasMessages ? "chat-workspace" : "welcome-workspace"}>
+        {conversation && hasMessages ? (
+          <ChatStream
+            key={conversation.id}
+            messages={conversation.messages}
+            isLoading={isLoading}
+            onRetry={sendMessage}
+          />
         ) : (
-          <ChatStream messages={messages} isLoading={isLoading} />
+          <div className="welcome-intro">
+            <h1>What are you researching?</h1>
+          </div>
         )}
-        <QuickActionGrid onAction={sendMessage} />
-        <ChatInput onSend={sendMessage} isLoading={isLoading} />
+        <ChatInput key={composerVersion} onSend={sendMessage} isLoading={isLoading} />
+        {!hasMessages && <QuickActionGrid onAction={sendMessage} />}
       </div>
     </AppShell>
-  );
-}
-
-function EmptyState() {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4">
-      <h1
-        className="mb-2 text-2xl font-semibold"
-        style={{ color: "var(--text-primary)" }}
-      >
-        Wisconsin Law Enforcement RAG
-      </h1>
-      <p
-        className="text-sm text-center max-w-md"
-        style={{ color: "var(--text-secondary)" }}
-      >
-        Ask questions about Wisconsin statutes, case law, and department
-        policies. Use the quick actions below or type your own question.
-      </p>
-    </div>
   );
 }
