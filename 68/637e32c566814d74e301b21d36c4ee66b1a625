@@ -1,0 +1,168 @@
+backend/api/models.py
+  s_1b1eaafe1b7198::t_9b37627bc05e3d 3,28-29,51-60,66-67
+frontend/src/components/chat/FlagBanner.tsx
+  s_1b1eaafe1b7198::t_84625db9603d65 4-9,11-13,16-20
+frontend/src/components/chat/InlineCitation.tsx
+  s_1b1eaafe1b7198::t_1b492b7e35b145 4,17,23
+  s_1b1eaafe1b7198::t_76993e655a474a 3,5,7-12,14-16,19-22,24-29
+  s_1b1eaafe1b7198::t_56a0655e1319ac 6,13,18
+frontend/src/components/chat/CitationCard.tsx
+  s_1b1eaafe1b7198::t_1b492b7e35b145 5,19
+  s_1b1eaafe1b7198::t_84625db9603d65 3,11-12,17-18,20-22
+  s_1b1eaafe1b7198::t_5e8d4e86473697 15
+  s_1b1eaafe1b7198::t_76993e655a474a 8,10,16
+backend/tests/test_rag_evals.py
+  s_1b1eaafe1b7198::t_9b37627bc05e3d 359-360,376
+  s_1b1eaafe1b7198::t_6a1482894e1747 228,939
+  s_1b1eaafe1b7198::t_5036d2e1fd75ce 250-251,276-278
+  s_1b1eaafe1b7198::t_0fccc3b9c5a20b 227,229,366
+.env.example
+  s_1b1eaafe1b7198::t_0fccc3b9c5a20b 8,15
+  s_1b1eaafe1b7198::t_6a1482894e1747 5-7
+backend/tests/test_api.py
+  s_1b1eaafe1b7198::t_9b37627bc05e3d 50
+frontend/src/app/page.tsx
+  s_1b1eaafe1b7198::t_72cba43c95cb86 5,14,16,26,31,33-40,42,44,47
+  s_1b1eaafe1b7198::t_cb2f7a59c85c15 3,17,24-25,27-30,43,46
+frontend/src/components/layout/OverlayDialog.tsx
+  s_1b1eaafe1b7198::t_72cba43c95cb86 5-13,16-23,25-40
+frontend/src/components/chat/MessageBubble.tsx
+  s_1b1eaafe1b7198::t_5036d2e1fd75ce 64-65,70,85
+  s_1b1eaafe1b7198::t_76993e655a474a 3,7,42-47,58-63,66-69,71-75,80-81
+  s_1b1eaafe1b7198::t_84625db9603d65 14,17,23-30,32-40,48-50,52-57,77-79,82-84,86-94
+requirements.txt
+  s_1b1eaafe1b7198::t_f360bb00de6e59 5
+frontend/src/app/layout.tsx
+  s_1b1eaafe1b7198::t_cb2f7a59c85c15 3,17
+frontend/src/components/chat/ChatStream.tsx
+  s_1b1eaafe1b7198::t_27ac7e29c65f41 33-46,51
+  s_1b1eaafe1b7198::t_7b0c9b97a2aed8 4,15-31
+  s_1b1eaafe1b7198::t_84625db9603d65 3,11,14,32,49-50,53-55
+backend/generation/formatter.py
+  s_1b1eaafe1b7198::t_3c4774404966e6 157-164,182,192,197,203-205,212
+  s_1b1eaafe1b7198::t_f396fd824d3668 11-12,118-119,121-156,171,173-181,184-191,193-194,198-201,206-211,213-219,222-225,228-231
+  s_1b1eaafe1b7198::t_5036d2e1fd75ce 13,120,183,195-196,202
+  s_1b1eaafe1b7198::t_9b37627bc05e3d 226
+backend/api/routes.py
+  s_1b1eaafe1b7198::t_0fccc3b9c5a20b 71
+  s_1b1eaafe1b7198::t_9b37627bc05e3d 21,53-55,57,59-60,67,73-75,77
+frontend/src/lib/types.ts
+  s_1b1eaafe1b7198::t_d021637563476f 16-17,20-31,47-48,84-85
+  s_1b1eaafe1b7198::t_84625db9603d65 82
+  s_1b1eaafe1b7198::t_7865b28895b11f 94-95
+TESTS.MD
+  s_1b1eaafe1b7198::t_1b492b7e35b145 16,25,37
+  s_1b1eaafe1b7198::t_71168e1920ca1c 24
+  s_1b1eaafe1b7198::t_4eb62b75b9a5d3 137,299,326
+backend/generation/prompt.py
+  s_1b1eaafe1b7198::t_3c4774404966e6 17-18
+  s_1b1eaafe1b7198::t_5036d2e1fd75ce 4,15,19-20,30-41,50-53
+  s_1b1eaafe1b7198::t_f396fd824d3668 1,3,7-14,16,21-22,42-49,54-57
+frontend/src/components/input/QuickActionGrid.tsx
+  s_1b1eaafe1b7198::t_76993e655a474a 3-4,7,10-11,16,18,21,23-29,31-32
+  s_1b1eaafe1b7198::t_66a5e2a0789a39 14-15,17,19,30
+  s_1b1eaafe1b7198::t_72cba43c95cb86 9,22,33
+ARCHITECTURE.MD
+  s_1b1eaafe1b7198::t_ab83fa8e571f45 175,178
+  s_1b1eaafe1b7198::t_f53f83583f9e8e 319
+  s_1b1eaafe1b7198::t_4eb62b75b9a5d3 59,176,316-318
+backend/retrieval/context.py
+  s_1b1eaafe1b7198::t_044613ebd13143 15-32,80,105
+frontend/src/lib/utils.ts
+  s_1b1eaafe1b7198::t_7865b28895b11f 10,14-15
+  s_1b1eaafe1b7198::t_aaf3e3361f37af 11,13,17-18
+  s_1b1eaafe1b7198::t_1b21b5336302a3 24-37,52-56,92
+  s_1b1eaafe1b7198::t_1b492b7e35b145 2,50
+frontend/src/components/layout/AppShell.tsx
+  s_1b1eaafe1b7198::t_72cba43c95cb86 8,10
+  s_1b1eaafe1b7198::t_cb2f7a59c85c15 6,9
+frontend/src/components/layout/SourcePanel.tsx
+  s_1b1eaafe1b7198::t_1b492b7e35b145 8,94
+  s_1b1eaafe1b7198::t_1b21b5336302a3 15,22-28,65-71,74,76-81,96-110
+  s_1b1eaafe1b7198::t_84625db9603d65 3-4,9-10,13-14,16,19,32-34,38-52,55-59,62-64,72,75,83-93,95,111-125,127
+  s_1b1eaafe1b7198::t_4b9080476a62da 73
+backend/tests/test_llm.py
+  s_1b1eaafe1b7198::t_b08bca77926cc6 1-12,16-21,25,27-28,30-33,36-40,42-44,46-49
+  s_1b1eaafe1b7198::t_a77daa967ca206 13-15,22-24,26,29,34-35,41,45,50-56
+frontend/src/components/chat/ExportButton.tsx
+  s_1b1eaafe1b7198::t_60d26e4d308aec 13-14,18-24,28-30
+frontend/src/components/layout/ChatDialog.tsx
+  s_1b1eaafe1b7198::t_a843f147b2970a 1-50
+frontend/src/components/common/FieldModeToggle.tsx
+  s_1b1eaafe1b7198::t_72cba43c95cb86 3,11-14
+frontend/src/components/layout/Sidebar.tsx
+  s_1b1eaafe1b7198::t_aaf3e3361f37af 3-4,9,11-12,23,33,39,42,44-45,50,52,55,58-59,65,67,87-88,92-95,97-98,105,109,117,119,125,128,131,133-164,169-186
+  s_1b1eaafe1b7198::t_72cba43c95cb86 13,15-22,24-32,36-38,43,48-49,51,53-54,56-57,60-61,64,66,68-71,76,80,84-86,89-91,96,99-101,104,107-108,112,115,118,120-122,129-130,132,165,168,187
+README.md
+  s_1b1eaafe1b7198::t_f53f83583f9e8e 372
+  s_1b1eaafe1b7198::t_ab83fa8e571f45 42-43
+  s_1b1eaafe1b7198::t_1b492b7e35b145 108,344
+  s_1b1eaafe1b7198::t_4eb62b75b9a5d3 67,161-163,369-371
+frontend/src/hooks/useChat.ts
+  s_1b1eaafe1b7198::t_84625db9603d65 9-13,16-27,29-30,32,34-35,37,40-57
+  s_1b1eaafe1b7198::t_d021637563476f 38-39
+frontend/src/components/layout/ChatActions.tsx
+  s_1b1eaafe1b7198::t_66a5e2a0789a39 88-91,107,110,114
+  s_1b1eaafe1b7198::t_a843f147b2970a 1-87,92-106,108-109,111-112,115-120
+  s_1b1eaafe1b7198::t_179cc49e26a5d8 113
+frontend/src/components/chat/ConfidenceBadge.tsx
+  s_1b1eaafe1b7198::t_84625db9603d65 3,5,7
+frontend/src/store/uiStore.ts
+  s_1b1eaafe1b7198::t_72cba43c95cb86 6,13,21,28,34-36
+  s_1b1eaafe1b7198::t_d021637563476f 9,14,24,29-31
+frontend/src/app/globals.css
+  s_1b1eaafe1b7198::t_179cc49e26a5d8 258
+  s_1b1eaafe1b7198::t_a40298719014bc 281
+  s_1b1eaafe1b7198::t_bb2f1626968392 709
+  s_1b1eaafe1b7198::t_7b0c9b97a2aed8 125
+  s_1b1eaafe1b7198::t_60d26e4d308aec 4,11,15-19,30,33-34,37-44,54,60,64-65,71-75,78-82,85-86,88-89,97-109,112-115,118-120,122-124,126-129,132-134,136,139-142,144-145,148-150,152-157,159,161-162,164,167-173,175,177-182,186-187,189,192,195-205,207-208,211-213,215-219,312-314,317-320,323-324,328-330,333-350,352,354-361,365-373,376-377,382-386,388-391,394,396-405,412-416,418,423-424,432-433,435-436,441-457,459,461-465,467-468,470-472,474-475,478-479,481-490,494-498,500-507,509,533,536,538-541,543-546,548-550,554-555,557,559-563,567-569,580-584,586-588,590-597,599-600,602,604-606,609-611,615-616,618-625,627,631-652,654,656-659,661-662,666-673,675-677,679-680,683-687,689-692,695-696,700-703,721-722,724,727-728,731-746,748-756,758-764,766-769,771-773,776
+  s_1b1eaafe1b7198::t_cbc5db5e23b92c 351
+  s_1b1eaafe1b7198::t_254d3bd0f5dfe4 66,95-96,151,160,174,176,183-185,188,190,193-194,220-254,256-257,259-280,282-311,353,362-363,380-381,406-411,419-422,425-426,431,434,437-439,566,570,572-576,698-699,765,775
+  s_1b1eaafe1b7198::t_07d7c1522eb698 21-24,49-50,67-68,87,90-92,110-111,131,135,137-138,143,146-147,158,163,165-166,191,206,209,214,315-316,321-322,325-326,331-332,378,392-393,395,429,458,460,466,469,473,476-477,480,491,499,537,542,547,551-553,556,564-565,585,589,598,601,603,607-608,612-614,617,626,628-630,653,655,660,663-665,674,678,681-682,688,693-694,697,723,725-726,729-730,747,757,770,774,777,779
+  s_1b1eaafe1b7198::t_a6e34362dc33a9 5-8,12-13,20,25-26,45,364,387,417,427-428,430,440,492-493,508,510-532,534-535,558,571,577-579,704-708,710-720,778
+  s_1b1eaafe1b7198::t_5e8d4e86473697 210,374-375,379
+backend/tests/test_cited_response.py
+  s_1b1eaafe1b7198::t_6b91aaede15bbb 1-13,15-22,24-26,28-36,38-44,46-49,51-62
+  s_1b1eaafe1b7198::t_3c4774404966e6 14,23,37
+  s_1b1eaafe1b7198::t_5036d2e1fd75ce 27,45,50
+frontend/src/lib/constants.ts
+  s_1b1eaafe1b7198::t_7865b28895b11f 70
+  s_1b1eaafe1b7198::t_66a5e2a0789a39 71
+frontend/src/store/chatStore.ts
+  s_1b1eaafe1b7198::t_7865b28895b11f 4,14-15,33,50-65,73,86,127-139
+  s_1b1eaafe1b7198::t_84625db9603d65 10,18-19,26,94-106
+backend/generation/llm.py
+  s_1b1eaafe1b7198::t_6a1482894e1747 6,31-32,36,44,48-49,56,59-62
+  s_1b1eaafe1b7198::t_f53f83583f9e8e 2-5,10-11,19,21,24,26-30,33,35,38,43,46,51,53,55,63-66
+  s_1b1eaafe1b7198::t_074cfdc0f2def3 45
+  s_1b1eaafe1b7198::t_acbd5613fe6ae1 47
+  s_1b1eaafe1b7198::t_67d579a8fac5ad 50
+frontend/src/components/input/ChatInput.tsx
+  s_1b1eaafe1b7198::t_72cba43c95cb86 3-4,13,16-25,29-34,36,39,42-43,47,49
+  s_1b1eaafe1b7198::t_cb2f7a59c85c15 37,45
+backend/config.py
+  s_1b1eaafe1b7198::t_0fccc3b9c5a20b 1
+  s_1b1eaafe1b7198::t_6a1482894e1747 3,6-7,20-22
+frontend/src/lib/sourceTypes.ts
+  s_1b1eaafe1b7198::t_bb2f1626968392 17-23
+  s_1b1eaafe1b7198::t_84625db9603d65 1,3-13,24
+  s_1b1eaafe1b7198::t_1b492b7e35b145 2,14-16
+frontend/src/components/chat/ExportChatButton.tsx
+  s_1b1eaafe1b7198::t_60d26e4d308aec 13-14,21-27,49,51,53,55-58,60-61,64,66-68,70-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "68637e32c566814d74e301b21d36c4ee66b1a625",
+  "prompts": {},
+  "sessions": {
+    "s_1b1eaafe1b7198": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24d23-945b-74b2-b145-35836c4a22b6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
