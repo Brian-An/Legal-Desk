@@ -1,0 +1,21 @@
+TESTS.MD
+  s_eb9569ec627154::t_d9c26768703e21 56,103,329
+backend/tests/test_rag_evals.py
+  s_eb9569ec627154::t_d9c26768703e21 7-8,665,669,946
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c281de41e7f76f260b7f304c62cabfdda8c2b8b6",
+  "prompts": {},
+  "sessions": {
+    "s_eb9569ec627154": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea87b599-b3fa-401d-967e-54f5d5a97d5e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
