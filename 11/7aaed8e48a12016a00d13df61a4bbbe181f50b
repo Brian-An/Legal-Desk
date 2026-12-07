@@ -1,0 +1,54 @@
+backend/sources/registry.json
+  s_eb9569ec627154::t_f120d18ad27795 1-87
+backend/tests/fixtures/sources/registry.json
+  s_eb9569ec627154::t_29cf1e00508ca0 1-38
+backend/sources/models.py
+  s_eb9569ec627154::t_2a7dc8bb1d26ec 1-18,20-346,349-371,383-391,401-424,428-434
+  s_eb9569ec627154::t_d6ef6821f43779 392-400
+  s_eb9569ec627154::t_4ed74f48f805b6 19,347-348,425-427
+  s_eb9569ec627154::t_495a370a049c1b 372-382
+backend/tests/test_sources.py
+  s_eb9569ec627154::t_d6ef6821f43779 311-316
+  s_eb9569ec627154::t_6fdc42a9bcfb53 1-16,18-82,84-88,90-94,96-100,102-310,317-322
+  s_eb9569ec627154::t_9a948e1fa6081a 17,83,89,95,101
+backend/tests/fixtures/sources/files/wi-900-2024.html
+  s_eb9569ec627154::t_d24925005b9c19 1-4
+README.md
+  s_eb9569ec627154::t_d6ef6821f43779 112,348
+  s_eb9569ec627154::t_5231c864a03987 94-97
+backend/sources/registry.py
+  s_eb9569ec627154::t_49c670c72c38fb 1-51
+ARCHITECTURE.MD
+  s_eb9569ec627154::t_5231c864a03987 264-282
+backend/tests/fixtures/sources/revisions.json
+  s_eb9569ec627154::t_29cf1e00508ca0 1-92
+backend/tests/fixtures/sources/files/mn-900.html
+  s_eb9569ec627154::t_d24925005b9c19 1-4
+backend/tests/fixtures/sources/files/wi-900-2021.html
+  s_eb9569ec627154::t_d24925005b9c19 1-4
+"backend/tests/fixtures/sources/files/wi-900-2024 (copy).html"
+  s_eb9569ec627154::t_d24925005b9c19 1-4
+backend/tests/fixtures/sources/documents.json
+  s_eb9569ec627154::t_29cf1e00508ca0 1-42
+TESTS.MD
+  s_eb9569ec627154::t_e0f69faf7cfd5e 29
+  s_eb9569ec627154::t_d6ef6821f43779 16,26,38
+backend/tests/fixtures/sources/files/mn-900-2027.html
+  s_eb9569ec627154::t_d24925005b9c19 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "117aaed8e48a12016a00d13df61a4bbbe181f50b",
+  "prompts": {},
+  "sessions": {
+    "s_eb9569ec627154": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea87b599-b3fa-401d-967e-54f5d5a97d5e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
