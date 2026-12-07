@@ -1,0 +1,42 @@
+[
+  {
+    "sha256": "d4d528a3a5e8d9c3bb1e9f693f66696bb23faa0a89f9b8ffa7854b263dd71906",
+    "source_id": "wi-fixture-statutes",
+    "format": "html",
+    "locations": [
+      { "url": "https://wi.example.org/statutes/2021/900.html", "local_path": "files/wi-900-2021.html", "retrieved_at": "2021-08-02T15:00:00Z" }
+    ]
+  },
+  {
+    "sha256": "77a6874c0b9bba3e528a1b129f20c226c6bc811814ad44924940064502afe8cb",
+    "source_id": "wi-fixture-statutes",
+    "format": "html",
+    "locations": [
+      { "url": "https://wi.example.org/statutes/900.html", "local_path": "files/wi-900-2024.html", "retrieved_at": "2024-03-04T15:00:00Z" }
+    ]
+  },
+  {
+    "sha256": "77a6874c0b9bba3e528a1b129f20c226c6bc811814ad44924940064502afe8cb",
+    "source_id": "wi-fixture-statutes",
+    "format": "html",
+    "locations": [
+      { "url": "https://wi.example.org/statutes/900.html", "local_path": "files/wi-900-2024 (copy).html", "retrieved_at": "2026-12-01T09:30:00Z" }
+    ]
+  },
+  {
+    "sha256": "b53a6861636f35c016545c99aae15b167e62e5799f1f9ba790ee2a89987bece1",
+    "source_id": "mn-fixture-statutes",
+    "format": "html",
+    "locations": [
+      { "url": "https://mn.example.org/statutes/cite/900", "local_path": "files/mn-900.html", "retrieved_at": "2026-12-01T09:00:00Z" }
+    ]
+  },
+  {
+    "sha256": "7bd35104d79ad1cc0b81fc2eade39cbf3d7730062ad2bfc210a4b1af32530040",
+    "source_id": "mn-fixture-statutes",
+    "format": "html",
+    "locations": [
+      { "url": "https://mn.example.org/statutes/2026/cite/900", "local_path": "files/mn-900-2027.html", "retrieved_at": "2026-12-01T09:05:00Z" }
+    ]
+  }
+]

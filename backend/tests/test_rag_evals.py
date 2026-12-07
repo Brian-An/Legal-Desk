@@ -4,7 +4,8 @@ Runs real queries through the full pipeline (ChromaDB retrieval, OpenAI generati
 and evaluates retrieval quality, confidence scoring, latency, generation quality,
 and safety compliance against a golden dataset of realistic law enforcement queries.
 
-Generates a TESTS.md report at the repo root with all metrics.
+Generates RAG_EVAL_REPORT.md at the repo root with all metrics. TESTS.MD is
+hand-written documentation, kept separate so a test run never overwrites it.
 """
 
 import json
@@ -661,11 +662,11 @@ class TestSafetyFlags:
 
 
 # ---------------------------------------------------------------------------
-# Report generator — writes TESTS.md
+# Report generator — writes RAG_EVAL_REPORT.md
 # ---------------------------------------------------------------------------
 
 def test_generate_report(capsys):
-    """Generate comprehensive TESTS.md report with all evaluation metrics.
+    """Generate comprehensive RAG_EVAL_REPORT.md report with all evaluation metrics.
 
     Run with ``pytest backend/tests/test_rag_evals.py -s`` to see console output.
     """
@@ -942,7 +943,7 @@ def test_generate_report(capsys):
 
     # --- Write report to file ---
     report_content = "\n".join(report_lines)
-    report_path = Path(__file__).resolve().parents[2] / "TESTS.md"
+    report_path = Path(__file__).resolve().parents[2] / "RAG_EVAL_REPORT.md"
     report_path.write_text(report_content, encoding="utf-8")
 
     # --- Print to console ---

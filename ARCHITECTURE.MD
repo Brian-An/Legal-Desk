@@ -261,6 +261,25 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 
 **Rationale**: Law enforcement officers may act on information from this system. Use-of-force policies vary by department and have life-or-death consequences — a generic answer could be dangerous. Outdated statutes may have been amended. Local policies don't apply statewide. These guardrails ensure the officer sees appropriate caveats.
 
+### 8. Source Registry and Versioned Provisions (`backend/sources/`)
+
+**Decision**: Every collection is declared in `backend/sources/registry.json`, and indexed law is stored as provisions with immutable, content-addressed revisions.
+
+- A **registry entry** names the publisher, jurisdiction (`us-wi`, `us-mn`), collection, discovery URL or local path, file formats, coverage, and update signals.
+- A **source document** is an archived file identified by the SHA-256 of its bytes.
+  Byte-identical copies merge into one document with several locations.
+- A **provision ID** depends only on where the provision sits in the law, e.g. `us-wi:statutes:346.63`, so it stays the same across editions.
+- A **revision ID** appends a hash of the normalized text, e.g. `us-wi:statutes:346.63@3f2a9c...`.
+  An amendment or repeal gets a new revision, and the same text reflowed in another edition keeps its ID.
+- Each revision keeps its canonical citation, publisher URL, source hash, publication date, effective dates, and pinpoint anchors (URL fragments or PDF pages).
+
+`resolve_as_of()` picks the revision in force on a date from effective dates only.
+A missing effective date stays unknown and makes the answer `unknown` rather than being guessed.
+The publication date and the fetch date never decide which revision is current.
+
+**Rationale**: Officers need the law as it stands on the date of an incident, across more than one state.
+Stable provision IDs let amendments replace current text while earlier versions stay available for historical questions, and content hashes make re-downloads and duplicate files idempotent.
+
 ---
 
 ## Scalability Considerations

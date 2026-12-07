@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_id": "wi-statutes",
+      "kind": "official",
+      "publisher": "Wisconsin Legislative Reference Bureau",
+      "jurisdiction": "us-wi",
+      "collection": "statutes",
+      "discovery_url": "https://legis.wisconsin.gov/statutes",
+      "formats": ["html", "pdf"],
+      "coverage": {
+        "description": "Wisconsin Statutes pilot chapters: rules of the road and commencement of criminal proceedings.",
+        "units": ["346", "968"]
+      },
+      "update_signals": [
+        {
+          "kind": "http_validators",
+          "notes": "Conditional requests where the publisher returns ETag or Last-Modified."
+        }
+      ]
+    },
+    {
+      "source_id": "mn-statutes",
+      "kind": "official",
+      "publisher": "Minnesota Office of the Revisor of Statutes",
+      "jurisdiction": "us-mn",
+      "collection": "statutes",
+      "discovery_url": "https://www.revisor.mn.gov/statutes/",
+      "formats": ["html"],
+      "coverage": {
+        "description": "Minnesota Statutes pilot chapters: driving while impaired and criminal procedure.",
+        "units": ["169A", "626"]
+      },
+      "update_signals": [
+        {
+          "kind": "change_list",
+          "url": "https://www.revisor.mn.gov/statutes/2026/table2",
+          "notes": "Sections amended, repealed, or new in the 2026 session laws."
+        },
+        {
+          "kind": "http_validators",
+          "notes": "Conditional requests where the publisher returns ETag or Last-Modified."
+        }
+      ]
+    },
+    {
+      "source_id": "local-wi-statutes",
+      "kind": "local",
+      "publisher": "Locally supplied",
+      "jurisdiction": "us-wi",
+      "collection": "statutes",
+      "local_path": "data/statute",
+      "formats": ["pdf"],
+      "coverage": {
+        "description": "Wisconsin statute excerpts supplied as PDFs."
+      },
+      "update_signals": [{ "kind": "manual" }]
+    },
+    {
+      "source_id": "local-wi-case-law",
+      "kind": "local",
+      "publisher": "Locally supplied",
+      "jurisdiction": "us-wi",
+      "collection": "court_opinions",
+      "local_path": "data/case_law",
+      "formats": ["pdf"],
+      "coverage": {
+        "description": "Wisconsin appellate opinions supplied as PDFs."
+      },
+      "update_signals": [{ "kind": "manual" }]
+    },
+    {
+      "source_id": "local-wi-training",
+      "kind": "local",
+      "publisher": "Locally supplied",
+      "jurisdiction": "us-wi",
+      "collection": "training",
+      "local_path": "data/training",
+      "formats": ["pdf"],
+      "coverage": {
+        "description": "Law enforcement training and employee handbook PDFs."
+      },
+      "update_signals": [{ "kind": "manual" }]
+    }
+  ]
+}

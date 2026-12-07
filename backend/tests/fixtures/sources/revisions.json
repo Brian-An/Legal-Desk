@@ -1,0 +1,92 @@
+[
+  {
+    "provision_id": "us-wi:statutes:900.10",
+    "text": "(1) No person may drive faster than 55 miles per hour on a fixture road.",
+    "canonical_citation": "Wis. Stat. § 900.10",
+    "heading": "Fixture speed limit.",
+    "publisher_url": "https://wi.example.org/statutes/2021/900.html#900.10",
+    "source_sha256": "d4d528a3a5e8d9c3bb1e9f693f66696bb23faa0a89f9b8ffa7854b263dd71906",
+    "publication_date": "2021-07-15",
+    "effective_start": "2021-07-01",
+    "history_note": "2021 Fixture Act 1",
+    "anchors": [{ "label": "(1)", "url_fragment": "900.10(1)" }]
+  },
+  {
+    "provision_id": "us-wi:statutes:900.10",
+    "text": "(1) No person may drive faster than 65 miles per hour on a fixture road. (2) Subsection (1) does not apply to emergency vehicles.",
+    "canonical_citation": "Wis. Stat. § 900.10",
+    "heading": "Fixture speed limit.",
+    "publisher_url": "https://wi.example.org/statutes/900.html#900.10",
+    "source_sha256": "77a6874c0b9bba3e528a1b129f20c226c6bc811814ad44924940064502afe8cb",
+    "publication_date": "2024-02-15",
+    "effective_start": "2024-03-01",
+    "history_note": "2023 Fixture Act 7",
+    "anchors": [
+      { "label": "(1)", "url_fragment": "900.10(1)" },
+      { "label": "(2)", "url_fragment": "900.10(2)" }
+    ]
+  },
+  {
+    "provision_id": "us-wi:statutes:900.10",
+    "text": "(1) No person may drive faster than 65 miles per hour\n  on a fixture road.\n(2) Subsection (1) does not apply to\n  emergency vehicles.",
+    "canonical_citation": "Wis. Stat. § 900.10",
+    "heading": "Fixture speed limit.",
+    "source_sha256": "77a6874c0b9bba3e528a1b129f20c226c6bc811814ad44924940064502afe8cb",
+    "publication_date": "2024-02-15",
+    "effective_start": "2024-03-01",
+    "history_note": "2023 Fixture Act 7",
+    "anchors": [{ "label": "(1)", "pdf_page": 3 }]
+  },
+  {
+    "provision_id": "us-wi:statutes:900.20",
+    "text": "(1) Every fixture vehicle shall display one lamp.",
+    "canonical_citation": "Wis. Stat. § 900.20",
+    "heading": "Fixture lamp rule.",
+    "publisher_url": "https://wi.example.org/statutes/2021/900.html#900.20",
+    "source_sha256": "d4d528a3a5e8d9c3bb1e9f693f66696bb23faa0a89f9b8ffa7854b263dd71906",
+    "publication_date": "2021-07-15",
+    "effective_start": "2019-01-01"
+  },
+  {
+    "provision_id": "us-wi:statutes:900.20",
+    "status": "repealed",
+    "text": "Repealed.",
+    "canonical_citation": "Wis. Stat. § 900.20",
+    "publisher_url": "https://wi.example.org/statutes/900.html#900.20",
+    "source_sha256": "77a6874c0b9bba3e528a1b129f20c226c6bc811814ad44924940064502afe8cb",
+    "publication_date": "2024-02-15",
+    "effective_start": "2024-08-01",
+    "history_note": "2023 Fixture Act 9"
+  },
+  {
+    "provision_id": "us-mn:statutes:900.30",
+    "text": "A fixture permit is valid for one year.",
+    "canonical_citation": "Minn. Stat. § 900.30",
+    "heading": "FIXTURE PERMIT.",
+    "publisher_url": "https://mn.example.org/statutes/cite/900.30",
+    "source_sha256": "b53a6861636f35c016545c99aae15b167e62e5799f1f9ba790ee2a89987bece1",
+    "publication_date": "2026-06-01",
+    "anchors": [{ "label": "900.30", "url_fragment": "stat.900.30" }]
+  },
+  {
+    "provision_id": "us-mn:statutes:900.40",
+    "text": "The fixture fee is $10.",
+    "canonical_citation": "Minn. Stat. § 900.40",
+    "heading": "FIXTURE FEE.",
+    "publisher_url": "https://mn.example.org/statutes/cite/900.40",
+    "source_sha256": "b53a6861636f35c016545c99aae15b167e62e5799f1f9ba790ee2a89987bece1",
+    "publication_date": "2026-06-01",
+    "effective_start": "2020-08-01"
+  },
+  {
+    "provision_id": "us-mn:statutes:900.40",
+    "text": "The fixture fee is $15.",
+    "canonical_citation": "Minn. Stat. § 900.40",
+    "heading": "FIXTURE FEE.",
+    "publisher_url": "https://mn.example.org/statutes/2026/cite/900.40",
+    "source_sha256": "7bd35104d79ad1cc0b81fc2eade39cbf3d7730062ad2bfc210a4b1af32530040",
+    "publication_date": "2026-06-01",
+    "effective_start": "2027-08-01",
+    "history_note": "2026 Fixture Laws ch. 3"
+  }
+]

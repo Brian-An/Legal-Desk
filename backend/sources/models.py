@@ -1,0 +1,434 @@
+"""Data contract for legal sources and versioned provisions.
+
+A registry entry describes where a collection comes from (an official
+publisher catalog or a locally supplied folder). A provision is a citable
+unit, such as a statute section, whose ID stays the same across editions.
+Each distinct text of a provision is an immutable revision with its own ID.
+
+Dates follow three rules:
+- An effective date that the source does not state stays ``None`` (unknown).
+  It is never filled from the publication date or the fetch date.
+- ``publication_date`` is when the publisher posted or printed the text.
+- ``retrieved_at`` only records when a copy was fetched, so it never
+  decides which revision is in force.
+"""
+
+import hashlib
+import re
+import unicodedata
+from datetime import date
+from enum import StrEnum
+from typing import Annotated, Literal, Self
+
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    StringConstraints,
+    model_validator,
+)
+
+SCHEMA_VERSION = 1
+
+# Lowercase slug segments, e.g. "us-wi", "us-wi-madison", "wi-statutes".
+Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
+
+# ISO-style jurisdiction codes: country, then state, then optional locality,
+# e.g. "us-wi" or "us-wi-madison".
+JurisdictionCode = Annotated[
+    str, StringConstraints(pattern=r"^[a-z]{2}-[a-z]{2}(?:-[a-z0-9]+)*$")
+]
+
+Sha256Hex = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+
+
+class _Contract(BaseModel):
+    """Base for contract models: immutable and strict about unknown keys."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+# ---------------------------------------------------------------------------
+# Source registry
+# ---------------------------------------------------------------------------
+
+
+class Collection(StrEnum):
+    """The body of law or guidance a source publishes."""
+
+    STATUTES = "statutes"
+    ADMINISTRATIVE_CODE = "administrative_code"
+    COURT_OPINIONS = "court_opinions"
+    MUNICIPAL_CODE = "municipal_code"
+    AGENCY_POLICY = "agency_policy"
+    TRAINING = "training"
+
+
+class FileFormat(StrEnum):
+    HTML = "html"
+    PDF = "pdf"
+    XML = "xml"
+    DOCX = "docx"
+    TEXT = "text"
+
+
+class UpdateSignalKind(StrEnum):
+    """How a sync can tell that a source has changed."""
+
+    # ETag or Last-Modified on the downloaded files, used for conditional requests.
+    HTTP_VALIDATORS = "http_validators"
+    # A publisher page that lists changed provisions, e.g. a table of amendments.
+    CHANGE_LIST = "change_list"
+    # A published edition or update number, e.g. "2023-24 Wis. Stats. updated through Act 272".
+    EDITION_NOTICE = "edition_notice"
+    # A person replaces the files, as with locally supplied documents.
+    MANUAL = "manual"
+
+
+class UpdateSignal(_Contract):
+    kind: UpdateSignalKind
+    url: HttpUrl | None = None
+    notes: str = ""
+
+    @model_validator(mode="after")
+    def _url_matches_kind(self) -> Self:
+        if self.kind in (UpdateSignalKind.CHANGE_LIST, UpdateSignalKind.EDITION_NOTICE) and self.url is None:
+            raise ValueError(f"a {self.kind} update signal needs a url")
+        return self
+
+
+class Coverage(_Contract):
+    """What part of a collection the source covers, as the publisher states it."""
+
+    description: str = Field(min_length=1)
+    # Explicit units in scope, e.g. chapter numbers. Empty means the whole collection.
+    units: tuple[str, ...] = ()
+    # The publisher's edition label, e.g. "2023-24".
+    edition: str | None = None
+    # The date the publisher says the text is current through, when stated.
+    current_through: date | None = None
+
+
+class SourceKind(StrEnum):
+    OFFICIAL = "official"
+    LOCAL = "local"
+
+
+class SourceRegistryEntry(_Contract):
+    """One downloadable or locally supplied collection."""
+
+    source_id: Slug
+    kind: SourceKind
+    publisher: str = Field(min_length=1)
+    jurisdiction: JurisdictionCode
+    collection: Collection
+    # The catalog page a sync starts from. Required for official sources.
+    discovery_url: HttpUrl | None = None
+    # A path relative to the repository root. Required for local sources.
+    local_path: str | None = None
+    formats: tuple[FileFormat, ...] = Field(min_length=1)
+    coverage: Coverage
+    update_signals: tuple[UpdateSignal, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _location_matches_kind(self) -> Self:
+        if self.kind is SourceKind.OFFICIAL and self.discovery_url is None:
+            raise ValueError(f"official source {self.source_id!r} needs a discovery_url")
+        if self.kind is SourceKind.LOCAL and not self.local_path:
+            raise ValueError(f"local source {self.source_id!r} needs a local_path")
+        return self
+
+
+class SourceRegistry(_Contract):
+    schema_version: Literal[1]
+    sources: tuple[SourceRegistryEntry, ...]
+
+    @model_validator(mode="after")
+    def _unique_ids(self) -> Self:
+        seen: set[str] = set()
+        for entry in self.sources:
+            if entry.source_id in seen:
+                raise ValueError(f"duplicate source_id {entry.source_id!r}")
+            seen.add(entry.source_id)
+        return self
+
+    def get(self, source_id: str) -> SourceRegistryEntry:
+        for entry in self.sources:
+            if entry.source_id == source_id:
+                return entry
+        raise KeyError(source_id)
+
+
+# ---------------------------------------------------------------------------
+# Source documents (archived files)
+# ---------------------------------------------------------------------------
+
+
+class SourceLocation(_Contract):
+    """One place a file was obtained from, and when."""
+
+    url: HttpUrl | None = None
+    local_path: str | None = None
+    retrieved_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def _has_location(self) -> Self:
+        if self.url is None and not self.local_path:
+            raise ValueError("a source location needs a url or a local_path")
+        return self
+
+
+class SourceDocument(_Contract):
+    """An archived file, identified by the SHA-256 of its bytes.
+
+    Byte-identical copies from different URLs or paths are one document with
+    several locations, so duplicate files never produce duplicate revisions.
+    """
+
+    sha256: Sha256Hex
+    source_id: Slug
+    format: FileFormat
+    locations: tuple[SourceLocation, ...] = Field(min_length=1)
+
+
+# ---------------------------------------------------------------------------
+# Provisions and revisions
+# ---------------------------------------------------------------------------
+
+
+def normalize_designation(designation: str) -> str:
+    """Normalize a provision designation for use in a stable ID.
+
+    Drops section signs and the words "section"/"sec.", lowercases, and
+    joins words with underscores: "§ 169A.20" -> "169a.20",
+    "625 ILCS 5/11-501" -> "625_ilcs_5/11-501".
+    """
+    text = unicodedata.normalize("NFKC", designation).replace("§", " ")
+    text = re.sub(r"^\s*(?:sections?|secs?\.)\s+", "", text, flags=re.IGNORECASE)
+    key = "_".join(text.lower().split())
+    if not key or ":" in key or "@" in key:
+        raise ValueError(f"invalid provision designation {designation!r}")
+    return key
+
+
+def make_provision_id(jurisdiction: str, collection: Collection, designation: str) -> str:
+    """Build the stable provision ID, e.g. "us-wi:statutes:346.63".
+
+    The ID depends only on where the provision sits in the law, not on its
+    text or edition, so every revision of a section shares it. A renumbered
+    provision gets a new ID.
+    """
+    return f"{jurisdiction}:{collection.value}:{normalize_designation(designation)}"
+
+
+def normalize_text_for_hash(text: str) -> str:
+    """Canonical form of provision text for hashing.
+
+    NFC normalization and collapsed whitespace, so reflowed copies of the
+    same text from HTML and PDF editions hash the same.
+    """
+    return " ".join(unicodedata.normalize("NFC", text).split())
+
+
+def hash_text(text: str) -> str:
+    return hashlib.sha256(normalize_text_for_hash(text).encode("utf-8")).hexdigest()
+
+
+class RevisionStatus(StrEnum):
+    # The revision carries operative text.
+    ACTIVE = "active"
+    # The revision records a repeal; its effective_start is the repeal date.
+    REPEALED = "repealed"
+
+
+def make_revision_id(provision_id: str, status: RevisionStatus, text_sha256: str) -> str:
+    """Build the content-addressed revision ID, e.g. "us-wi:statutes:346.63@3f2a...".
+
+    The same text seen in two editions has one revision ID.
+    """
+    digest = hashlib.sha256(f"{status.value}\n{text_sha256}".encode("utf-8")).hexdigest()
+    return f"{provision_id}@{digest[:16]}"
+
+
+class PinpointAnchor(_Contract):
+    """A pinpoint inside a revision, such as a subsection or a PDF page."""
+
+    # The pinpoint as cited, e.g. "(1)(a)" or "¶ 23".
+    label: str = Field(min_length=1)
+    # The fragment of the publisher URL that opens the pinpoint, without "#".
+    url_fragment: str | None = None
+    # 1-indexed page in the archived PDF.
+    pdf_page: int | None = Field(default=None, ge=1)
+
+    @model_validator(mode="after")
+    def _has_locator(self) -> Self:
+        if self.url_fragment is None and self.pdf_page is None:
+            raise ValueError(f"anchor {self.label!r} needs a url_fragment or a pdf_page")
+        return self
+
+
+class ProvisionRevision(_Contract):
+    """One immutable text of a provision, with the facts its source states.
+
+    ``text_sha256`` and ``revision_id`` are derived from the text. They are
+    filled in when omitted and checked when present, so a stored record whose
+    text was altered fails to load.
+    """
+
+    provision_id: str
+    revision_id: str
+    status: RevisionStatus = RevisionStatus.ACTIVE
+    text: str
+    text_sha256: Sha256Hex
+    # As the publisher cites it, e.g. "Wis. Stat. § 346.63".
+    canonical_citation: str = Field(min_length=1)
+    heading: str | None = None
+    # A deep link to this provision on the publisher's site.
+    publisher_url: HttpUrl | None = None
+    # SHA-256 of the archived SourceDocument this text was extracted from.
+    source_sha256: Sha256Hex
+    publication_date: date | None = None
+    # None means the source does not state it. effective_end None means no end is recorded.
+    effective_start: date | None = None
+    effective_end: date | None = None
+    # The enacting or amending instrument, e.g. "2023 Wis. Act 12".
+    history_note: str | None = None
+    anchors: tuple[PinpointAnchor, ...] = ()
+
+    @model_validator(mode="before")
+    @classmethod
+    def _derive_ids(cls, data: object) -> object:
+        if not isinstance(data, dict) or "text" not in data or "provision_id" not in data:
+            return data
+        data = dict(data)
+        text_sha256 = hash_text(data["text"])
+        status = RevisionStatus(data.get("status", RevisionStatus.ACTIVE))
+        revision_id = make_revision_id(data["provision_id"], status, text_sha256)
+        for key, derived in (("text_sha256", text_sha256), ("revision_id", revision_id)):
+            if data.setdefault(key, derived) != derived:
+                raise ValueError(f"{key} {data[key]!r} does not match the text (expected {derived!r})")
+        return data
+
+    @model_validator(mode="after")
+    def _check_dates(self) -> Self:
+        if self.effective_start and self.effective_end and self.effective_end <= self.effective_start:
+            raise ValueError("effective_end must be after effective_start")
+        if self.status is RevisionStatus.REPEALED and self.effective_end is not None:
+            raise ValueError("a repeal revision has no effective_end")
+        return self
+
+    def in_force_on(self, as_of: date) -> bool | None:
+        """Whether this revision's own dates cover ``as_of``; None when unknown.
+
+        This looks at one revision alone. Use ``resolve_as_of`` to account
+        for later revisions that replace it.
+        """
+        if self.effective_end is not None and as_of >= self.effective_end:
+            return False
+        if self.effective_start is None:
+            return None
+        return self.effective_start <= as_of
+
+
+# ---------------------------------------------------------------------------
+# As-of resolution
+# ---------------------------------------------------------------------------
+
+
+class AsOfStatus(StrEnum):
+    # An active revision is in force on the date.
+    IN_FORCE = "in_force"
+    # The provision is repealed as of the date.
+    REPEALED = "repealed"
+    # Every known revision takes effect after the date.
+    NOT_YET_EFFECTIVE = "not_yet_effective"
+    # The latest revision has a recorded end, such as a sunset, and nothing replaces it.
+    EXPIRED = "expired"
+    # The stored dates cannot establish which revision applies.
+    UNKNOWN = "unknown"
+
+
+class AsOfResolution(_Contract):
+    status: AsOfStatus
+    revision: ProvisionRevision | None = None
+    reason: str
+
+
+def resolve_as_of(revisions: list[ProvisionRevision], as_of: date) -> AsOfResolution:
+    """Find the revision of one provision that applies on ``as_of``.
+
+    The latest revision whose effective_start is on or before the date wins.
+    A revision with an unknown start that might still apply makes the answer
+    UNKNOWN rather than being guessed from its publication or fetch date.
+    """
+    if not revisions:
+        return AsOfResolution(status=AsOfStatus.UNKNOWN, reason="no revisions are indexed")
+    provision_ids = {r.provision_id for r in revisions}
+    if len(provision_ids) > 1:
+        raise ValueError(f"revisions span several provisions: {sorted(provision_ids)}")
+
+    # The same text can arrive from several editions. Those copies collapse to
+    # one revision, unless they disagree on dates.
+    by_id: dict[str, ProvisionRevision] = {}
+    for revision in revisions:
+        seen = by_id.setdefault(revision.revision_id, revision)
+        if (seen.effective_start, seen.effective_end) != (revision.effective_start, revision.effective_end):
+            return AsOfResolution(
+                status=AsOfStatus.UNKNOWN,
+                reason=f"sources disagree on the effective dates of {revision.revision_id}",
+            )
+    unique = list(by_id.values())
+
+    undated = [r for r in unique if r.in_force_on(as_of) is None]
+    if undated:
+        return AsOfResolution(
+            status=AsOfStatus.UNKNOWN,
+            reason=f"effective date unknown for {', '.join(r.revision_id for r in undated)}",
+        )
+
+    started = [r for r in unique if r.effective_start is not None and r.effective_start <= as_of]
+    # Undated revisions left at this point all ended on or before as_of.
+    ended_undated = [r for r in unique if r.effective_start is None]
+    if not started and ended_undated:
+        last = max(ended_undated, key=lambda r: r.effective_end or date.min)
+        return AsOfResolution(
+            status=AsOfStatus.EXPIRED,
+            revision=last,
+            reason=f"ended {last.effective_end.isoformat() if last.effective_end else 'on an unknown date'}",
+        )
+    if not started:
+        return AsOfResolution(
+            status=AsOfStatus.NOT_YET_EFFECTIVE,
+            revision=min(unique, key=lambda r: r.effective_start or date.max),
+            reason=f"no revision is effective on or before {as_of.isoformat()}",
+        )
+
+    latest_start = max(r.effective_start for r in started if r.effective_start)
+    latest = [r for r in started if r.effective_start == latest_start]
+    if len(latest) > 1:
+        return AsOfResolution(
+            status=AsOfStatus.UNKNOWN,
+            reason=f"conflicting revisions take effect on {latest_start.isoformat()}",
+        )
+
+    chosen = latest[0]
+    if chosen.status is RevisionStatus.REPEALED:
+        return AsOfResolution(
+            status=AsOfStatus.REPEALED,
+            revision=chosen,
+            reason=f"repealed effective {latest_start.isoformat()}",
+        )
+    if chosen.effective_end is not None and as_of >= chosen.effective_end:
+        return AsOfResolution(
+            status=AsOfStatus.EXPIRED,
+            revision=chosen,
+            reason=f"ended {chosen.effective_end.isoformat()} with no later revision indexed",
+        )
+    return AsOfResolution(
+        status=AsOfStatus.IN_FORCE,
+        revision=chosen,
+        reason=f"effective {latest_start.isoformat()}",
+    )
+

@@ -91,6 +91,10 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   │   ├── chunking.py          # Document-type-aware hierarchical chunking
 │   │   ├── metadata.py          # Legal metadata extraction (statutes, citations)
 │   │   └── normalizer.py        # Header/footer stripping, whitespace normalization
+│   ├── sources/
+│   │   ├── models.py            # Source registry and versioned provision contract
+│   │   ├── registry.py          # Registry loading, file hashing, duplicate merging
+│   │   └── registry.json        # Official and local source registry
 │   ├── retrieval/
 │   │   ├── hybrid_search.py     # BM25 + semantic search with RRF fusion
 │   │   ├── query_expand.py      # Abbreviation expansion, synonym mapping
@@ -105,7 +109,7 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   ├── utils/
 │   │   ├── abbreviations.py     # 35 law enforcement abbreviation mappings
 │   │   └── legal_terms.py       # 34 colloquial-to-legal term mappings
-│   └── tests/                   # 179 test cases (see TESTS.md)
+│   └── tests/                   # 225 test cases (see TESTS.md)
 ├── data/
 │   ├── statute/                 # Wisconsin statute PDFs
 │   ├── case_law/                # Case law PDFs
@@ -341,7 +345,7 @@ Open **http://localhost:3000** in your browser.
 ## Running Tests
 
 ```bash
-# All tests (179 test cases)
+# All tests (225 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
