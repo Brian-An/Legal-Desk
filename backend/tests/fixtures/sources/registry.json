@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_id": "wi-fixture-statutes",
+      "kind": "official",
+      "publisher": "Fixture Wisconsin publisher",
+      "jurisdiction": "us-wi",
+      "collection": "statutes",
+      "discovery_url": "https://wi.example.org/statutes",
+      "formats": ["html", "pdf"],
+      "coverage": { "description": "Synthetic chapter 900.", "units": ["900"], "edition": "2023-24" },
+      "update_signals": [{ "kind": "http_validators" }]
+    },
+    {
+      "source_id": "mn-fixture-statutes",
+      "kind": "official",
+      "publisher": "Fixture Minnesota publisher",
+      "jurisdiction": "us-mn",
+      "collection": "statutes",
+      "discovery_url": "https://mn.example.org/statutes/",
+      "formats": ["html"],
+      "coverage": { "description": "Synthetic chapter 900.", "units": ["900"] },
+      "update_signals": [{ "kind": "change_list", "url": "https://mn.example.org/statutes/2026/table2" }]
+    },
+    {
+      "source_id": "local-fixture-statutes",
+      "kind": "local",
+      "publisher": "Locally supplied",
+      "jurisdiction": "us-wi",
+      "collection": "statutes",
+      "local_path": "backend/tests/fixtures/sources/files",
+      "formats": ["html"],
+      "coverage": { "description": "Synthetic local copies." },
+      "update_signals": [{ "kind": "manual" }]
+    }
+  ]
+}

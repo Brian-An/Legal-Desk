@@ -13,7 +13,7 @@
 
 ## Testing Overview
 
-The test suite has **7 test files** with **179 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **8 test files** with **225 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
@@ -23,9 +23,10 @@ The test suite has **7 test files** with **179 test cases** covering unit tests,
 | Cross-References | `test_cross_ref.py` | 16 | Cross-reference detection, context window assembly |
 | LLM | `test_llm.py` | 3 | Completion parameters and token-limit handling |
 | Citations | `test_cited_response.py` | 2 | Excerpt validation and insufficient evidence |
+| Sources | `test_sources.py` | 46 | Source registry, duplicate files, revision IDs, as-of resolution |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
-**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_retrieval.py`, `test_cross_ref.py`) run without external dependencies — ChromaDB and OpenAI are fully mocked. These validate correctness of individual pipeline stages.
+**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_sources.py`) run without external dependencies — ChromaDB and OpenAI are fully mocked. These validate correctness of individual pipeline stages.
 
 **End-to-end evaluation** (`test_rag_evals.py`) runs real queries through the full pipeline against the ingested ChromaDB corpus using OpenAI embeddings and generation. Requires `OPENAI_API_KEY` to be set; skipped automatically when not configured.
 
@@ -34,7 +35,7 @@ The test suite has **7 test files** with **179 test cases** covering unit tests,
 ## Running Tests
 
 ```bash
-# All tests (179 test cases)
+# All tests (225 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)

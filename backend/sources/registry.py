@@ -1,0 +1,51 @@
+"""Loading the source registry and archiving source files."""
+
+import hashlib
+from collections.abc import Iterable
+from pathlib import Path
+
+from backend.sources.models import SourceDocument, SourceRegistry
+
+DEFAULT_REGISTRY_PATH = Path(__file__).with_name("registry.json")
+
+_HASH_CHUNK_BYTES = 1 << 20
+
+
+def load_registry(path: Path = DEFAULT_REGISTRY_PATH) -> SourceRegistry:
+    """Read and validate a registry file."""
+    return SourceRegistry.model_validate_json(path.read_bytes())
+
+
+def hash_file(path: Path) -> str:
+    """SHA-256 of a file's bytes, read in chunks so large PDFs stay out of memory."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(_HASH_CHUNK_BYTES):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def merge_source_documents(documents: Iterable[SourceDocument]) -> list[SourceDocument]:
+    """Collapse byte-identical files into one document per hash.
+
+    Locations from every copy are kept, oldest retrieval first, so a
+    duplicate download or a renamed local copy adds a location rather than a
+    second document. Identical bytes registered under different sources or
+    formats are a registry error.
+    """
+    merged: dict[str, SourceDocument] = {}
+    for document in documents:
+        existing = merged.get(document.sha256)
+        if existing is None:
+            merged[document.sha256] = document
+            continue
+        if (existing.source_id, existing.format) != (document.source_id, document.format):
+            raise ValueError(
+                f"file {document.sha256} is registered as {existing.source_id}/{existing.format} "
+                f"and {document.source_id}/{document.format}"
+            )
+        locations = {loc: None for loc in (*existing.locations, *document.locations)}
+        merged[document.sha256] = existing.model_copy(
+            update={"locations": tuple(sorted(locations, key=lambda loc: loc.retrieved_at))}
+        )
+    return list(merged.values())
