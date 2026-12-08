@@ -96,3 +96,6 @@ CLAUDE.md
 
 # Exact-citation benchmark embeddings
 .benchmark_cache/
+
+# Written by test_rag_evals.py::test_generate_report
+RAG_EVAL_REPORT.md

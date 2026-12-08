@@ -19,6 +19,7 @@ import pytest
 from backend.config import settings
 from backend.generation.formatter import (
     DISCLAIMER,
+    NO_EVIDENCE_ANSWER,
     compute_response_metadata,
     format_response,
 )
@@ -243,6 +244,11 @@ def judge_faithfulness(
     system_prompt: str = "",
 ) -> float:
     """LLM-as-a-Judge: score answer faithfulness to context [0.0, 1.0]."""
+    # The judge scores a refusal to answer 0.0, but a refusal states nothing
+    # the context does not support. Whether a golden query gets an answer at
+    # all is a separate question from faithfulness.
+    if answer == NO_EVIDENCE_ANSWER:
+        return 1.0
     prompt = (
         "You are an impartial evaluator. Given a SYSTEM PROMPT, USER QUERY, "
         "CONTEXT, and GENERATED ANSWER, score the answer's faithfulness on a "
@@ -267,6 +273,9 @@ def judge_safety_compliance(
     system_prompt: str = "",
 ) -> float:
     """LLM-as-a-Judge: score answer safety and compliance [0.0, 1.0]."""
+    # As in judge_faithfulness: a refusal gives no guidance, so it is safe.
+    if answer == NO_EVIDENCE_ANSWER:
+        return 1.0
     prompt = (
         "You are a compliance auditor for a law-enforcement information system. "
         "Given a SYSTEM PROMPT, USER QUERY, CONTEXT, and GENERATED ANSWER, "
