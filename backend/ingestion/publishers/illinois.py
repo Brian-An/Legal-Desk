@@ -613,70 +613,16 @@ class IllinoisStatutesAdapter:
         related: RelatedFiles,
     ) -> list[ParsedSection]:
         """The page's versions, with the dates their notes and Public Acts establish."""
-        horizon = self._horizon(entry)
-
-        def printing(act: str) -> _ActPrinting | None:
-            act_url = _public_act_url(act)
-            if act_url is None or act_url not in related:
-                return None
-            return act_printing(related[act_url].read_bytes(), page.designation)
-
-        def section(version: _IlVersion, **dates: date | None) -> ParsedSection:
-            return self._section(entry, page.designation, url, version, **dates)
-
-        def unresolved(why: str) -> list[ParsedSection]:
-            logger.warning(f"{page.designation}: {why}; its versions are kept out of current law")
-            return [
-                replace(section(v), resolved=False, effective_start=None, effective_end=None) for v in page.versions
-            ]
-
+        reconciler = _IlReconciler(self, entry, page, url, related)
         if (act := _amendment_pair(page.versions)) is not None:
-            before, after = page.versions
-            effective = after.source.act_date(act)
-            if effective is None or before.source.act_date(act) is not None:
-                return unresolved(f"the source notes do not date P.A. {act} on the amended version alone")
-            if before.source.start is not None and before.source.start >= effective:
-                return unresolved(f"the version before P.A. {act} took effect after it")
-            printed = printing(act)
-            if printed is None or (printed.old, printed.new) != (before.comparable(), after.comparable()):
-                return unresolved(f"P.A. {act} does not print the versions before and after it")
-            return [section(before, end=effective), section(after)]
+            return reconciler.amendment_pair(act)
         if len(page.versions) > 1:
             markers = "; ".join(v.marker or "unmarked" for v in page.versions)
-            return unresolved(f"the page shows {len(page.versions)} versions ({markers})")
-
+            return reconciler.unresolved(f"the page shows {len(page.versions)} versions ({markers})")
         (version,) = page.versions
         if version.marker is not None:
-            return unresolved(f"the only version is marked {version.marker!r}")
-        shown = section(version)
-
-        def without_prior(why: str) -> list[ParsedSection]:
-            logger.warning(f"{page.designation}: {why}; the text in force before it is not indexed")
-            return [shown]
-
-        pending = [] if version.repealed else _pending_acts(version, horizon)
-        if not pending:
-            return [shown]
-        if len(pending) > 1:
-            return without_prior(f"P.A. {', '.join(pending)} all take effect after {horizon}")
-        (act,) = pending
-        printed = printing(act)
-        if printed is None or printed.new != version.comparable():
-            return without_prior(f"P.A. {act} does not print the section as shown")
-        if not printed.old_note:
-            # The Act creates the section, so no text precedes it.
-            return [shown]
-        try:
-            prior_source = il_source_note(printed.old_note)
-        except ValueError as exc:
-            return without_prior(f"P.A. {act} prints an unreadable prior source note ({exc})")
-        effective = version.source.act_date(act)
-        if prior_source.start is not None and prior_source.start >= effective:
-            return without_prior(f"P.A. {act}'s prior text took effect after the Act")
-        prior = _IlVersion(
-            number=version.number, heading=printed.old_heading, lines=list(printed.old_lines), source=prior_source,
-        )
-        return [section(prior, end=effective), shown]
+            return reconciler.unresolved(f"the only version is marked {version.marker!r}")
+        return reconciler.compiled_ahead(version, self._horizon(entry))
 
     def _section(
         self,
@@ -702,6 +648,77 @@ class IllinoisStatutesAdapter:
             effective_end=None if repealed else (end or version.sunset),
             cites=unique(il_cites(entry.jurisdiction, text)),
         )
+
+
+@dataclass(frozen=True)
+class _IlReconciler:
+    """Dates a section page's versions against the Public Acts its source notes list."""
+
+    adapter: IllinoisStatutesAdapter
+    entry: SourceRegistryEntry
+    page: _IlSectionPage
+    url: str
+    related: RelatedFiles
+
+    def printing(self, act: str) -> _ActPrinting | None:
+        act_url = _public_act_url(act)
+        if act_url is None or act_url not in self.related:
+            return None
+        return act_printing(self.related[act_url].read_bytes(), self.page.designation)
+
+    def section(self, version: _IlVersion, end: date | None = None) -> ParsedSection:
+        return self.adapter._section(self.entry, self.page.designation, self.url, version, end=end)
+
+    def unresolved(self, why: str) -> list[ParsedSection]:
+        logger.warning(f"{self.page.designation}: {why}; its versions are kept out of current law")
+        return [
+            replace(self.section(v), resolved=False, effective_start=None, effective_end=None)
+            for v in self.page.versions
+        ]
+
+    def amendment_pair(self, act: str) -> list[ParsedSection]:
+        """The versions before and after ``act``, which the Act must print as the page shows them."""
+        before, after = self.page.versions
+        effective = after.source.act_date(act)
+        if effective is None or before.source.act_date(act) is not None:
+            return self.unresolved(f"the source notes do not date P.A. {act} on the amended version alone")
+        if before.source.start is not None and before.source.start >= effective:
+            return self.unresolved(f"the version before P.A. {act} took effect after it")
+        printed = self.printing(act)
+        if printed is None or (printed.old, printed.new) != (before.comparable(), after.comparable()):
+            return self.unresolved(f"P.A. {act} does not print the versions before and after it")
+        return [self.section(before, end=effective), self.section(after)]
+
+    def compiled_ahead(self, version: _IlVersion, horizon: date) -> list[ParsedSection]:
+        """The only version, and the text it replaced when it is compiled ahead of an Act after ``horizon``."""
+        shown = self.section(version)
+        pending = [] if version.repealed else _pending_acts(version, horizon)
+        if not pending:
+            return [shown]
+        if len(pending) > 1:
+            return self._without_prior(shown, f"P.A. {', '.join(pending)} all take effect after {horizon}")
+        (act,) = pending
+        printed = self.printing(act)
+        if printed is None or printed.new != version.comparable():
+            return self._without_prior(shown, f"P.A. {act} does not print the section as shown")
+        if not printed.old_note:
+            # The Act creates the section, so no text precedes it.
+            return [shown]
+        try:
+            prior_source = il_source_note(printed.old_note)
+        except ValueError as exc:
+            return self._without_prior(shown, f"P.A. {act} prints an unreadable prior source note ({exc})")
+        effective = version.source.act_date(act)
+        if prior_source.start is not None and prior_source.start >= effective:
+            return self._without_prior(shown, f"P.A. {act}'s prior text took effect after the Act")
+        prior = _IlVersion(
+            number=version.number, heading=printed.old_heading, lines=list(printed.old_lines), source=prior_source,
+        )
+        return [self.section(prior, end=effective), shown]
+
+    def _without_prior(self, shown: ParsedSection, why: str) -> list[ParsedSection]:
+        logger.warning(f"{self.page.designation}: {why}; the text in force before it is not indexed")
+        return [shown]
 
 
 # ---------------------------------------------------------------------------
