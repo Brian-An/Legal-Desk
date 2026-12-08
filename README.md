@@ -88,6 +88,7 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   ├── ingestion/
 │   │   ├── sync.py              # Sync orchestrator + CLI (run, status, rollback)
 │   │   ├── adapters.py          # Per-source discovery and extraction
+│   │   ├── publishers.py        # Wisconsin LRB and Minnesota Revisor statute adapters
 │   │   ├── fetch.py             # Rate-limited, retrying, conditional downloads
 │   │   ├── archive.py           # Content-addressed archive of original files
 │   │   ├── state.py             # Resumable sync state and embedding cache (SQLite)
@@ -238,8 +239,23 @@ python -m backend.ingestion.sync status                           # show the act
 python -m backend.ingestion.sync rollback                         # reactivate the previous release
 ```
 
-Official publisher sources sync once an adapter for that publisher is registered in `backend/ingestion/adapters.py`.
-Until then, `sync` skips them.
+#### Official statute pilot
+
+The registry also lists two official publishers, synced by adapters in `backend/ingestion/publishers.py`:
+
+| Source | Chapters | Edition |
+| --- | --- | --- |
+| `wi-statutes` (Wisconsin Legislative Reference Bureau) | 346 rules of the road, 968 commencement of criminal proceedings | 2023-24, current through December 4, 2026 |
+| `mn-statutes` (Minnesota Revisor of Statutes) | 169A driving while impaired, 626 criminal procedure; peace officers | 2026 (no current-through date stated) |
+
+```bash
+python -m backend.ingestion.sync run --source wi-statutes --source mn-statutes
+```
+
+Each chapter is one HTML page, and each section on it becomes a provision revision that links to the section and to its subsections (`.../document/statutes/346.63(1)(a)` in Wisconsin, `#stat.169A.20.1` in Minnesota).
+The Wisconsin chapter PDFs are archived beside the HTML, and sections holding statutory forms, which the HTML cannot lay out, also link to the PDF.
+Effective dates come only from the publishers' own notes on text that takes effect later; other sections keep an unknown effective date.
+To change the pilot, edit `coverage.units` in the registry, and update `coverage.edition` and `coverage.current_through` when the publisher moves to a new edition (the sync logs a warning when they disagree).
 
 ### 6. Start the Backend Server
 
@@ -368,18 +384,19 @@ Open **http://localhost:3000** in your browser.
 ## Running Tests
 
 ```bash
-# All tests (338 test cases)
+# All tests (392 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
 pytest backend/tests/ -v -k "not test_rag_evals"
 
 # Individual test files
-pytest backend/tests/test_api.py -v          # 9 API tests
-pytest backend/tests/test_ingestion.py -v    # 35 ingestion tests
+pytest backend/tests/test_api.py -v          # 10 API tests
+pytest backend/tests/test_ingestion.py -v    # 39 ingestion tests
 pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
-pytest backend/tests/test_cross_ref.py -v    # 16 cross-reference tests
+pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
+pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
 pytest backend/tests/test_rag_evals.py -v    # 98 RAG evaluation tests (needs a published index)
 ```
 

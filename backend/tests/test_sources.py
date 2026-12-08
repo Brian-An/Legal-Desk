@@ -239,7 +239,7 @@ class TestMetadata:
     def test_anchor_needs_a_locator(self):
         data = _raw_revision(0)
         data["anchors"] = [{"label": "(1)"}]
-        with pytest.raises(ValidationError, match="needs a url_fragment or a pdf_page"):
+        with pytest.raises(ValidationError, match="needs a url_fragment, a url, or a pdf_page"):
             ProvisionRevision.model_validate(data)
 
     def test_missing_effective_date_stays_unknown(self, revisions):

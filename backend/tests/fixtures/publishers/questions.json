@@ -1,0 +1,114 @@
+{
+  "questions": [
+    {
+      "id": "wi-negligent-driving-in-force",
+      "release": "amended",
+      "question": "Under Wis. Stat. § 346.62(2), when does a person endanger safety by operating a vehicle?",
+      "jurisdiction": "us-wi",
+      "as_of": "2027-01-20",
+      "provision_id": "us-wi:statutes:346.62",
+      "expect": "by the negligent operation of a vehicle.",
+      "reject": "holding a mobile phone",
+      "notes": "The amendment is shown with a NOTE dating it 2-1-27, so the prior text is the law on 2027-01-20."
+    },
+    {
+      "id": "wi-negligent-driving-after-amendment",
+      "release": "amended",
+      "question": "Under Wis. Stat. § 346.62(2), when does a person endanger safety by operating a vehicle?",
+      "jurisdiction": "us-wi",
+      "as_of": "2027-03-01",
+      "provision_id": "us-wi:statutes:346.62",
+      "expect": "while holding a mobile phone",
+      "notes": "The same question on a date after the amendment takes effect."
+    },
+    {
+      "id": "wi-disabled-parking-findings-in-force",
+      "release": "initial",
+      "question": "Which departments does Wis. Stat. § 346.505(1) urge to enforce disabled parking spaces?",
+      "jurisdiction": "us-wi",
+      "as_of": "2026-12-08",
+      "provision_id": "us-wi:statutes:346.505",
+      "expect": "urges the police, sheriff's and traffic departments",
+      "reject": "police department, sheriff's office",
+      "notes": "The publisher shows sub. (1) as amended eff. 1-4-27 and gives the prior text."
+    },
+    {
+      "id": "wi-disabled-parking-findings-amended",
+      "release": "initial",
+      "question": "Which departments does Wis. Stat. § 346.505(1) urge to enforce disabled parking spaces?",
+      "jurisdiction": "us-wi",
+      "as_of": "2027-02-01",
+      "provision_id": "us-wi:statutes:346.505",
+      "expect": "urges the police department, sheriff's office, and traffic departments"
+    },
+    {
+      "id": "mn-dwi-alcohol-concentration-before",
+      "release": "initial",
+      "question": "What alcohol concentration makes driving a crime under Minn. Stat. § 169A.20?",
+      "jurisdiction": "us-mn",
+      "as_of": "2026-12-08",
+      "provision_id": "us-mn:statutes:169a.20",
+      "expect": "0.08 or more",
+      "reject": "0.05 or more"
+    },
+    {
+      "id": "mn-dwi-alcohol-concentration-after",
+      "release": "amended",
+      "question": "What alcohol concentration makes driving a crime under Minn. Stat. § 169A.20?",
+      "jurisdiction": "us-mn",
+      "as_of": "2027-01-20",
+      "provision_id": "us-mn:statutes:169a.20",
+      "expect": "0.05 or more",
+      "reject": "0.08 or more",
+      "notes": "The Revisor states no effective date for the amended text, so the earlier copy is superseded."
+    },
+    {
+      "id": "mn-dwi-alcohol-concentration-past-date",
+      "release": "amended",
+      "question": "What alcohol concentration made driving a crime under Minn. Stat. § 169A.20 on December 1, 2026?",
+      "jurisdiction": "us-mn",
+      "as_of": "2026-12-01",
+      "historical": true,
+      "provision_id": "us-mn:statutes:169a.20",
+      "expect": null,
+      "notes": "Neither copy states when its text took effect, so a past-date query cannot establish the version and retrieves none."
+    },
+    {
+      "id": "mn-domestic-abuse-reporting-not-yet-effective",
+      "release": "initial",
+      "question": "Must a peace officer report domestic abuse under Minn. Stat. § 626.5537?",
+      "jurisdiction": "us-mn",
+      "as_of": "2026-12-08",
+      "provision_id": "us-mn:statutes:626.5537",
+      "expect": null,
+      "notes": "The Revisor notes the section is effective January 1, 2028."
+    },
+    {
+      "id": "mn-domestic-abuse-reporting-effective",
+      "release": "initial",
+      "question": "Must a peace officer report domestic abuse under Minn. Stat. § 626.5537?",
+      "jurisdiction": "us-mn",
+      "as_of": "2028-02-01",
+      "provision_id": "us-mn:statutes:626.5537",
+      "expect": "\"Domestic abuse\" has the meaning given in section 518B.01"
+    },
+    {
+      "id": "wi-temporary-questioning",
+      "release": "initial",
+      "question": "When may an officer stop a person for temporary questioning without arrest?",
+      "jurisdiction": "us-wi",
+      "as_of": "2026-12-08",
+      "provision_id": "us-wi:statutes:968.24",
+      "expect": "may stop a person in a public place for a reasonable period of time"
+    },
+    {
+      "id": "mn-search-warrant-service-hours",
+      "release": "initial",
+      "question": "During what hours may a search warrant be served?",
+      "jurisdiction": "us-mn",
+      "as_of": "2026-12-08",
+      "provision_id": "us-mn:statutes:626.14",
+      "expect": "between the hours of 7:00 a.m. and 8:00 p.m."
+    }
+  ]
+}
