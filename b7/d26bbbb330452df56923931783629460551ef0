@@ -1,0 +1,119 @@
+backend/tests/fixtures/publishers/mn-rules-6700.html
+  s_74e1062dbee12c::t_308c076b57e6a6 1-242
+backend/tests/fixtures/publishers/mn-169A.html
+  s_74e1062dbee12c::t_51abb76a8f3884 67-77
+backend/tests/publisher_harness.py
+  s_dda9304a2c24de::t_197b0c93f55638 55
+  s_74e1062dbee12c::t_08ce0612391400 1-54,56-164
+backend/ingestion/sync.py
+  s_74e1062dbee12c::t_12f60b1ae5987a 17-20,31,53,56,62,109-140,347
+backend/ingestion/publishers/wisconsin.py
+  s_74e1062dbee12c::t_b3e20a28fe4cd8 1-552
+backend/tests/fixtures/publishers/mn-rules-numerical.html
+  s_dda9304a2c24de::t_b5f9826f97f0ab 1-8
+backend/retrieval/cross_ref.py
+  s_74e1062dbee12c::t_46622827ee3284 7-9,17,93-96
+backend/ingestion/publishers/minnesota.py
+  s_dda9304a2c24de::t_197b0c93f55638 360,373-374,377-380
+  s_74e1062dbee12c::t_b0fd1e476f258a 1-359,361-372,375-376,381-452
+backend/ingestion/publishers/__init__.py
+  s_74e1062dbee12c::t_34f4d182f9945a 1-27
+backend/tests/fixtures/publishers/mn-rules-7502-amended.html
+  s_74e1062dbee12c::t_f4aa4723bcdc09 1-138
+backend/ingestion/chunking.py
+  s_74e1062dbee12c::t_1d9a001b32b3d9 140
+  s_74e1062dbee12c::t_bd4dda896d8968 114-116
+  s_74e1062dbee12c::t_a8da73a3fc0b06 126-127
+  s_74e1062dbee12c::t_490ad4928fbdbc 117
+backend/generation/prompt.py
+  s_dda9304a2c24de::t_6346c269fed047 11-13
+backend/sources/models.py
+  s_74e1062dbee12c::t_13915b31fc6779 12-13
+  s_74e1062dbee12c::t_be402d9d41ab29 286-321
+  s_74e1062dbee12c::t_7f64be408aa34d 348-350,352-356
+  s_74e1062dbee12c::t_63a3361d6e5297 393-416
+backend/ingestion/publishers/common.py
+  s_dda9304a2c24de::t_4896448739c56e 35,206-210
+  s_74e1062dbee12c::t_eda698e6136595 1-34,36-205,215-216
+  s_dda9304a2c24de::t_16f1153c367e16 211-214,217-223
+backend/tests/fixtures/publishers/wi-trans-311-amended.html
+  s_74e1062dbee12c::t_f4aa4723bcdc09 1-34
+backend/tests/fixtures/publishers/mn-rules-6700-parts.html
+  s_74e1062dbee12c::t_308c076b57e6a6 1-88
+backend/tests/fixtures/publishers/mn-169A-amended.html
+  s_74e1062dbee12c::t_51abb76a8f3884 67-77
+backend/tests/test_publishers.py
+  s_dd1e46392294fc::t_eb4b65cb406cda 3,21-22,30-39,41-44,49,57,115,118,159,162
+backend/tests/fixtures/publishers/wi-346-amended.html
+  s_74e1062dbee12c::t_51abb76a8f3884 5-25
+backend/tests/fixtures/publishers/mn-626.html
+  s_74e1062dbee12c::t_51abb76a8f3884 104-124
+backend/sources/registry.json
+  s_74e1062dbee12c::t_8b4121d1e34929 61-129
+backend/tests/fixtures/publishers/mn-rules-7502-parts-amended.html
+  s_74e1062dbee12c::t_f4aa4723bcdc09 1-78
+backend/tests/test_rule_publishers.py
+  s_dda9304a2c24de::t_197b0c93f55638 57-60
+  s_dda9304a2c24de::t_d9cb3d5197a875 136-154,161,185
+  s_dda9304a2c24de::t_4896448739c56e 172
+  s_dda9304a2c24de::t_6346c269fed047 9,126-131
+  s_dda9304a2c24de::t_c88f99ef2d01e4 6-8
+  s_dda9304a2c24de::t_7d8a94901ad3e8 10-12,54-56
+  s_dda9304a2c24de::t_416459495ef0f7 61-63,123-125
+  s_dda9304a2c24de::t_f68d258ecd262f 132-135
+  s_dda9304a2c24de::t_a51d715ee33a82 155-160
+  s_dda9304a2c24de::t_45d2bce0084655 162-164,169-171
+  s_dda9304a2c24de::t_310dbfd9ab1f33 173-175,182-184
+  s_dda9304a2c24de::t_626d4a2ac38c0d 186-188
+  s_dda9304a2c24de::t_3849dac1353a99 1-5,13-53,64-122,165-168,176-181,189-191
+backend/tests/fixtures/publishers/wi-346.html
+  s_74e1062dbee12c::t_51abb76a8f3884 5-25
+backend/tests/fixtures/publishers/mn-rules-7502-parts.html
+  s_74e1062dbee12c::t_d8d9005fdb4829 1-78
+backend/tests/fixtures/publishers/mn-rules-7502.html
+  s_74e1062dbee12c::t_61d949a77afe5e 1-132
+backend/tests/fixtures/publishers/rule-questions.json
+  s_dda9304a2c24de::t_22fc5a44f4ed96 1-34
+backend/tests/fixtures/publishers/wi-admin-code.html
+  s_74e1062dbee12c::t_e3f168f658ebdb 1-18
+backend/tests/fixtures/publishers/wi-admin-les.html
+  s_74e1062dbee12c::t_dd9428337c7f43 1-29
+backend/tests/fixtures/publishers/wi-admin-trans.html
+  s_74e1062dbee12c::t_280d9b42107eb8 1-29
+backend/tests/fixtures/publishers/wi-les-3.html
+  s_74e1062dbee12c::t_9e449c0f382ab9 1-47
+backend/tests/fixtures/publishers/wi-trans-311.html
+  s_74e1062dbee12c::t_9963a91d75e97e 1-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b7d26bbbb330452df56923931783629460551ef0",
+  "prompts": {},
+  "sessions": {
+    "s_74e1062dbee12c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "82ad2cf0-99e7-40d8-aa7c-51cadb2ccbba",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    },
+    "s_dd1e46392294fc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94230dc4-1903-45b7-ac5f-30ca07f33280",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    },
+    "s_dda9304a2c24de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25467-cbef-7710-a3d4-9de9272d459f",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
