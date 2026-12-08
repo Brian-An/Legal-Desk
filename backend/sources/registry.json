@@ -128,6 +128,32 @@
       ]
     },
     {
+      "source_id": "il-supreme-court",
+      "kind": "official",
+      "publisher": "Supreme Court of Illinois",
+      "jurisdiction": "us-il",
+      "collection": "court_opinions",
+      "discovery_url": "https://www.illinoiscourts.gov/views/courts/rss/opinions-supreme.aspx",
+      "discovery": "recent",
+      "formats": ["pdf"],
+      "coverage": {
+        "description": "Published opinions of the Supreme Court of Illinois from the court's feed of its latest 100 opinions, filed from November 14, 2024 when first synced; opinions that later drop off the feed are kept. Earlier opinions can be added with a verified CourtListener backfill (python -m backend.ingestion.backfill). Appellate Court opinions and Rule 23 orders are not covered.",
+        "courts": ["Supreme Court of Illinois"],
+        "since": "2024-11-14"
+      },
+      "update_signals": [
+        {
+          "kind": "change_list",
+          "url": "https://www.illinoiscourts.gov/views/courts/rss/opinions-supreme.aspx",
+          "notes": "RSS feed of the court's latest 100 opinions, with each one's citation, filing date, Slip or Final status, and notes such as a modification upon denial of rehearing."
+        },
+        {
+          "kind": "http_validators",
+          "notes": "Opinion PDFs send an ETag and Last-Modified. The court replaces an opinion's PDF in place when the final text is published in the Illinois Official Reports."
+        }
+      ]
+    },
+    {
       "source_id": "local-wi-statutes",
       "kind": "local",
       "publisher": "Locally supplied",

@@ -718,6 +718,26 @@ def _window_chunks(
     return all_chunks
 
 
+def split_at_sentences(text: str, target_tokens: int) -> list[str]:
+    """Split ``text`` into consecutive pieces of about ``target_tokens``, at sentence ends where possible.
+
+    The pieces never overlap, so joined they hold all of ``text``'s words.
+    """
+    pieces = _split_text_into_chunks(
+        text=text,
+        context_header="",
+        target_tokens=target_tokens,
+        overlap_fraction=0.0,
+        source_file="",
+        start_chunk_index=0,
+        page_offsets=[],
+        text_start_offset=0,
+        legal_boundary=_SENTENCE_BOUNDARY,
+    )
+    cuts = [0] + [piece.start_char for piece in pieces[1:]]
+    return [text[start:end].strip() for start, end in zip(cuts, cuts[1:] + [len(text)])]
+
+
 def chunk_strategy(doc_type: str) -> ChunkStrategy:
     """The configured chunking strategy for a document type."""
     return settings.CHUNK_STRATEGIES.get(doc_type, "window")

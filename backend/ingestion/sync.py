@@ -18,6 +18,11 @@ as-of queries. Its chunks are marked ``superseded``. When a later
 revision's history states the date it replaced an earlier one (see
 ``replacement_date``), the earlier revision records that end date, so
 historical queries can still use it.
+
+A source whose discovery lists only recent files, such as a court's feed of
+its latest opinions, keeps the files that drop off the listing as current.
+Versions of one court opinion are ranked instead of dated: the final text
+is current and earlier versions are kept, marked ``superseded``.
 """
 
 import argparse
@@ -52,6 +57,7 @@ from backend.ingestion.fetch import CachedResponse, Fetcher
 from backend.ingestion.state import SyncState
 from backend.retrieval.scope import date_key
 from backend.sources.models import (
+    DiscoveryScope,
     ProvisionRevision,
     RevisionStatus,
     SourceDocument,
@@ -103,6 +109,44 @@ def _current_first(documents: Mapping[str, Sequence[ReleaseDocument]]) -> list[t
         for source_id, items in documents.items()
         for item in items
         if item.current is current
+    ]
+
+
+def _prefer_final_versions(
+    revisions: dict[str, ProvisionRevision],
+    chunks: list[IndexedChunk],
+    current: set[str],
+) -> list[IndexedChunk]:
+    """Mark every version of a court opinion but the preferred one ``superseded``.
+
+    The final text wins over a slip opinion, and a later modification over
+    an earlier text. Between equal versions, the one in a current document
+    wins, as when a court replaces its file in place; ``current`` holds the
+    IDs of revisions found in current documents.
+    """
+    by_provision: dict[str, list[ProvisionRevision]] = {}
+    for revision in revisions.values():
+        if revision.opinion is not None:
+            by_provision.setdefault(revision.provision_id, []).append(revision)
+
+    def rank(revision: ProvisionRevision) -> tuple[tuple[bool, date], bool]:
+        assert revision.opinion is not None
+        return revision.opinion.rank(), revision.revision_id in current
+
+    superseded: set[str] = set()
+    for provision_id, group in by_provision.items():
+        best = max(rank(r) for r in group)
+        preferred = [r for r in group if rank(r) == best]
+        if len(preferred) > 1:
+            raise SyncError(
+                f"{provision_id} has {len(preferred)} current versions that state the same status and dates: "
+                f"{', '.join(sorted(r.revision_id for r in preferred))}"
+            )
+        superseded.update(r.revision_id for r in group if r is not preferred[0])
+    return [
+        chunk.model_copy(update={"metadata": {**chunk.metadata, "superseded": True}})
+        if chunk.revision_id in superseded else chunk
+        for chunk in chunks
     ]
 
 
@@ -260,6 +304,8 @@ class Syncer:
 
         current: dict[str, SourceDocument] = {}
         seen_locations: set[str] = set()
+        # Opinions listed this run, so an earlier file of one that moved to a new address is replaced.
+        listed = {file.listing.citation for file in files if file.listing is not None}
         for file in files:
             document = self._obtain(entry, file, summary)
             current[document.sha256] = document
@@ -273,8 +319,14 @@ class Syncer:
             sha256 = item.document.sha256
             if sha256 in kept:
                 continue
-            if any(_location_key(loc) in seen_locations for loc in item.document.locations):
+            if any(
+                _location_key(loc) in seen_locations or (loc.listing is not None and loc.listing.citation in listed)
+                for loc in item.document.locations
+            ):
                 kept[sha256] = ReleaseDocument(document=item.document, current=False)
+            elif entry.discovery is DiscoveryScope.RECENT:
+                # No longer listed, but a recent-only listing never lists it again.
+                kept[sha256] = item
         return tuple(kept.values())
 
     def _obtain(self, entry: SourceRegistryEntry, file: DiscoveredFile, summary: SyncSummary) -> SourceDocument:
@@ -290,7 +342,7 @@ class Syncer:
             else:
                 summary.files_not_modified += 1
             sha256 = download.sha256
-            location = SourceLocation(url=file.url, retrieved_at=now)
+            location = SourceLocation(url=file.url, retrieved_at=now, listing=file.listing)
         else:
             assert file.path is not None
             sha256 = self.archive.store_file(file.path, file.format)
@@ -332,6 +384,7 @@ class Syncer:
         revisions: dict[str, ProvisionRevision] = {}
         chunks: list[IndexedChunk] = []
         redundant: set[str] = set()
+        current: set[str] = set()
         for source_id, item in _current_first(documents):
             extraction = self._extraction(self.registry.get(source_id), item.document, summary)
             new = {r.revision_id: r for r in extraction.revisions if r.revision_id not in revisions}
@@ -339,12 +392,15 @@ class Syncer:
                 redundant.add(item.document.sha256)
                 continue
             revisions.update(new)
+            if item.current:
+                current.update(new)
             chunks += [
                 chunk.model_copy(update={"metadata": {**chunk.metadata, "superseded": not item.current}})
                 for chunk in extraction.chunks
                 if chunk.revision_id in new
             ]
         chunks = _record_replacements(revisions, chunks)
+        chunks = _prefer_final_versions(revisions, chunks, current)
         summary.revisions = len(revisions)
         summary.chunks = len(chunks)
         kept = {
@@ -363,15 +419,19 @@ class Syncer:
         if adapter is None:
             raise SyncError(f"{entry.source_id} has indexed documents but no adapter to read them")
         location = _latest_location(document)
-        cache_key = hashlib.sha256(json.dumps([
+        inputs: list[object] = [
             adapter.version,
-            entry.model_dump(mode="json"),
+            # Unset registry fields are left out, so adding a field keeps every other source's cache.
+            entry.model_dump(mode="json", exclude_defaults=True),
             adapter.extraction_inputs(entry, document),
             document.sha256,
             _location_key(location),
             settings.CHUNK_TARGET_TOKENS,
             settings.CHUNK_OVERLAP_FRACTION,
-        ], sort_keys=True).encode()).hexdigest()
+        ]
+        if location.listing is not None:
+            inputs.append(location.listing.model_dump(mode="json"))
+        cache_key = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
         cached = self.state.cached_extraction(cache_key)
         if cached is not None:
             summary.extractions_reused += 1
@@ -403,10 +463,32 @@ def open_syncer(registry: SourceRegistry | None = None, root: Path | None = None
 # CLI
 # ---------------------------------------------------------------------------
 
+def opinion_coverage(manifest: ReleaseManifest, revisions: Sequence[ProvisionRevision]) -> dict[str, dict]:
+    """The courts and filing dates each court opinion source's release holds."""
+    source_of = {item.document.sha256: source_id for source_id, items in manifest.documents.items() for item in items}
+    opinions: dict[str, dict[str, ProvisionRevision]] = {}
+    for revision in revisions:
+        source_id = source_of.get(revision.source_sha256)
+        if revision.opinion is not None and source_id is not None:
+            # One entry per opinion; any version states the same court and filing date.
+            opinions.setdefault(source_id, {})[revision.provision_id] = revision
+    coverage: dict[str, dict] = {}
+    for source_id, by_provision in opinions.items():
+        facts = [r.opinion for r in by_provision.values() if r.opinion is not None]
+        coverage[source_id] = {
+            "courts": sorted({f.court for f in facts}),
+            "opinions": len(facts),
+            "first_filed": min(f.filed for f in facts).isoformat(),
+            "last_filed": max(f.filed for f in facts).isoformat(),
+        }
+    return coverage
+
+
 def _status(store: IndexStore) -> dict:
     manifest = store.active_manifest()
     if manifest is None:
         return {"active_release": None, "index_dir": str(store.root)}
+    opinions = opinion_coverage(manifest, store.revisions(manifest.release_id))
     return {
         "active_release": manifest.release_id,
         "created_at": manifest.created_at.isoformat(),
@@ -416,6 +498,7 @@ def _status(store: IndexStore) -> dict:
             source_id: {
                 "current_documents": sum(item.current for item in items),
                 "earlier_documents": sum(not item.current for item in items),
+                **({"opinion_coverage": opinions[source_id]} if source_id in opinions else {}),
             }
             for source_id, items in manifest.documents.items()
         },

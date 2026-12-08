@@ -111,6 +111,20 @@ class Coverage(_Contract):
     edition: str | None = None
     # The date the publisher says the text is current through, when stated.
     current_through: date | None = None
+    # The courts whose opinions a court opinion source covers, as each names itself.
+    courts: tuple[str, ...] = ()
+    # The earliest filing date a court opinion source covers, including its backfill.
+    since: date | None = None
+
+
+class DiscoveryScope(StrEnum):
+    """What a source's discovery lists."""
+
+    # Every file in coverage, so a file that is no longer listed was removed.
+    COMPLETE = "complete"
+    # Only recent files, as a feed of the latest opinions does, so a file that
+    # drops off the listing stays current.
+    RECENT = "recent"
 
 
 class SourceKind(StrEnum):
@@ -154,6 +168,10 @@ class SourceRegistryEntry(_Contract):
     formats: tuple[FileFormat, ...] = Field(min_length=1)
     coverage: Coverage
     update_signals: tuple[UpdateSignal, ...] = Field(min_length=1)
+    discovery: DiscoveryScope = DiscoveryScope.COMPLETE
+    # Verified backfill candidates from a secondary archive (see
+    # ``OpinionBackfill``), as a path relative to the repository root.
+    backfill: str | None = None
 
     @model_validator(mode="after")
     def _location_matches_kind(self) -> Self:
@@ -177,6 +195,12 @@ class SourceRegistryEntry(_Contract):
             raise ValueError(f"only a local source can have a manifest, not {self.source_id!r}")
         if self.kind is SourceKind.LOCAL and self.collection in MANIFEST_COLLECTIONS and self.manifest is None:
             raise ValueError(f"local {self.collection} source {self.source_id!r} needs a manifest")
+        return self
+
+    @model_validator(mode="after")
+    def _backfill_matches_collection(self) -> Self:
+        if self.backfill is not None and (self.kind is not SourceKind.OFFICIAL or self.collection is not Collection.COURT_OPINIONS):
+            raise ValueError(f"only an official court opinion source can have a backfill, not {self.source_id!r}")
         return self
 
 
@@ -208,12 +232,47 @@ class SourceRegistry(_Contract):
 # ---------------------------------------------------------------------------
 
 
+class OpinionStatus(StrEnum):
+    """Which version of an opinion a text is."""
+
+    # Released on filing and open to change, e.g. on rehearing.
+    SLIP = "slip"
+    # The court's final, official text, e.g. as published in the Illinois Official Reports.
+    FINAL = "final"
+
+
+class OpinionListing(_Contract):
+    """An opinion as a court feed or a secondary archive lists it.
+
+    Extraction checks these facts against the opinion's own text, so a
+    listing that points at the wrong file fails instead of mislabeling it.
+    """
+
+    # The court as it names itself, e.g. "Supreme Court of Illinois".
+    court: str = Field(min_length=1)
+    # The public domain citation, e.g. "2026 IL 132018".
+    citation: str = Field(min_length=1)
+    # The short case name, e.g. "People v. Smith".
+    case_name: str = Field(min_length=1)
+    docket_number: str | None = None
+    filed: date
+    # The status the listing gives, which can lag the text it links to.
+    status: OpinionStatus | None = None
+    # The listing's own notes, e.g. "Modified Upon Denial of Rehearing 09/22/25".
+    notes: str = ""
+    # Where the listing came from: the court's feed, or the archive's record of the opinion.
+    listed_at: HttpUrl
+
+
 class SourceLocation(_Contract):
     """One place a file was obtained from, and when."""
 
     url: HttpUrl | None = None
     local_path: str | None = None
     retrieved_at: AwareDatetime
+    # What the publisher's listing states about the file at ``url``, where its
+    # meaning depends on that listing, as an opinion's short case name does.
+    listing: OpinionListing | None = None
 
     @model_validator(mode="after")
     def _has_location(self) -> Self:
@@ -344,6 +403,79 @@ class LocalManifest(_Contract):
 
 
 # ---------------------------------------------------------------------------
+# Opinion backfill from a secondary archive
+# ---------------------------------------------------------------------------
+
+
+class BackfillCandidate(_Contract):
+    """An older opinion a secondary archive lists, with the court's own copy of it."""
+
+    # ``listed_at`` is the archive's record of the opinion.
+    listing: OpinionListing
+    # The court's own file, never the archive's copy, so the text indexed is the court's.
+    url: HttpUrl
+
+
+class BackfillVerification(_Contract):
+    """How the archive's listing compared with the court's own over a window both cover.
+
+    A backfill is published only when the archive listed every opinion the
+    court's listing did in that window, each with the same docket and filing
+    date, so the archive's coverage of the earlier window can be trusted.
+    """
+
+    official_listing: HttpUrl
+    start: date
+    end: date
+    official_opinions: int = Field(ge=1)
+    matched: int = Field(ge=0)
+    verified_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def _complete(self) -> Self:
+        if self.end < self.start:
+            raise ValueError("the verified window ends before it starts")
+        if self.matched != self.official_opinions:
+            raise ValueError(
+                f"the archive matched {self.matched} of the court's {self.official_opinions} opinions "
+                "in the verified window, so its coverage cannot be trusted"
+            )
+        return self
+
+
+class OpinionBackfill(_Contract):
+    """Verified backfill candidates for one court opinion source."""
+
+    schema_version: Literal[1]
+    source_id: Slug
+    # The archive, e.g. "CourtListener", and the query its candidates came from.
+    archive: str = Field(min_length=1)
+    archive_url: HttpUrl
+    court: str = Field(min_length=1)
+    # The filing dates the archive was asked for, inclusive.
+    start: date
+    end: date
+    verification: BackfillVerification
+    candidates: tuple[BackfillCandidate, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if not self.start <= self.verification.start <= self.verification.end <= self.end:
+            raise ValueError("the verified window must lie within the backfill window")
+        for field, values in (
+            ("citation", [c.listing.citation for c in self.candidates]),
+            ("url", [str(c.url) for c in self.candidates]),
+        ):
+            duplicates = sorted({v for v in values if values.count(v) > 1})
+            if duplicates:
+                raise ValueError(f"backfill {field} listed more than once: {', '.join(duplicates)}")
+        outside = [c.listing.citation for c in self.candidates if not self.start <= c.listing.filed <= self.end]
+        if outside:
+            raise ValueError(f"backfill candidates filed outside {self.start}..{self.end}: {', '.join(outside)}")
+        return self
+
+
+# ---------------------------------------------------------------------------
 # Provisions and revisions
 # ---------------------------------------------------------------------------
 
@@ -466,6 +598,24 @@ class DocumentedUpdate(_Contract):
     effective_date: date | None = None
 
 
+class OpinionFacts(_Contract):
+    """The facts a court opinion's own text states about it."""
+
+    court: str = Field(min_length=1)
+    # The public domain citation, e.g. "2026 IL 132018".
+    citation: str = Field(min_length=1)
+    case_name: str = Field(min_length=1)
+    docket_number: str = Field(min_length=1)
+    filed: date
+    status: OpinionStatus
+    # When the court modified the opinion upon denying rehearing, where the text states it.
+    modified: date | None = None
+
+    def rank(self) -> tuple[bool, date]:
+        """Orders versions of one opinion: final over slip, then the latest modification."""
+        return self.status is OpinionStatus.FINAL, self.modified or self.filed
+
+
 class ProvisionRevision(_Contract):
     """One immutable text of a provision, with the facts its source states.
 
@@ -504,6 +654,8 @@ class ProvisionRevision(_Contract):
     # Provision IDs the text or its statutory authority links to, e.g. the
     # statutes a rule implements, in order of first mention.
     cites: tuple[str, ...] = ()
+    # Set on every version of a court opinion.
+    opinion: OpinionFacts | None = None
 
     @model_validator(mode="before")
     @classmethod
