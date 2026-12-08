@@ -8,6 +8,7 @@ import logging
 
 from backend.ingestion.chunking import count_tokens
 from backend.retrieval.cross_ref import detect_cross_references, fetch_cross_referenced_chunks
+from backend.retrieval.scope import RetrievalScope
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,7 @@ def _describe_passage(chunk: dict) -> dict:
         "case_citations": metadata.get("case_citations", ""),
         "source_type": metadata.get("source_type", ""),
         "jurisdiction": metadata.get("jurisdiction", ""),
+        "jurisdiction_code": metadata.get("jurisdiction_code", ""),
         "start_page": metadata.get("start_page", 0),
         "end_page": metadata.get("end_page", 0),
         "title": metadata.get("title", ""),
@@ -32,6 +34,7 @@ def _describe_passage(chunk: dict) -> dict:
 
 def build_context_window(
     ranked_chunks: list[dict],
+    scope: RetrievalScope,
     token_limit: int = 4000,
 ) -> dict:
     """Assemble a context string from ranked chunks, following cross-references.
@@ -40,12 +43,13 @@ def build_context_window(
       1. If adding it would exceed token_limit, stop.
       2. Append the chunk text to the context.
       3. Detect cross-references in the text.
-      4. For each unseen cross-reference, fetch the cited chunk and append
-         if still under the token limit.
+      4. For each unseen cross-reference, fetch the cited chunk within
+         ``scope`` and append if still under the token limit.
 
     Args:
         ranked_chunks: Output of apply_relevance_boost(), sorted by
             boosted_score descending.
+        scope: The scope the chunks were retrieved in.
         token_limit: Maximum tokens in the assembled context.
 
     Returns:
@@ -84,7 +88,7 @@ def build_context_window(
         new_refs = [r for r in refs if r not in cross_refs_followed]
 
         if new_refs:
-            cross_ref_chunks = fetch_cross_referenced_chunks(new_refs)
+            cross_ref_chunks = fetch_cross_referenced_chunks(new_refs, scope)
             cross_refs_followed.extend(new_refs)
 
             for xref_chunk in cross_ref_chunks:

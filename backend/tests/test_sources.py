@@ -20,6 +20,7 @@ from backend.sources.models import (
     resolve_as_of,
 )
 from backend.sources.registry import (
+    find_local_source,
     hash_file,
     load_registry,
     merge_source_documents,
@@ -105,6 +106,20 @@ class TestRegistry:
         data["sources"][0]["current"] = True
         with pytest.raises(ValidationError):
             SourceRegistry.model_validate(data)
+
+    def test_agency_policy_source_needs_agency(self):
+        data = json.loads((FIXTURES / "registry.json").read_text())
+        data["sources"][2]["collection"] = "agency_policy"
+        with pytest.raises(ValidationError, match="needs an agency"):
+            SourceRegistry.model_validate(data)
+        data["sources"][2]["agency"] = "madison-pd"
+        assert SourceRegistry.model_validate(data).sources[2].agency == "madison-pd"
+
+    def test_finds_the_local_source_of_each_project_file(self):
+        registry = load_registry()
+        entry = find_local_source(registry, REPO_ROOT / "data" / "statute" / "statute_1.pdf")
+        assert entry is not None and entry.source_id == "local-wi-statutes"
+        assert find_local_source(registry, REPO_ROOT / "README.md") is None
 
 
 # ---------------------------------------------------------------------------

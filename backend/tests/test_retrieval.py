@@ -3,8 +3,15 @@
 import pytest
 from unittest.mock import patch, MagicMock
 
+from datetime import date
+
+from backend.retrieval.hybrid_search import CorpusSnapshot
 from backend.retrieval.query_expand import enhance_query
 from backend.retrieval.relevnace_boost import apply_relevance_boost
+from backend.retrieval.scope import RetrievalScope
+
+_WI = RetrievalScope("us-wi", date(2026, 12, 7))
+_WI_META = {"state_code": "us-wi", "superseded": False}
 
 
 # ---------------------------------------------------------------------------
@@ -59,12 +66,12 @@ class TestEnhanceQuery:
 # ---------------------------------------------------------------------------
 
 class TestRelevanceBoost:
-    def test_drops_superseded(self, sample_search_results):
+    def test_keeps_superseded_for_historical_scopes(self, sample_search_results):
+        # Edition eligibility is the retrieval scope's job, not the boost's.
         sample_search_results[0]["metadata"]["superseded"] = True
         enhanced = {"original": "test", "exact_keywords": [], "chapter_hints": []}
         result = apply_relevance_boost(sample_search_results, enhanced)
-        ids = [r["id"] for r in result]
-        assert "chunk_1" not in ids
+        assert "chunk_1" in [r["id"] for r in result]
 
     def test_policy_query_boosts_local_department(self, sample_search_results):
         enhanced = {"original": "What is the department policy on arrests?", "exact_keywords": [], "chapter_hints": []}
@@ -107,7 +114,7 @@ class TestHybridSearch:
     @patch("backend.retrieval.hybrid_search.get_chroma_client")
     @patch("backend.retrieval.hybrid_search.get_or_create_collection")
     @patch("backend.retrieval.hybrid_search.generate_embeddings")
-    @patch("backend.retrieval.hybrid_search._get_bm25_index")
+    @patch("backend.retrieval.hybrid_search.get_corpus_snapshot")
     def test_returns_fused_results(
         self, mock_bm25, mock_embed, mock_collection_fn, mock_client
     ):
@@ -128,11 +135,15 @@ class TestHybridSearch:
         # BM25 mock
         mock_bm25_obj = MagicMock()
         mock_bm25_obj.get_scores.return_value = [5.0, 3.0, 1.0]
-        mock_bm25.return_value = (
-            mock_bm25_obj,
+        mock_bm25.return_value = CorpusSnapshot(
             ["id1", "id2", "id3"],
             ["doc 1", "doc 2", "doc 3"],
-            [{"statute_numbers": "940.01"}, {"statute_numbers": ""}, {"statute_numbers": "346.63"}],
+            [
+                {**_WI_META, "statute_numbers": "940.01"},
+                {**_WI_META, "statute_numbers": ""},
+                {**_WI_META, "statute_numbers": "346.63"},
+            ],
+            mock_bm25_obj,
         )
 
         enhanced = {
@@ -143,7 +154,7 @@ class TestHybridSearch:
             "chapter_hints": [],
         }
 
-        results = execute_hybrid_search(enhanced, n_results=5)
+        results = execute_hybrid_search(enhanced, _WI, n_results=5)
 
         assert len(results) > 0
         assert all("rrf_score" in r for r in results)
@@ -156,7 +167,7 @@ class TestHybridSearch:
     @patch("backend.retrieval.hybrid_search.get_chroma_client")
     @patch("backend.retrieval.hybrid_search.get_or_create_collection")
     @patch("backend.retrieval.hybrid_search.generate_embeddings")
-    @patch("backend.retrieval.hybrid_search._get_bm25_index")
+    @patch("backend.retrieval.hybrid_search.get_corpus_snapshot")
     def test_rrf_scores_are_positive(
         self, mock_bm25, mock_embed, mock_collection_fn, mock_client
     ):
@@ -175,7 +186,7 @@ class TestHybridSearch:
 
         mock_bm25_obj = MagicMock()
         mock_bm25_obj.get_scores.return_value = [2.0]
-        mock_bm25.return_value = (mock_bm25_obj, ["id1"], ["doc 1"], [{"statute_numbers": ""}])
+        mock_bm25.return_value = CorpusSnapshot(["id1"], ["doc 1"], [{**_WI_META, "statute_numbers": ""}], mock_bm25_obj)
 
         enhanced = {
             "original": "t",
@@ -185,6 +196,6 @@ class TestHybridSearch:
             "chapter_hints": [],
         }
 
-        results = execute_hybrid_search(enhanced, n_results=5)
+        results = execute_hybrid_search(enhanced, _WI, n_results=5)
         for r in results:
             assert r["rrf_score"] > 0

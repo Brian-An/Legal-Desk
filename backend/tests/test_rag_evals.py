@@ -25,9 +25,10 @@ from backend.generation.formatter import (
 from backend.generation.llm import generate_response
 from backend.generation.prompt import build_prompt, get_system_prompt
 from backend.retrieval.context import build_context_window
-from backend.retrieval.hybrid_search import execute_hybrid_search
+from backend.retrieval.hybrid_search import execute_hybrid_search, indexed_jurisdictions
 from backend.retrieval.query_expand import enhance_query
 from backend.retrieval.relevnace_boost import apply_relevance_boost
+from backend.retrieval.scope import RetrievalScope, resolve_scope
 
 # ---------------------------------------------------------------------------
 # Skip entire module if OPENAI_API_KEY is not configured (needed for embeddings)
@@ -297,6 +298,11 @@ _RETRIEVAL_CACHE: dict[str, dict] = {}
 _PIPELINE_CACHE: dict[str, dict] = {}
 
 
+def _scope_for(query: str) -> RetrievalScope:
+    """The scope the API resolves; the golden queries each concern one state."""
+    return resolve_scope(query, indexed_jurisdictions=indexed_jurisdictions()).scopes[0]
+
+
 def _run_retrieval_only(item: dict) -> dict:
     """Run retrieval-only pipeline (stages 1-4) with caching.
 
@@ -308,6 +314,7 @@ def _run_retrieval_only(item: dict) -> dict:
         return _RETRIEVAL_CACHE[query]
 
     timings = {}
+    scope = _scope_for(query)
 
     # Stage 1: Query enhancement
     t0 = time.perf_counter()
@@ -316,7 +323,7 @@ def _run_retrieval_only(item: dict) -> dict:
 
     # Stage 2: Hybrid search (semantic + BM25)
     t0 = time.perf_counter()
-    search_results = execute_hybrid_search(enhanced)
+    search_results = execute_hybrid_search(enhanced, scope)
     timings["retrieval"] = time.perf_counter() - t0
 
     # Stage 3: Relevance boosting
@@ -326,7 +333,7 @@ def _run_retrieval_only(item: dict) -> dict:
 
     # Stage 4: Context window assembly
     t0 = time.perf_counter()
-    context = build_context_window(boosted_results)
+    context = build_context_window(boosted_results, scope)
     timings["context_building"] = time.perf_counter() - t0
 
     timings["total"] = sum(timings.values())
@@ -336,6 +343,7 @@ def _run_retrieval_only(item: dict) -> dict:
         "search_results": search_results,
         "boosted_results": boosted_results,
         "context": context,
+        "scope": scope,
         "latency": timings,
     }
     _RETRIEVAL_CACHE[query] = result
@@ -358,7 +366,7 @@ def _run_full_pipeline(item: dict) -> dict:
     # Stage 5: Prompt construction
     t0 = time.perf_counter()
     passages = retrieval["context"]["sources"]
-    prompt = build_prompt(query, passages)
+    prompt = build_prompt(query, passages, (retrieval["scope"],))
     system_prompt = get_system_prompt()
     timings["prompt_building"] = time.perf_counter() - t0
 

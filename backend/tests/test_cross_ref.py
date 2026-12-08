@@ -1,10 +1,14 @@
 """Tests for cross-reference detection and context window building."""
 
-import pytest
-from unittest.mock import patch, MagicMock
+from datetime import date
+from unittest.mock import patch
 
-from backend.retrieval.cross_ref import detect_cross_references, fetch_cross_referenced_chunks
 from backend.retrieval.context import build_context_window
+from backend.retrieval.cross_ref import detect_cross_references, fetch_cross_referenced_chunks
+from backend.retrieval.hybrid_search import CorpusSnapshot
+from backend.retrieval.scope import RetrievalScope
+
+_WI = RetrievalScope("us-wi", date(2026, 12, 7))
 
 
 # ---------------------------------------------------------------------------
@@ -60,23 +64,42 @@ class TestDetectCrossReferences:
 # ---------------------------------------------------------------------------
 
 class TestFetchCrossReferencedChunks:
-    def test_fetches_statute_reference(self, mock_chroma_collection):
+    @staticmethod
+    def _snapshot(sample_metadata) -> CorpusSnapshot:
+        metas = [
+            sample_metadata(doc_id="id1", statute_numbers="940.01(1)(a)", chapter_numbers="940"),
+            sample_metadata(doc_id="id2", statute_numbers="940.01", chapter_numbers="940"),
+            sample_metadata(doc_id="id3", statute_numbers="940.01", chapter_numbers="940"),
+            sample_metadata(doc_id="id4", statute_numbers="940.015", chapter_numbers="943"),
+        ]
+        return CorpusSnapshot([m["doc_id"] for m in metas], ["text"] * len(metas), metas, None)
+
+    def test_fetches_statute_reference_without_pinpoints(self, sample_metadata):
         results = fetch_cross_referenced_chunks(
-            ["940.01"], collection=mock_chroma_collection, max_chunks_per_ref=2
+            ["940.01"], _WI, snapshot=self._snapshot(sample_metadata), max_chunks_per_ref=2,
         )
-        mock_chroma_collection.get.assert_called()
-        assert len(results) <= 2
+        assert [r["id"] for r in results] == ["id1", "id2"]
 
-    def test_empty_references(self, mock_chroma_collection):
-        results = fetch_cross_referenced_chunks([], collection=mock_chroma_collection)
-        assert results == []
+    def test_does_not_match_section_prefixes(self, sample_metadata):
+        results = fetch_cross_referenced_chunks(["940.01"], _WI, snapshot=self._snapshot(sample_metadata), max_chunks_per_ref=5)
+        assert "id4" not in [r["id"] for r in results]
 
-    def test_chapter_reference_uses_chapter_field(self, mock_chroma_collection):
-        fetch_cross_referenced_chunks(
-            ["943"], collection=mock_chroma_collection
-        )
-        call_args = mock_chroma_collection.get.call_args
-        assert "chapter_numbers" in str(call_args)
+    def test_prefers_the_cited_section_over_chunks_that_mention_it(self, sample_metadata):
+        metas = [
+            sample_metadata(doc_id="mentions", statute_numbers="939.22,940.01", context_header="SUBCHAPTER I > 939.22"),
+            sample_metadata(doc_id="prefix", statute_numbers="940.01", context_header="SUBCHAPTER II > 940.015"),
+            sample_metadata(doc_id="section", statute_numbers="940.01(1)", context_header="SUBCHAPTER II > 940.01 > Sub. (1)"),
+        ]
+        snapshot = CorpusSnapshot([m["doc_id"] for m in metas], ["text"] * 3, metas, None)
+        results = fetch_cross_referenced_chunks(["940.01"], _WI, snapshot=snapshot, max_chunks_per_ref=1)
+        assert [r["id"] for r in results] == ["section"]
+
+    def test_empty_references(self, sample_metadata):
+        assert fetch_cross_referenced_chunks([], _WI, snapshot=self._snapshot(sample_metadata)) == []
+
+    def test_chapter_reference_uses_chapter_field(self, sample_metadata):
+        results = fetch_cross_referenced_chunks(["943"], _WI, snapshot=self._snapshot(sample_metadata))
+        assert [r["id"] for r in results] == ["id4"]
 
 
 # ---------------------------------------------------------------------------
@@ -87,13 +110,13 @@ class TestBuildContextWindow:
     @patch("backend.retrieval.context.detect_cross_references", return_value=[])
     @patch("backend.retrieval.context.fetch_cross_referenced_chunks", return_value=[])
     def test_respects_token_limit(self, mock_fetch, mock_detect, sample_search_results):
-        result = build_context_window(sample_search_results, token_limit=50)
+        result = build_context_window(sample_search_results, _WI, token_limit=50)
         assert result["total_tokens"] <= 50
 
     @patch("backend.retrieval.context.detect_cross_references", return_value=[])
     @patch("backend.retrieval.context.fetch_cross_referenced_chunks", return_value=[])
     def test_returns_required_keys(self, mock_fetch, mock_detect, sample_search_results):
-        result = build_context_window(sample_search_results, token_limit=10000)
+        result = build_context_window(sample_search_results, _WI, token_limit=10000)
         assert "context_text" in result
         assert "sources" in result
         assert "cross_refs_followed" in result
@@ -109,7 +132,7 @@ class TestBuildContextWindow:
                          "source_type": "statute", "start_page": 1, "title": "ref"},
         }]
 
-        result = build_context_window(sample_search_results, token_limit=10000)
+        result = build_context_window(sample_search_results, _WI, token_limit=10000)
         assert "940.01" in result["cross_refs_followed"]
         # The cross-ref chunk should be in sources
         xref_ids = [s["id"] for s in result["sources"]]
@@ -122,13 +145,13 @@ class TestBuildContextWindow:
             {"id": "same_id", "document": "text", "metadata": {"source_file": "", "context_header": "", "statute_numbers": "", "source_type": "", "start_page": 1, "title": ""}},
             {"id": "same_id", "document": "text", "metadata": {"source_file": "", "context_header": "", "statute_numbers": "", "source_type": "", "start_page": 1, "title": ""}},
         ]
-        result = build_context_window(chunks, token_limit=10000)
+        result = build_context_window(chunks, _WI, token_limit=10000)
         assert len(result["sources"]) == 1
 
     @patch("backend.retrieval.context.detect_cross_references", return_value=[])
     @patch("backend.retrieval.context.fetch_cross_referenced_chunks", return_value=[])
     def test_empty_input(self, mock_fetch, mock_detect):
-        result = build_context_window([], token_limit=4000)
+        result = build_context_window([], _WI, token_limit=4000)
         assert result["context_text"] == ""
         assert result["sources"] == []
         assert result["total_tokens"] == 0
