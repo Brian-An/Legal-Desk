@@ -1,0 +1,59 @@
+backend/ingestion/publishers/illinois_courts.py
+  s_3f2ba3e4510bef::t_7ffe29ce2367e5 1-315
+  s_3f2ba3e4510bef::t_750a151d506fb0 316-332
+backend/ingestion/chunking.py
+  s_3f2ba3e4510bef::t_b005cae41111fc 721-740
+backend/ingestion/backfill.py
+  s_3f2ba3e4510bef::t_44b4bf58bce679 1-280,286
+  s_3f2ba3e4510bef::t_2879699eb45a8b 281-285,287-293
+backend/ingestion/opinions.py
+  s_3f2ba3e4510bef::t_302042581d2d27 1-262
+backend/tests/opinion_fixtures.py
+  s_3f2ba3e4510bef::t_bdfc49939ba3e4 94
+  s_3f2ba3e4510bef::t_90b792decff4b5 1-93,95-121
+backend/sources/models.py
+  s_3f2ba3e4510bef::t_9b87d94a489c50 405-477
+  s_3f2ba3e4510bef::t_73c588faffd8ea 171-174
+  s_3f2ba3e4510bef::t_d10e64ab0c386d 601-618
+  s_3f2ba3e4510bef::t_bbacb3b4954257 657-658
+  s_3f2ba3e4510bef::t_1ed27ead82eaba 114-127
+  s_3f2ba3e4510bef::t_301623d2eae533 200-205
+  s_3f2ba3e4510bef::t_844303cedec6c9 235-266,273-275
+backend/tests/test_court_opinions.py
+  s_3f2ba3e4510bef::t_a539b6632dddd6 1-511
+  s_3f2ba3e4510bef::t_13ecefa1364618 512-553
+ARCHITECTURE.MD
+  s_3f2ba3e4510bef::t_0ccd79f63bdc28 160
+README.md
+  s_3f2ba3e4510bef::t_caf03a681415c2 91-93,110-111,264-290,515
+TESTS.MD
+  s_3f2ba3e4510bef::t_f88f14cdc4ccb0 34,48,61,171-179
+backend/index/validate.py
+  s_3f2ba3e4510bef::t_3c639530ae0ad6 9-10,147-171,233
+backend/ingestion/adapters.py
+  s_3f2ba3e4510bef::t_8437b2471435f9 18,44-45
+backend/ingestion/metadata.py
+  s_3f2ba3e4510bef::t_f91ba915891ab8 56-57,59
+backend/ingestion/publishers/__init__.py
+  s_3f2ba3e4510bef::t_fad4a5ee0dcc57 1,7,11,17,30
+backend/ingestion/sync.py
+  s_3f2ba3e4510bef::t_7cf76b4f18369d 21-25,60,115-152,307-308,322-325,327-329,345,387,395-396,403,422,424-425,431-434,466-486,491,501
+backend/sources/registry.json
+  s_3f2ba3e4510bef::t_1868bd15440e80 130-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cead52e1234dc11620b9972ff497e4b6f132954e",
+  "prompts": {},
+  "sessions": {
+    "s_3f2ba3e4510bef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7dc68b5-1f9d-4018-b79c-6503e3b04c76",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
