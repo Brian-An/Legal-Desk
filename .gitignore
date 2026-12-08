@@ -93,3 +93,6 @@ Thumbs.db
 chroma_db/
 CLAUDE.md
 .claude/
+
+# Exact-citation benchmark embeddings
+.benchmark_cache/

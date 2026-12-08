@@ -1,0 +1,701 @@
+{
+  "questions": [
+    {
+      "id": "wi-owi-346.63-1",
+      "category": "exact_lookup",
+      "question": "What does Wis. Stat. § 346.63(1) prohibit?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 346.63(1)",
+          "provision_id": "us-wi:statutes:346.63",
+          "pinpoint": "(1)",
+          "document": "wi-stats-ch346-2023-24",
+          "quotes": [
+            "346.63 Operating under influence of intoxicant or",
+            "(1) No person may drive or operate a motor vehi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-homicide-940.01-1a",
+      "category": "exact_lookup",
+      "question": "What is first-degree intentional homicide under Wis. Stat. § 940.01(1)(a)?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.01(1)(a)",
+          "provision_id": "us-wi:statutes:940.01",
+          "pinpoint": "(1)(a)",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "940.01 First-degree intentional homicide. (1) OF-",
+            "death of another human being with intent to kill that person or an-"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-theft-943.20-1a",
+      "category": "exact_lookup",
+      "question": "How does Wis. Stat. § 943.20(1)(a) define theft?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 943.20(1)(a)",
+          "provision_id": "us-wi:statutes:943.20",
+          "pinpoint": "(1)(a)",
+          "document": "wi-stats-ch943-2023-24",
+          "quotes": [
+            "943.20 Theft. (1) ACTS. Whoever does any of the following",
+            "out the other's consent and with intent to deprive the owner per-"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-stop-968.24",
+      "category": "exact_lookup",
+      "question": "What does Wis. Stat. § 968.24 allow a law enforcement officer to do?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 968.24",
+          "provision_id": "us-wi:statutes:968.24",
+          "document": "wi-stats-ch968-2023-24",
+          "quotes": [
+            "968.24 Temporary questioning without arrest. After",
+            "a law enforcement officer may stop a person in a public place for"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-parties-939.05",
+      "category": "exact_lookup",
+      "question": "What does Wis. Stat. § 939.05 say about parties to a crime?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 939.05(1)",
+          "provision_id": "us-wi:statutes:939.05",
+          "pinpoint": "(1)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "939.05 Parties to crime. (1) Whoever is concerned in the",
+            "commission of a crime is a principal and may be charged with"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-case-klos-order",
+      "category": "exact_lookup",
+      "question": "What discipline did the Wisconsin Supreme Court order in case No. 2023AP1664-D?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "In re Disciplinary Proceedings Against Klos, 2026 WI 1, ¶29",
+          "provision_id": "us-wi:court_opinions:2026_wi_1",
+          "pinpoint": "¶29",
+          "document": "wi-case-2023ap1664",
+          "quotes": [
+            "IT IS ORDERED that Bryant H. Klos is publicly reprimanded"
+          ]
+        }
+      ],
+      "notes": "The opinion's docket is 2023AP1664-D; the source file is named 2023AP001664."
+    },
+    {
+      "id": "wi-case-gasper-holding",
+      "category": "exact_lookup",
+      "question": "What did the Wisconsin Supreme Court hold in State v. Gasper, No. 2023AP2319-CR?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "State v. Gasper, 2026 WI 3, ¶6",
+          "provision_id": "us-wi:court_opinions:2026_wi_3",
+          "pinpoint": "¶6",
+          "document": "wi-case-2023ap2319",
+          "quotes": [
+            "We conclude that the private search doctrine applies"
+          ]
+        }
+      ],
+      "notes": "The holding is restated in ¶52; a chunk with either paragraph counts."
+    },
+    {
+      "id": "wi-stop-conceptual",
+      "category": "conceptual",
+      "question": "Can a Wisconsin police officer briefly stop and question someone they suspect of a crime without arresting them?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 968.24",
+          "provision_id": "us-wi:statutes:968.24",
+          "document": "wi-stats-ch968-2023-24",
+          "quotes": [
+            "968.24 Temporary questioning without arrest. After",
+            "a law enforcement officer may stop a person in a public place for"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-parties-conceptual",
+      "category": "conceptual",
+      "question": "In Wisconsin, can someone be convicted of a crime that another person physically carried out?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 939.05(1)",
+          "provision_id": "us-wi:statutes:939.05",
+          "pinpoint": "(1)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "939.05 Parties to crime. (1) Whoever is concerned in the",
+            "commission of a crime is a principal and may be charged with"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-underage-owi-conceptual",
+      "category": "conceptual",
+      "question": "What alcohol concentration is allowed for a Wisconsin driver who is under the legal drinking age?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 346.63(2m)",
+          "provision_id": "us-wi:statutes:346.63",
+          "pinpoint": "(2m)",
+          "document": "wi-stats-ch346-2023-24",
+          "quotes": [
+            "(2m) If a person has not attained the legal drinking age, as",
+            "motor vehicle while he or she has an alcohol concentration of"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-cdl-owi-conceptual",
+      "category": "conceptual",
+      "question": "Is a commercial truck driver in Wisconsin breaking the law with a 0.05 alcohol concentration?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 346.63(5)(a)",
+          "provision_id": "us-wi:statutes:346.63",
+          "pinpoint": "(5)(a)",
+          "document": "wi-stats-ch346-2023-24",
+          "quotes": [
+            "(5) (a) No person may drive or operate a commercial motor",
+            "vehicle while the person has an alcohol concentration of 0.04 or"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-lesb-annual-training",
+      "category": "conceptual",
+      "question": "How many hours of training must a certified Wisconsin officer complete each year to keep their certification?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "LESB Policy & Procedures Manual, 24-Hours of Training Annually",
+          "provision_id": "us-wi:training:lesb_manual",
+          "pinpoint": "24-Hours of Training Annually",
+          "document": "wi-lesb-manual-2025",
+          "quotes": [
+            "must complete a minimum of 24 hours of annual recertification training each state fiscal year"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-handbook-outside-employment",
+      "category": "conceptual",
+      "question": "Can a Wisconsin state employee take a second job outside their state position?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "State Employee Handbook § 4.6, Outside Employment",
+          "provision_id": "us-wi:training:state_employee_handbook",
+          "pinpoint": "§ 4.6",
+          "document": "wi-employee-handbook",
+          "quotes": [
+            "4.6 Outside Employment",
+            "approval, engage in outside employment"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-dwi-169a.20",
+      "category": "cross_state",
+      "question": "What conduct makes driving while impaired a crime under Minnesota Statutes section 169A.20?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 169A.20, subd. 1",
+          "provision_id": "us-mn:statutes:169a.20",
+          "pinpoint": "subd. 1",
+          "document": "mn-stat-169a.20-2026",
+          "quotes": [
+            "It is a crime for any person to drive, operate, or be in physical control of any motor vehicle"
+          ]
+        }
+      ],
+      "notes": "Wis. Stat. § 346.63 and Iowa Code § 321J.2 cover the same topic in other states."
+    },
+    {
+      "id": "mn-dwi-commercial",
+      "category": "cross_state",
+      "question": "What alcohol concentration makes it a crime to drive a commercial motor vehicle in Minnesota?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 169A.20, subd. 1(6)",
+          "provision_id": "us-mn:statutes:169a.20",
+          "pinpoint": "subd. 1(6)",
+          "document": "mn-stat-169a.20-2026",
+          "quotes": [
+            "the vehicle is a commercial motor vehicle and the person's alcohol concentration"
+          ]
+        }
+      ],
+      "notes": "Wis. Stat. § 346.63(5)(a) sets the Wisconsin commercial limit."
+    },
+    {
+      "id": "mn-dwi-first-degree",
+      "category": "cross_state",
+      "question": "When is driving while impaired a first-degree offense in Minnesota?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 169A.24, subd. 1(1)",
+          "provision_id": "us-mn:statutes:169a.24",
+          "pinpoint": "subd. 1(1)",
+          "document": "mn-stat-169a.24-2026",
+          "quotes": [
+            "commits the violation within ten years of the first of three or more qualified prior impaired driving incidents"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-murder-first-degree",
+      "category": "cross_state",
+      "question": "What is murder in the first degree under Minnesota law?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 609.185(a)(1)",
+          "provision_id": "us-mn:statutes:609.185",
+          "pinpoint": "(a)(1)",
+          "document": "mn-stat-609.185-2026",
+          "quotes": [
+            "causes the death of a human being with premeditation and with intent to effect the death of the person or of another"
+          ]
+        }
+      ],
+      "notes": "Wis. Stat. § 940.01 and Iowa Code § 707.2 cover the same topic in other states."
+    },
+    {
+      "id": "mn-theft-acts",
+      "category": "cross_state",
+      "question": "What acts constitute theft in Minnesota?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 609.52, subd. 2(a)(1)",
+          "provision_id": "us-mn:statutes:609.52",
+          "pinpoint": "subd. 2(a)(1)",
+          "document": "mn-stat-609.52-2026",
+          "quotes": [
+            "intentionally and without claim of right takes, uses, transfers, conceals or retains possession of movable property of another"
+          ]
+        }
+      ],
+      "notes": "Wis. Stat. § 943.20(1)(a) uses nearly the same wording."
+    },
+    {
+      "id": "ia-owi-321j.2",
+      "category": "cross_state",
+      "question": "When does a person commit operating while intoxicated in Iowa?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 321J.2(1)",
+          "provision_id": "us-ia:statutes:321j.2",
+          "pinpoint": "(1)",
+          "document": "ia-code-321j.2-2026",
+          "quotes": [
+            "A person commits the offense of operating while intoxicated if the person operates a"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-owi-third-offense",
+      "category": "cross_state",
+      "question": "What class of offense is a third OWI in Iowa?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 321J.2(2)(c)",
+          "provision_id": "us-ia:statutes:321j.2",
+          "pinpoint": "(2)(c)",
+          "document": "ia-code-321j.2-2026",
+          "quotes": [
+            "A class “D” felony for a third offense and each subsequent offense"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-murder-first-degree",
+      "category": "cross_state",
+      "question": "How does Iowa define murder in the first degree?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 707.2(1)(a)",
+          "provision_id": "us-ia:statutes:707.2",
+          "pinpoint": "(1)(a)",
+          "document": "ia-code-707.2-2026",
+          "quotes": [
+            "The person willfully, deliberately, and with premeditation kills another person"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-theft-defined",
+      "category": "cross_state",
+      "question": "How does Iowa law define theft?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 714.1(1)",
+          "provision_id": "us-ia:statutes:714.1",
+          "pinpoint": "(1)",
+          "document": "ia-code-714.1-2026",
+          "quotes": [
+            "Takes possession or control of the property of another, or property in the possession of"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-battery-substantial-current",
+      "category": "amended",
+      "question": "Under current Wisconsin law, what crime is it to cause substantial bodily harm to another person on purpose, and what class is it?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.60(2)",
+          "provision_id": "us-wi:statutes:940.60",
+          "pinpoint": "(2)",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "(2) SUBSTANTIAL BATTERY. Whoever causes substantial",
+            "bodily harm to another by an act done with intent to cause bodily"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "citation": "Wis. Stat. § 940.60 (introduction)",
+          "provision_id": "us-wi:statutes:940.60",
+          "pinpoint": "(intro.)",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "tery. Except as provided in s. 940.61, 940.62, 940.65, or 940.66:"
+          ]
+        }
+      ],
+      "notes": "2025 Wis. Act 24 renumbered s. 940.19 (2) to s. 940.60 (2); the 2021-22 text is the wrong version."
+    },
+    {
+      "id": "wi-battery-simple-2023",
+      "category": "amended",
+      "question": "As of June 2023, which Wisconsin statute defined simple battery, and what was the penalty?",
+      "jurisdiction": "us-wi",
+      "as_of": "2023-06-01",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.19(1) (2021-22)",
+          "provision_id": "us-wi:statutes:940.19",
+          "pinpoint": "(1)",
+          "document": "wi-stats-ch940-2021-22",
+          "quotes": [
+            "940.19 Battery; substantial battery; aggravated bat-",
+            "tery. (1) Whoever causes bodily harm to another by an act done"
+          ]
+        }
+      ],
+      "notes": "The current s. 940.60 (1) has the same wording, so only the 2021-22 document is the right version."
+    },
+    {
+      "id": "wi-battery-renumbered",
+      "category": "amended",
+      "question": "Is Wis. Stat. § 940.19 still the battery statute in Wisconsin?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.60 (history note)",
+          "provision_id": "us-wi:statutes:940.60",
+          "pinpoint": "history note",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "2025 a. 24 ss. 5, 6, 81, 82, 83, 84; Stats. 2025 s. 940.60."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-elder-battery-current",
+      "category": "amended",
+      "question": "Under current Wisconsin law, what is the penalty for intentionally causing bodily harm to an elder person?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.66(2)(b)",
+          "provision_id": "us-wi:statutes:940.66",
+          "pinpoint": "(2)(b)",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "940.66 Battery to an elder person. (1) RECKLESSNESS.",
+            "(b) Whoever intentionally causes bodily harm to an elder per-"
+          ]
+        }
+      ],
+      "notes": "2025 Wis. Act 24 renumbered s. 940.198 to s. 940.66; the 2021-22 text is the wrong version."
+    },
+    {
+      "id": "wi-elder-battery-2023",
+      "category": "amended",
+      "question": "As of June 2023, which Wisconsin statute covered physical abuse of an elder person?",
+      "jurisdiction": "us-wi",
+      "as_of": "2023-06-01",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.198 (2021-22)",
+          "provision_id": "us-wi:statutes:940.198",
+          "document": "wi-stats-ch940-2021-22",
+          "quotes": [
+            "940.198 Physical abuse of an elder person. (1) DEFINI-"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-dwi-subd-1a-repealed",
+      "category": "amended",
+      "question": "Is Minnesota Statutes section 169A.20, subdivision 1a, still in effect?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 169A.20, subd. 1a (repealed)",
+          "provision_id": "us-mn:statutes:169a.20",
+          "pinpoint": "subd. 1a",
+          "document": "mn-stat-169a.20-2026",
+          "quotes": [
+            "Subd. 1a.",
+            "MS 2020 [Repealed,"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-owi-thc-prescription",
+      "category": "exception",
+      "question": "Is it always an OWI violation in Wisconsin to drive with a detectable amount of THC in your blood?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 346.63(1)(am)",
+          "provision_id": "us-wi:statutes:346.63",
+          "pinpoint": "(1)(am)",
+          "document": "wi-stats-ch346-2023-24",
+          "quotes": [
+            "(am) The person has a detectable amount of a restricted con-"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "citation": "Wis. Stat. § 346.63(1)(d)",
+          "provision_id": "us-wi:statutes:346.63",
+          "pinpoint": "(1)(d)",
+          "document": "wi-stats-ch346-2023-24",
+          "quotes": [
+            "(d) In an action under par. (am) that is based on the defendant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-homicide-mitigation",
+      "category": "exception",
+      "question": "What is first-degree intentional homicide in Wisconsin, and what can reduce it to second-degree?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.01(1)(a)",
+          "provision_id": "us-wi:statutes:940.01",
+          "pinpoint": "(1)(a)",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "940.01 First-degree intentional homicide. (1) OF-",
+            "death of another human being with intent to kill that person or an-"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "citation": "Wis. Stat. § 940.01(2)",
+          "provision_id": "us-wi:statutes:940.01",
+          "pinpoint": "(2)",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "(2) MITIGATING CIRCUMSTANCES. The following are affir-",
+            "mative defenses to prosecution under this section which mitigate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-domestic-abuse-arrest",
+      "category": "exception",
+      "question": "When must a Wisconsin officer make an arrest at a domestic abuse incident?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 968.075(2)(a)",
+          "provision_id": "us-wi:statutes:968.075",
+          "pinpoint": "(2)(a)",
+          "document": "wi-stats-ch968-2023-24",
+          "quotes": [
+            "(2) CIRCUMSTANCES REQUIRING ARREST; PRESUMPTION",
+            "officer shall arrest and take a person into custody if:"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "citation": "Wis. Stat. § 968.075(2)(am)",
+          "provision_id": "us-wi:statutes:968.075",
+          "pinpoint": "(2)(am)",
+          "document": "wi-stats-ch968-2023-24",
+          "quotes": [
+            "tifies the predominant aggressor, it is generally not appropriate",
+            "for a law enforcement officer to arrest anyone under par. (a) other"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-self-defense-provocation",
+      "category": "exception",
+      "question": "Can a person who provokes a fight in Wisconsin claim self-defense?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 939.48(2)(a)",
+          "provision_id": "us-wi:statutes:939.48",
+          "pinpoint": "(2)(a)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "(a) A person who engages in unlawful conduct of a type likely",
+            "an attack is not entitled to claim the privilege of self-defense"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "citation": "Wis. Stat. § 939.48(2)(a) (imminent danger exception)",
+          "provision_id": "us-wi:statutes:939.48",
+          "pinpoint": "(2)(a)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "against such attack, except when the attack which ensues is of a"
+          ]
+        },
+        {
+          "citation": "Wis. Stat. § 939.48(2)(b)",
+          "provision_id": "us-wi:statutes:939.48",
+          "pinpoint": "(2)(b)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "(b) The privilege lost by provocation may be regained if the"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-owi-prescription",
+      "category": "exception",
+      "question": "Can a person in Iowa be convicted of OWI for driving under the influence of a prescribed medication?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 321J.2(1)(a)",
+          "provision_id": "us-ia:statutes:321j.2",
+          "pinpoint": "(1)(a)",
+          "document": "ia-code-321j.2-2026",
+          "quotes": [
+            "A person commits the offense of operating while intoxicated if the person operates a"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "citation": "Iowa Code § 321J.2(11)(a)",
+          "provision_id": "us-ia:statutes:321j.2",
+          "pinpoint": "(11)(a)",
+          "document": "ia-code-321j.2-2026",
+          "quotes": [
+            "This section does not apply to a person operating a motor vehicle while under the"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-941.20-absent",
+      "category": "unanswerable",
+      "question": "What does Wis. Stat. § 941.20 say about endangering safety by use of a dangerous weapon?",
+      "jurisdiction": "us-wi",
+      "notes": "Chapter 941 is not in the corpus; other chapters only cross-reference s. 941.20."
+    },
+    {
+      "id": "wi-961.41-absent",
+      "category": "unanswerable",
+      "question": "What is the penalty for possessing methamphetamine under Wis. Stat. § 961.41(3g)?",
+      "jurisdiction": "us-wi",
+      "notes": "Chapter 961 is not in the corpus."
+    },
+    {
+      "id": "wi-fishing-license-absent",
+      "category": "unanswerable",
+      "question": "How much does a Wisconsin resident fishing license cost?",
+      "jurisdiction": "us-wi"
+    },
+    {
+      "id": "il-aggravated-dui-absent",
+      "category": "unanswerable",
+      "question": "What are the penalties for aggravated DUI under Illinois law, 625 ILCS 5/11-501?",
+      "jurisdiction": "us-il",
+      "notes": "The corpus has no Illinois documents, so every retrieved chunk is from the wrong jurisdiction."
+    },
+    {
+      "id": "mn-burglary-absent",
+      "category": "unanswerable",
+      "question": "What is second-degree burglary under Minnesota Statutes section 609.582?",
+      "jurisdiction": "us-mn",
+      "notes": "Section 609.582 is not in the corpus; s. 609.52 only cross-references it."
+    }
+  ]
+}
