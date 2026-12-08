@@ -5,12 +5,14 @@ in the data directory hierarchy.
 """
 
 import logging
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import pdfplumber
 from bs4 import BeautifulSoup
 from docx import Document as DocxDocument
+from pdfplumber.page import Page
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +37,102 @@ class ParsedDocument:
     total_pages: int = 0
 
 
+# A page is two-column when a vertical strip 2 * GUTTER_HALF_WIDTH points
+# wide in the middle band of the page is crossed only by full-width lines
+# (running headers, footers, and chapter headings) making up at most
+# MAX_SPANNING_LINES of the page's lines, with MIN_COLUMN_SHARE of the words
+# on each side. The width keeps a river of aligned word spaces in justified
+# single-column prose from passing for a gutter.
+_GUTTER_BAND = (0.35, 0.65)
+_GUTTER_HALF_WIDTH = 4
+_MAX_SPANNING_LINES = 0.3
+_MIN_COLUMN_SHARE = 0.2
+
+
+def _find_gutter(page: Page, words: list[dict]) -> float | None:
+    """The x position between the two text columns of ``page``, or None."""
+    lo, hi = int(page.width * _GUTTER_BAND[0]), int(page.width * _GUTTER_BAND[1])
+    h = _GUTTER_HALF_WIDTH
+    # A difference array: after the running sum, crossings[i] counts the
+    # words that overlap the strip centered on x = lo + i.
+    crossings = [0] * (hi - lo + 2)
+    for w in words:
+        first, last = max(math.floor(w["x0"] - h) + 1, lo), min(math.ceil(w["x1"] + h) - 1, hi)
+        if first <= last:
+            crossings[first - lo] += 1
+            crossings[last - lo + 1] -= 1
+    best_x, best_crossings, running = lo, len(words) + 1, 0
+    for i in range(hi - lo + 1):
+        running += crossings[i]
+        if running < best_crossings:
+            best_x, best_crossings = lo + i, running
+
+    lines = {round(w["top"]) for w in words}
+    spanning = {round(w["top"]) for w in words if w["x0"] - h < best_x < w["x1"] + h}
+    if len(spanning) > _MAX_SPANNING_LINES * len(lines):
+        return None
+    left = sum(1 for w in words if w["x1"] <= best_x)
+    right = sum(1 for w in words if w["x0"] >= best_x)
+    if min(left, right) < _MIN_COLUMN_SHARE * len(words):
+        return None
+    return best_x
+
+
+def _extract_page_text(page: Page) -> str:
+    """Extract a page's text in reading order.
+
+    pdfplumber reads each line across the whole page width, so on a
+    two-column page (the Wisconsin Statutes layout) it interleaves the
+    columns line by line and breaks every subsection apart. On such a page
+    the text is read column by column, in bands separated by the lines that
+    span the gutter, so a full-width heading stays between the column text
+    above and below it.
+    """
+    words = page.extract_words()
+    gutter = _find_gutter(page, words) if words else None
+    if gutter is None:
+        return page.extract_text() or ""
+
+    # Merge the vertical extents of gutter-spanning words and horizontal
+    # rules into bands. A rule separates two column layouts stacked on one
+    # page, such as a chapter's two-column table of contents above the
+    # first sections, which no line of text crosses between.
+    extents = [
+        (w["top"], w["bottom"]) for w in words
+        if w["x0"] - _GUTTER_HALF_WIDTH < gutter < w["x1"] + _GUTTER_HALF_WIDTH
+    ] + [
+        (line["top"], line["bottom"]) for line in page.lines
+        if line["x0"] < gutter < line["x1"] and line["bottom"] - line["top"] < 2
+    ]
+    bands: list[list[float]] = []
+    for top, bottom in sorted(extents):
+        if bands and top <= bands[-1][1]:
+            bands[-1][1] = max(bands[-1][1], bottom)
+        else:
+            bands.append([top, bottom])
+
+    # Every character goes to exactly one region by its midpoint, so
+    # characters taller than their line, such as a running header's page
+    # number, are neither dropped nor read twice.
+    # ``left`` is None for the full page width.
+    def extract(top: float, bottom: float, left: bool | None) -> str:
+        def in_region(obj: dict) -> bool:
+            if "top" not in obj:
+                return False
+            if not top <= (obj["top"] + obj["bottom"]) / 2 < bottom:
+                return False
+            return left is None or ((obj["x0"] + obj["x1"]) / 2 < gutter) == left
+        return page.filter(in_region).extract_text() or ""
+
+    parts: list[str] = []
+    y = float("-inf")
+    for top, bottom in bands:
+        parts += [extract(y, top, True), extract(y, top, False), extract(top, bottom, None)]
+        y = bottom
+    parts += [extract(y, float("inf"), True), extract(y, float("inf"), False)]
+    return "\n".join(p for p in parts if p.strip())
+
+
 def parse_pdf(file_path: str) -> ParsedDocument:
     """Parse a PDF file using pdfplumber, extracting text page by page."""
     path = Path(file_path)
@@ -42,8 +140,7 @@ def parse_pdf(file_path: str) -> ParsedDocument:
 
     with pdfplumber.open(file_path) as pdf:
         for i, page in enumerate(pdf.pages):
-            text = page.extract_text() or ""
-            pages.append(ParsedPage(page_number=i + 1, text=text))
+            pages.append(ParsedPage(page_number=i + 1, text=_extract_page_text(page)))
 
     full_text = "\n\n".join(p.text for p in pages)
 
@@ -87,11 +184,14 @@ def parse_html(file_path: str) -> ParsedDocument:
 
     soup = BeautifulSoup(html_content, "html.parser")
 
-    # Remove script and style elements
-    for tag in soup(["script", "style"]):
+    # Read only the page's main content when it marks one, without site
+    # navigation, headers, and footers, which would otherwise be indexed as
+    # text (the Minnesota Revisor's pages are half navigation).
+    root = soup.find("main") or soup
+    for tag in root(["script", "style", "nav", "header", "footer", "aside"]):
         tag.decompose()
 
-    full_text = soup.get_text(separator="\n")
+    full_text = root.get_text(separator="\n")
 
     # Treat as single page
     pages = [ParsedPage(page_number=1, text=full_text)] if full_text.strip() else []
