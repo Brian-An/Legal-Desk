@@ -1,0 +1,83 @@
+backend/ingestion/fetch.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 15,25-26,174
+  s_82dbb4e8803737::t_7082ac2f8bfd64 1-14,16-24,27-173,175-203
+backend/ingestion/archive.py
+  s_82dbb4e8803737::t_8406cc1e1fdff5 83-86,88-91
+  s_82dbb4e8803737::t_d121a28b83fc58 1-82,87
+backend/sources/registry.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 9
+backend/ingestion/adapters.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 1-110
+README.md
+  s_bc5c78cab85c5b::t_55e97be3c35e88 89-95,100-102,122,127,215-216,219,224-228,230-242,371,382-383,418-420,428-433
+backend/ingestion/embeddings.py
+  s_82dbb4e8803737::t_c2cb41cde186c6 1-58,60-63
+  s_bc5c78cab85c5b::t_55e97be3c35e88 59
+backend/benchmark/run.py
+  s_bc5c78cab85c5b::t_df7fb5ade28df1 55
+backend/config.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 33-34,36-37,56-65
+  s_bc5c78cab85c5b::t_f80e72c1804be9 66
+backend/tests/test_scope.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 3-5,17-18,22-25,123-131,133-134
+backend/retrieval/hybrid_search.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 12-13,54-55,58-64,67-70,72-74,81,83-86,90,149-150,176
+TESTS.MD
+  s_bc5c78cab85c5b::t_55e97be3c35e88 31,36,43,54,135-143
+  s_bc5c78cab85c5b::t_5668439ca18802 34
+  s_bc5c78cab85c5b::t_3bfd908ece581b 17
+  s_bc5c78cab85c5b::t_c2148199d9efd8 144
+backend/api/routes.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 27,164
+backend/ingestion/extract.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 3-8,16-21,24,34,40,88-99,101-119,128,132,138-148,150-151,156,158
+  s_82dbb4e8803737::t_0bdbc49d536fec 1-2,9-15,22-23,25-33,36-39,41-87,100,120-127,129-131,133-137,149,152-155,157
+  s_bc5c78cab85c5b::t_df7fb5ade28df1 35
+.gitignore
+  s_bc5c78cab85c5b::t_55e97be3c35e88 94
+backend/tests/test_retrieval.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 114,117,121,163,166,169
+backend/tests/test_api.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 4,99-101,109-110
+backend/tests/test_rag_evals.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 28,36-37,40-49
+backend/tests/test_sync.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 1-585
+backend/ingestion/state.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 73-77,79-85
+  s_82dbb4e8803737::t_2f74916e1354bf 1-72,78,86-134
+backend/index/releases.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 1-310
+backend/index/validate.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 1-185
+ARCHITECTURE.MD
+  s_bc5c78cab85c5b::t_55e97be3c35e88 21,33,39-40,42,74,148,155-158,210,230,232,234,320,322,324,523,525
+backend/benchmark/corpus.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 4-8,21-22,24-25,29,31,89-112,118,120-121,124-131,136
+backend/ingestion/sync.py
+  s_bc5c78cab85c5b::t_55e97be3c35e88 1-410
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a8bdbfb94c43314d4316534a1fc7c6473743e732",
+  "prompts": {},
+  "sessions": {
+    "s_82dbb4e8803737": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e913f53-bcc2-4987-a2bf-fad5797ee654",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    },
+    "s_bc5c78cab85c5b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "54db7b49-7c76-43de-bc66-598e8140067d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
