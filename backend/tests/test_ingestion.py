@@ -18,7 +18,8 @@ from backend.ingestion.chunking import (
     STATUTE_CONFIG,
     chunk_document,
 )
-from backend.ingestion.parser import ParsedDocument, ParsedPage
+from backend.benchmark.dataset import REPO_ROOT
+from backend.ingestion.parser import ParsedDocument, ParsedPage, parse_html, parse_pdf
 
 # ---------------------------------------------------------------------------
 # Normalizer tests
@@ -43,6 +44,65 @@ class TestNormalizer:
         assert "\n\n\n" not in result
         assert "Line one" in result
         assert "Line two" in result
+
+    def test_strips_wisconsin_statutes_running_headers_and_footer(self):
+        text = (
+            "Updated 2023-24 Wis. Stats. Published and certified under s. 35.18. January 30, 2026.\n"
+            "940.60 CRIMES AGAINST LIFE AND BODILY SECURITY Updated 23-24 Wis. Stats. 18\n"
+            "RULES OF THE ROAD 346.65\n"
+            "346.65 RULES OF THE ROAD\n"
+            "346.65 Penalty for violating sections 346.62 to 346.64.\n"
+            "(1) Except as provided in sub. (5m), any person who violates s.\n"
+            "2023-24 Wisconsin Statutes updated through 2025 Wis. Act 82 and through all Sub-\n"
+            "stances Board Orders filed before and in effect on January 30, 2026. Changes effective\n"
+            "after January 30, 2026, are designated by NOTES. (Published 1-30-26)\n"
+            "346.655 Driver improvement surcharge."
+        )
+        assert normalize_text(text) == (
+            "346.65 Penalty for violating sections 346.62 to 346.64.\n"
+            "(1) Except as provided in sub. (5m), any person who violates s.\n\n"
+            "346.655 Driver improvement surcharge."
+        )
+
+
+# ---------------------------------------------------------------------------
+# Parser tests
+# ---------------------------------------------------------------------------
+
+class TestParser:
+    def test_two_column_statute_page_reads_column_by_column(self):
+        """Uses the committed Chapter 346 PDF, whose pages have two columns."""
+        doc = parse_pdf(str(REPO_ROOT / "data" / "statute" / "statute_2.pdf"))
+        page = doc.pages[30].text
+        # A subsection that wraps across lines of the left column stays whole.
+        assert (
+            "(2) Upon conviction of an operator of a commercial motor ve-\n"
+            "hicle or any vehicle operated for the conveyance of passengers for\n"
+            "hire"
+        ) in page
+        # The left column ends before the right column begins.
+        assert page.index("346.65 Penalty for violating sections") < page.index("6. Except as provided in par. (f)")
+
+    def test_single_column_pages_are_read_as_before(self):
+        import pdfplumber
+
+        path = REPO_ROOT / "data" / "case_law" / "2023AP001664.pdf"
+        with pdfplumber.open(path) as pdf:
+            expected = [page.extract_text() or "" for page in pdf.pages]
+        assert [p.text for p in parse_pdf(str(path)).pages] == expected
+
+    def test_html_reads_only_the_main_content(self, tmp_path):
+        page = tmp_path / "statute.html"
+        page.write_text(
+            "<html><body><nav>Bills Committees</nav><header>Site banner</header>"
+            "<main><nav>Table of Sections</nav><div class='section'>169A.20 DRIVING WHILE IMPAIRED."
+            "</div></main><footer>Contact</footer></body></html>",
+            encoding="utf-8",
+        )
+        text = parse_html(str(page)).full_text
+        assert "169A.20 DRIVING WHILE IMPAIRED." in text
+        for boilerplate in ("Bills", "Site banner", "Table of Sections", "Contact"):
+            assert boilerplate not in text
 
 
 # ---------------------------------------------------------------------------

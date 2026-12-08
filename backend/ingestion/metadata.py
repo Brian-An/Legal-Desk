@@ -99,6 +99,13 @@ def generate_doc_id(chunk_text: str, source_file: str, chunk_index: int) -> str:
     return hashlib.sha256(content.encode("utf-8")).hexdigest()[:32]
 
 
+def parent_id(source_file: str, section_index: int | None) -> str:
+    """The id shared by the structural chunks of one section; empty otherwise."""
+    if section_index is None:
+        return ""
+    return hashlib.sha256(f"{source_file}::section::{section_index}".encode("utf-8")).hexdigest()[:32]
+
+
 def infer_source_type(subfolder: str) -> str:
     """Map a subfolder name to a canonical source type."""
     return SUBFOLDER_TO_SOURCE_TYPE.get(subfolder.lower(), "unknown")
@@ -150,8 +157,8 @@ def extract_metadata(chunk: "Chunk", parsed_doc: "ParsedDocument", scope: Docume
         dict with keys: doc_id, source_type, jurisdiction, jurisdiction_code,
         state_code, agency, effective_start, effective_end, superseded,
         title, source_file, chunk_index, start_page, end_page,
-        context_header, statute_numbers, case_citations, chapter_numbers,
-        token_count.
+        context_header, start_char, end_char, parent_id, statute_numbers,
+        case_citations, chapter_numbers, token_count.
     """
     combined_text = f"{chunk.context_header}\n{chunk.text}"
     title = Path(parsed_doc.file_name).stem
@@ -176,6 +183,9 @@ def extract_metadata(chunk: "Chunk", parsed_doc: "ParsedDocument", scope: Docume
         "start_page": chunk.start_page,
         "end_page": chunk.end_page,
         "context_header": chunk.context_header,
+        "start_char": chunk.start_char,
+        "end_char": chunk.end_char,
+        "parent_id": parent_id(parsed_doc.file_path, chunk.section_index),
         "statute_numbers": ",".join(statute_nums),
         "case_citations": ",".join(case_cites),
         "chapter_numbers": ",".join(chapter_nums),

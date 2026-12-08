@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from backend.benchmark.dataset import REPO_ROOT, Corpus, CorpusDocument
-from backend.config import settings
+from backend.config import ChunkStrategy, settings
 from backend.index.releases import IndexRecord, IndexStore
 from backend.index.validate import ReleaseValidationError, validate_release
 from backend.ingestion.chunking import Chunk, chunk_document
@@ -44,8 +44,12 @@ class ChunkedDocument:
     metadata: list[dict]
 
 
-def chunk_corpus(corpus: Corpus) -> list[ChunkedDocument]:
-    """Parse, normalize, chunk, and extract metadata exactly as ingestion does."""
+def chunk_corpus(corpus: Corpus, strategy: ChunkStrategy | None = None) -> list[ChunkedDocument]:
+    """Parse, normalize, chunk, and extract metadata exactly as ingestion does.
+
+    ``strategy`` overrides the configured chunking strategy for every
+    document type.
+    """
     chunked: list[ChunkedDocument] = []
     for doc in corpus.documents:
         parsed = parse_file(str(doc.absolute_path))
@@ -53,7 +57,7 @@ def chunk_corpus(corpus: Corpus) -> list[ChunkedDocument]:
         # which matches source_type for every corpus folder.
         parsed.subfolder = doc.source_type
         normalized = normalize_text(parsed.full_text)
-        chunks = chunk_document(parsed, normalized)
+        chunks = chunk_document(parsed, normalized, strategy=strategy)
         # The manifest records no effective dates, so they stay unknown and
         # an as-of question about a superseded edition cannot be established.
         scope = DocumentScope(jurisdiction=doc.jurisdiction, superseded=doc.superseded_by is not None)

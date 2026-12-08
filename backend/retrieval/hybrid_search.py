@@ -5,6 +5,7 @@ Results are merged using Reciprocal Rank Fusion (RRF) with k=60.
 
 import logging
 from dataclasses import dataclass
+from functools import cached_property
 
 from rank_bm25 import BM25Okapi
 
@@ -32,6 +33,22 @@ class CorpusSnapshot:
     @property
     def jurisdictions(self) -> set[str]:
         return {meta[STATE_CODE] for meta in self.metadatas if meta.get(STATE_CODE)}
+
+    @cached_property
+    def positions(self) -> dict[str, int]:
+        """Snapshot index of each chunk id."""
+        return {chunk_id: i for i, chunk_id in enumerate(self.ids)}
+
+    @cached_property
+    def sections(self) -> dict[str, list[int]]:
+        """Snapshot indices of each section's structural chunks, in document order."""
+        members: dict[str, list[int]] = {}
+        for i, meta in enumerate(self.metadatas):
+            if meta.get("parent_id"):
+                members.setdefault(meta["parent_id"], []).append(i)
+        for indices in members.values():
+            indices.sort(key=lambda i: self.metadatas[i].get("start_char", 0))
+        return members
 
 
 # The snapshot of one release, with that release's ID.

@@ -28,6 +28,22 @@ HEADER_FOOTER_PATTERNS: list[re.Pattern] = [
         r"^\s*(?:Copyright|Confidential|\u00a9).*\d{4}\s*$",
         re.IGNORECASE | re.MULTILINE,
     ),
+    # Wisconsin Statutes running headers, which carry the edition and page
+    # number around the chapter title and a section number, e.g.
+    # "940.60 CRIMES AGAINST LIFE AND BODILY SECURITY Updated 23-24 Wis. Stats. 18"
+    # or "Updated 2023-24 Wis. Stats. Published and certified under s. 35.18. ..."
+    re.compile(r"^.*\bUpdated\s+\d{2,4}[-\u2212]\d{2}\s+Wis\.\s+Stats\..*$", re.MULTILINE),
+    re.compile(r"^\s*Wisconsin\s+Statutes\s+Archive\.\s*$", re.MULTILINE),
+    # The chapter title and section number on their own line, the half of a
+    # running header that falls in a column: "RULES OF THE ROAD 346.65" or
+    # "346.65 RULES OF THE ROAD". A real section heading is in sentence case.
+    re.compile(r"^\s*[A-Z][A-Z ,;&\u2014\u2013-]+\s\d{1,4}\.\d{2,4}\s*$", re.MULTILINE),
+    re.compile(r"^\s*\d{1,4}\.\d{2,4}\s[A-Z][A-Z ,;&\u2014\u2013-]+$", re.MULTILINE),
+    # Wisconsin Statutes page footer, three lines ending "(Published 1-30-26)".
+    re.compile(
+        r"^\s*\d{4}-\d{2}\s+Wisconsin\s+Statutes\s+updated\s+through\b[^()]{0,500}?\(Published\s+[\d-]+\)\s*$",
+        re.MULTILINE,
+    ),
 ]
 
 # Standalone page-number lines (just digits, 1-4 chars). Applied only at

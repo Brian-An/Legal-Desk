@@ -32,7 +32,7 @@ from backend.sources.models import (
 )
 
 # Bump when the output of ``extract_document`` changes, so cached extractions are rebuilt.
-EXTRACTION_VERSION = 1
+EXTRACTION_VERSION = 2
 
 MetadataValue = str | int | float | bool
 

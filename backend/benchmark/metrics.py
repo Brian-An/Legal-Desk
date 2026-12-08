@@ -75,6 +75,10 @@ class QuestionResult:
     exceptions_missed: list[str]
     confidence: float
     low_confidence: bool
+    # Tokens of context sent to the answer model, and how many of them
+    # repeat source text already in the context (overlapping chunks).
+    context_tokens: int = 0
+    duplicated_tokens: int = 0
     top_k: list[dict] = field(default_factory=list)
 
 
@@ -86,6 +90,8 @@ def evaluate_question(
     confidence: float,
     low_confidence: bool,
     k: int = 5,
+    context_tokens: int = 0,
+    duplicated_tokens: int = 0,
 ) -> QuestionResult:
     top_k = ranked[:k]
 
@@ -127,6 +133,8 @@ def evaluate_question(
         exceptions_missed=exceptions_missed,
         confidence=confidence,
         low_confidence=low_confidence,
+        context_tokens=context_tokens,
+        duplicated_tokens=duplicated_tokens,
         top_k=[
             {
                 "rank": rank,
@@ -158,12 +166,17 @@ class Summary:
     exception_coverage: float | None
     full_exception_rate: float | None
     low_confidence_rate: float
+    mean_context_tokens: float | None
+    max_context_tokens: int
+    # Share of all context tokens that repeat text already in the context.
+    duplicated_token_share: float | None
 
 
 def summarize(results: list[QuestionResult]) -> Summary:
     answerable = [r for r in results if r.recall_at_k is not None]
     with_exceptions = [r for r in results if r.exception_coverage is not None]
     slots = sum(len(r.top_k) for r in results)
+    context_tokens = sum(r.context_tokens for r in results)
     return Summary(
         questions=len(results),
         recall_at_k=_mean([r.recall_at_k for r in answerable]),
@@ -180,7 +193,36 @@ def summarize(results: list[QuestionResult]) -> Summary:
         exception_coverage=_mean([r.exception_coverage for r in with_exceptions]),
         full_exception_rate=_mean([float(r.exception_coverage == 1.0) for r in with_exceptions]),
         low_confidence_rate=_mean([float(r.low_confidence) for r in results]) or 0.0,
+        mean_context_tokens=_mean([float(r.context_tokens) for r in results]),
+        max_context_tokens=max((r.context_tokens for r in results), default=0),
+        duplicated_token_share=(
+            sum(r.duplicated_tokens for r in results) / context_tokens if context_tokens else None
+        ),
     )
+
+
+def duplicated_chars(spans: list[tuple[str, int, int]]) -> tuple[int, int]:
+    """Total and repeated characters across source spans ``(file, start, end)``.
+
+    A character counts as repeated each time after the first that a span
+    covers it, so two chunks that overlap by 150 characters repeat 150.
+    """
+    by_file: dict[str, list[tuple[int, int]]] = {}
+    for source, start, end in spans:
+        by_file.setdefault(source, []).append((start, end))
+    total = covered = 0
+    for intervals in by_file.values():
+        intervals.sort()
+        total += sum(end - start for start, end in intervals)
+        reach = None
+        for start, end in intervals:
+            if reach is None or start >= reach:
+                covered += end - start
+                reach = end
+            elif end > reach:
+                covered += end - reach
+                reach = end
+    return total, total - covered
 
 
 def provision_chunk_coverage(

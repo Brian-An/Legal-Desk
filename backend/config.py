@@ -4,6 +4,10 @@ from pydantic import Field
 from pydantic_settings import BaseSettings
 
 ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
+# "window": token-bounded chunks with overlap, split at structural boundaries
+# where possible. "structural": one chunk per rule part (statute subsection,
+# opinion paragraph, policy step), packed within its section without overlap.
+ChunkStrategy = Literal["window", "structural"]
 
 
 class Settings(BaseSettings):
@@ -36,6 +40,18 @@ class Settings(BaseSettings):
     EMBEDDING_BATCH_SIZE: int = 100
     CHUNK_TARGET_TOKENS: int = 1000
     CHUNK_OVERLAP_FRACTION: float = 0.15
+    # Per document type ("statute", "case_law", "training"); unlisted types
+    # use "window". Window chunks lead for statutes on recall and exception
+    # coverage in backend/benchmark/results/chunking.md, so none is listed.
+    CHUNK_STRATEGIES: dict[str, ChunkStrategy] = {}
+    # Structural chunks pack consecutive rule parts up to this size.
+    CHUNK_PART_TARGET_TOKENS: int = Field(default=300, gt=0)
+
+    # Retrieval
+    # Send a structural hit with its section: the whole section when it fits
+    # in PARENT_CONTEXT_MAX_TOKENS, otherwise its lead-in and definitions.
+    PARENT_CONTEXT: bool = True
+    PARENT_CONTEXT_MAX_TOKENS: int = Field(default=1000, gt=0)
 
     # Sync downloads
     SYNC_USER_AGENT: str = "LegalDeskSync/1.0"
