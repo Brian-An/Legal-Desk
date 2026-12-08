@@ -1,0 +1,20 @@
+frontend/src/components/chat/MessageBubble.tsx
+  s_e84f72ff8588d7::t_c2f196a08659ed 43-47,62,72-83,85
+  s_e84f72ff8588d7::t_7af59a1facc4be 84,86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4d6b2510f7461180d8d6157aac79979844972457",
+  "prompts": {},
+  "sessions": {
+    "s_e84f72ff8588d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25467-f132-7a72-b214-c84c51a2ff97",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
