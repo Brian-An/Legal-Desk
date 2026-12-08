@@ -9,6 +9,7 @@ Usage:
 
 import logging
 import time
+from pathlib import Path
 from typing import Optional
 
 import chromadb
@@ -16,9 +17,11 @@ import chromadb
 from backend.config import settings
 from backend.generation.llm import get_openai_client
 from backend.ingestion.chunking import Chunk, chunk_document
-from backend.ingestion.metadata import extract_metadata
+from backend.ingestion.metadata import DocumentScope, extract_metadata
 from backend.ingestion.normalizer import normalize_text
 from backend.ingestion.parser import ParsedDocument, parse_directory
+from backend.sources.models import SourceRegistry
+from backend.sources.registry import find_local_source, load_registry
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +120,26 @@ def batch_upsert(
 
 
 # ---------------------------------------------------------------------------
+# Document scope
+# ---------------------------------------------------------------------------
+
+def document_scope(doc: ParsedDocument, registry: SourceRegistry) -> DocumentScope:
+    """The jurisdiction and agency of a local file, from its registry entry.
+
+    A file outside every registered folder is an error rather than a guess,
+    because an unscoped chunk would surface in every state's answers.
+    Locally supplied files state no effective dates, so those stay unknown.
+    """
+    entry = find_local_source(registry, Path(doc.file_path))
+    if entry is None:
+        raise ValueError(
+            f"{doc.file_path} is not under any local_path in the source registry; "
+            "register its folder in backend/sources/registry.json"
+        )
+    return DocumentScope(jurisdiction=entry.jurisdiction, agency=entry.agency or "")
+
+
+# ---------------------------------------------------------------------------
 # Pipeline orchestrator
 # ---------------------------------------------------------------------------
 
@@ -141,11 +164,14 @@ def run_ingestion(data_dir: Optional[str] = None) -> dict:
 
     # Step 2: Normalize, chunk, and extract metadata
     logger.info("Step 2/4: Normalizing, chunking, and extracting metadata")
+    registry = load_registry()
     all_chunks: list[Chunk] = []
     all_metadata: list[dict] = []
 
     for doc in documents:
         logger.info(f"Processing: {doc.file_name}")
+
+        scope = document_scope(doc, registry)
 
         # Normalize
         normalized = normalize_text(doc.full_text)
@@ -155,7 +181,7 @@ def run_ingestion(data_dir: Optional[str] = None) -> dict:
 
         # Extract metadata for each chunk
         for chunk in chunks:
-            meta = extract_metadata(chunk, doc)
+            meta = extract_metadata(chunk, doc, scope)
             all_chunks.append(chunk)
             all_metadata.append(meta)
 

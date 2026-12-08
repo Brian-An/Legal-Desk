@@ -1,12 +1,14 @@
 """Tests for the API layer (routes, middleware, response format)."""
 
-import pytest
+from datetime import date
 from unittest.mock import patch, MagicMock
 
 from fastapi.testclient import TestClient
 
 from backend.main import app
 from backend.generation.formatter import DISCLAIMER
+from backend.retrieval.pipeline import RetrievalResult, ScopedEvidence
+from backend.retrieval.scope import RetrievalScope
 
 
 client = TestClient(app)
@@ -70,13 +72,24 @@ _MOCK_FORMATTED = {
 }
 
 
+_MOCK_RETRIEVAL = RetrievalResult(
+    enhanced=_MOCK_ENHANCED,
+    evidence=(ScopedEvidence(RetrievalScope("us-wi", date(2026, 12, 7)), _MOCK_SEARCH_RESULTS, _MOCK_CONTEXT),),
+)
+
+
+def _patch_retrieval():
+    """Patches for scope resolution and retrieval against a Wisconsin-only index."""
+    return [
+        patch("backend.api.routes.indexed_jurisdictions", return_value={"us-wi"}),
+        patch("backend.api.routes.retrieve", return_value=_MOCK_RETRIEVAL),
+    ]
+
+
 def _patch_pipeline():
     """Return a stack of patches for the full RAG pipeline."""
     return [
-        patch("backend.api.routes.enhance_query", return_value=_MOCK_ENHANCED),
-        patch("backend.api.routes.execute_hybrid_search", return_value=_MOCK_SEARCH_RESULTS),
-        patch("backend.api.routes.apply_relevance_boost", return_value=_MOCK_SEARCH_RESULTS),
-        patch("backend.api.routes.build_context_window", return_value=_MOCK_CONTEXT),
+        *_patch_retrieval(),
         patch("backend.api.routes.generate_response", return_value=_MOCK_LLM_RESPONSE),
         patch("backend.api.routes.format_response", return_value=_MOCK_FORMATTED),
     ]
@@ -117,6 +130,7 @@ class TestChatEndpoint:
             assert "confidence_score" in data
             assert "flags" in data
             assert "disclaimer" in data
+            assert data["scope"]["jurisdictions"] == ["us-wi"]
         finally:
             for p in patches:
                 p.stop()
@@ -156,28 +170,36 @@ class TestChatEndpoint:
 
 
 class TestSearchEndpoint:
-    @patch("backend.api.routes.enhance_query", return_value=_MOCK_ENHANCED)
-    @patch("backend.api.routes.execute_hybrid_search", return_value=_MOCK_SEARCH_RESULTS)
-    @patch("backend.api.routes.apply_relevance_boost", return_value=_MOCK_SEARCH_RESULTS)
-    def test_search_success(self, mock_boost, mock_search, mock_enhance):
-        resp = client.post("/api/search", json={"query": "OWI"})
+    def _post(self, payload: dict):
+        patches = _patch_retrieval()
+        for p in patches:
+            p.start()
+        try:
+            return client.post("/api/search", json=payload)
+        finally:
+            for p in patches:
+                p.stop()
+
+    def test_search_success(self):
+        resp = self._post({"query": "OWI"})
         assert resp.status_code == 200
         data = resp.json()
         assert "results" in data
         assert "enhanced_query" in data
+        assert data["scope"]["jurisdictions"] == ["us-wi"]
         assert len(data["results"]) > 0
 
-    @patch("backend.api.routes.enhance_query", return_value=_MOCK_ENHANCED)
-    @patch("backend.api.routes.execute_hybrid_search", return_value=_MOCK_SEARCH_RESULTS)
-    @patch("backend.api.routes.apply_relevance_boost", return_value=_MOCK_SEARCH_RESULTS)
-    def test_search_result_structure(self, mock_boost, mock_search, mock_enhance):
-        resp = client.post("/api/search", json={"query": "OWI"})
-        data = resp.json()
+    def test_search_result_structure(self):
+        data = self._post({"query": "OWI"}).json()
         result = data["results"][0]
         assert "id" in result
         assert "document" in result
         assert "metadata" in result
         assert "score" in result
+
+    def test_search_rejects_invalid_jurisdiction(self):
+        resp = client.post("/api/search", json={"query": "OWI", "jurisdiction": "Wisconsin"})
+        assert resp.status_code == 422
 
     def test_search_empty_query_returns_422(self):
         resp = client.post("/api/search", json={"query": ""})

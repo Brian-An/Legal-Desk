@@ -1,7 +1,9 @@
 import json
+from datetime import date
 
 from backend.generation.formatter import NO_EVIDENCE_ANSWER, format_response
 from backend.generation.prompt import build_prompt
+from backend.retrieval.scope import RetrievalScope
 
 
 def test_answer_links_quotes_to_context_passages_and_omits_unresolved_paragraphs():
@@ -38,7 +40,7 @@ def test_answer_links_quotes_to_context_passages_and_omits_unresolved_paragraphs
     ]
     assert [source["chunk_id"] for source in result["sources"]] == ["context-only"]
     assert result["sources"][0]["start_page"] == 2
-    prompt = build_prompt("Question", passages)
+    prompt = build_prompt("Question", passages, (RetrievalScope("us-wi", date(2026, 12, 7)),))
     assert '"id": 1' in prompt and "A verbatim" in prompt and "Other result" not in prompt
 
 

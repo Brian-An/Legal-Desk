@@ -124,6 +124,9 @@ class SourceRegistryEntry(_Contract):
     publisher: str = Field(min_length=1)
     jurisdiction: JurisdictionCode
     collection: Collection
+    # The agency whose own policy this is, e.g. "madison-pd". Retrieval shows
+    # agency documents only to queries scoped to that agency.
+    agency: Slug | None = None
     # The catalog page a sync starts from. Required for official sources.
     discovery_url: HttpUrl | None = None
     # A path relative to the repository root. Required for local sources.
@@ -138,6 +141,12 @@ class SourceRegistryEntry(_Contract):
             raise ValueError(f"official source {self.source_id!r} needs a discovery_url")
         if self.kind is SourceKind.LOCAL and not self.local_path:
             raise ValueError(f"local source {self.source_id!r} needs a local_path")
+        return self
+
+    @model_validator(mode="after")
+    def _agency_matches_collection(self) -> Self:
+        if self.collection is Collection.AGENCY_POLICY and self.agency is None:
+            raise ValueError(f"agency policy source {self.source_id!r} needs an agency")
         return self
 
 

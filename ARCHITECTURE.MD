@@ -160,9 +160,10 @@ Retrieval runs on every user query and produces a ranked, token-budgeted context
 
 | Step             | Module               | Function                    | Description                                                                                                                                                                                                                              |
 | ---------------- | -------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope Resolution | `scope.py`           | `resolve_scope()`           | Resolves the states (from state names, citation forms such as "Wis. Stat.", or the request's `jurisdiction`), the as-of date (from the request's `as_of` or dates in the query), and the agency. With no state and a multi-state index, the API asks which state applies. Each named state becomes its own scope, so comparisons retrieve each state separately with an equal share of the context budget. |
 | Query Expansion  | `query_expand.py`    | `enhance_query()`           | Expands law enforcement abbreviations (35 mappings in `abbreviations.py`), maps colloquialisms to legal terms (34 mappings in `legal_terms.py`), extracts exact statute numbers and case citations, resolves chapter hints.              |
-| Hybrid Search    | `hybrid_search.py`   | `execute_hybrid_search()`   | Runs **two parallel searches**: semantic (ChromaDB cosine similarity on query embedding) and keyword (**BM25Okapi** on tokenized corpus). Results merged via **Reciprocal Rank Fusion** (k=60).                                          |
-| Relevance Boost  | `relevnace_boost.py` | `apply_relevance_boost()`   | Applies multiplicative score adjustments: superseded documents dropped (×0.0), policy queries with local department sources boosted (×1.5), state jurisdiction (×1.2), exact statute match (×1.3), chapter hint match (×1.15).           |
+| Hybrid Search    | `hybrid_search.py`   | `execute_hybrid_search()`   | Runs **two parallel searches** within one scope: semantic (ChromaDB cosine similarity with the scope's `where` filter) and keyword (**BM25Okapi** ranked over in-scope chunks only). Results merged via **Reciprocal Rank Fusion** (k=60). |
+| Relevance Boost  | `relevnace_boost.py` | `apply_relevance_boost()`   | Applies multiplicative score adjustments: policy queries with local department sources boosted (×1.5), state jurisdiction (×1.2), exact statute match (×1.3), chapter hint match (×1.15).           |
 | Cross-References | `cross_ref.py`       | `detect_cross_references()` | Parses cross-reference language ("see also §", "pursuant to §", "§ X applies", "Chapter X") to extract cited statute/chapter numbers.                                                                                                    |
 | Context Assembly | `context.py`         | `build_context_window()`    | Iterates ranked chunks within a **4 000-token budget**, appending each chunk and following its cross-references if budget permits. Deduplicates chunks by ID. Returns assembled context text, source list, and cross-reference tracking. |
 
@@ -470,13 +471,28 @@ confidence = base + topic_relevance + rrf_strength + score_variance + source_div
 
 Final score clamped to [0.0, 1.0], rounded to 3 decimal places. `LOW_CONFIDENCE` flag triggers when confidence < 0.6.
 
+### Jurisdiction and Effective-Date Scope
+
+Every chunk carries `state_code`, `jurisdiction_code`, `agency`, `effective_start`, `effective_end` (YYYYMMDD integers, 0 for unknown), and `superseded`, taken from its source registry entry at ingestion.
+Ingestion refuses a file outside every registered `local_path`, since an unscoped chunk would surface in every state's answers.
+`RetrievalScope.matches()` and `RetrievalScope.chroma_where()` express one rule for vector search, BM25, and cross-references:
+
+| Query | Kept |
+| --- | --- |
+| Current (default) | The scoped state; not superseded; effective start unknown or on or before today; no recorded end on or before today |
+| Future date | As current, with the future date in place of today, so text taking effect by then is included |
+| Past date | The scoped state; recorded start on or before the date; recorded end after it, or no end and not superseded |
+| Any | Agency documents only for the request's `agency` |
+
+A past-date query keeps only chunks whose recorded dates cover the date.
+When none do, the API reports that the indexed sources cannot establish the version in force, rather than answering from an undated edition.
+
 ### Relevance Boost Multipliers
 
 After RRF fusion, `relevnace_boost.py` applies multiplicative score adjustments. Multipliers stack:
 
 | Condition                                      | Multiplier | Rationale                                                           |
 | ---------------------------------------------- | ---------- | ------------------------------------------------------------------- |
-| `superseded == True`                           | ×0.0       | Hard drop — outdated statute versions are removed entirely          |
 | Policy query + `local_department` jurisdiction | ×1.5       | Department-specific policies are most relevant for policy questions |
 | `state` jurisdiction                           | ×1.2       | State-level sources are generally authoritative                     |
 | Exact statute number match                     | ×1.3       | Precise statute reference in query matches chunk metadata           |
@@ -490,7 +506,7 @@ The context window builder (`context.py`) automatically follows citation chains 
 
 1. For each chunk added to the context (in rank order):
    - Scan text for cross-reference patterns: `"see also § X"`, `"pursuant to § X"`, `"§ X applies"`, `"Chapter N"`
-   - For each detected reference, query ChromaDB for chunks matching the cited statute/chapter
+   - For each detected reference, find in-scope chunks carrying the cited statute/chapter in the in-memory corpus snapshot, preferring chunks whose header names the section, so a reference never resolves to another state's section with the same number or to a superseded edition
    - Add cited chunks to the context if they fit within the remaining token budget
 2. Deduplication by chunk ID prevents the same chunk from appearing twice
 3. The algorithm is greedy — if one cited chunk exceeds the budget, it skips to the next rather than terminating

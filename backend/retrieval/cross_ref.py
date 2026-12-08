@@ -1,14 +1,17 @@
 """Cross-reference detection and citation chain following.
 
 Detects statute and chapter references in chunk text (e.g. "see also
-§ 940.01") and fetches the cited chunks from ChromaDB.
+§ 940.01") and fetches the cited chunks. A reference resolves only inside
+the scope of the passage that makes it, so "§ 940.01" in a Wisconsin
+passage never pulls in another state's section 940.01 or a superseded
+edition.
 """
 
 import logging
 import re
-from typing import Optional
 
-from backend.ingestion.ingest import get_chroma_client, get_or_create_collection
+from backend.retrieval.hybrid_search import CorpusSnapshot, get_corpus_snapshot
+from backend.retrieval.scope import RetrievalScope
 
 logger = logging.getLogger(__name__)
 
@@ -47,16 +50,32 @@ def detect_cross_references(text: str) -> list[str]:
     return list(dict.fromkeys(refs))  # deduplicate, preserve order
 
 
+def _cited_numbers(meta: dict, field: str) -> set[str]:
+    """The section or chapter numbers a chunk carries, without pinpoints.
+
+    Statute numbers are stored with subsections, e.g. "940.01(1)(a)", while
+    cross-references name the section, e.g. "940.01".
+    """
+    return {value.split("(")[0].strip() for value in str(meta.get(field, "")).split(",") if value.strip()}
+
+
+def _heads_section(meta: dict, ref: str) -> bool:
+    """Whether the chunk's header names ``ref``, i.e. the chunk is that section's text."""
+    return re.search(rf"(?<![\d.]){re.escape(ref)}(?![\d.]?\d)", meta.get("context_header", "")) is not None
+
+
 def fetch_cross_referenced_chunks(
     references: list[str],
-    collection=None,
+    scope: RetrievalScope,
+    snapshot: CorpusSnapshot | None = None,
     max_chunks_per_ref: int = 2,
 ) -> list[dict]:
-    """Look up cross-referenced statutes/chapters in ChromaDB.
+    """Look up cross-referenced statutes/chapters within ``scope``.
 
     Args:
         references: Statute numbers ("940.01") or chapter numbers ("943").
-        collection: ChromaDB collection. If None, uses default.
+        scope: The scope of the passage that makes the references.
+        snapshot: The indexed corpus. If None, uses the cached snapshot.
         max_chunks_per_ref: Maximum chunks to return per reference.
 
     Returns:
@@ -65,45 +84,33 @@ def fetch_cross_referenced_chunks(
     if not references:
         return []
 
-    if collection is None:
-        client = get_chroma_client()
-        collection = get_or_create_collection(client)
+    if snapshot is None:
+        snapshot = get_corpus_snapshot()
 
+    in_scope = [i for i, meta in enumerate(snapshot.metadatas) if scope.matches(meta)]
     results: list[dict] = []
     seen_ids: set[str] = set()
 
     for ref in references:
         # Determine if this is a statute number (has ".") or chapter number
-        if "." in ref:
-            field = "statute_numbers"
-        else:
-            field = "chapter_numbers"
+        field = "statute_numbers" if "." in ref else "chapter_numbers"
 
-        try:
-            matches = collection.get(
-                where={field: {"$contains": ref}},
-                include=["documents", "metadatas"],
-            )
-        except Exception as e:
-            logger.warning(f"Failed to fetch cross-ref '{ref}': {e}")
-            continue
+        candidates = [i for i in in_scope if ref in _cited_numbers(snapshot.metadatas[i], field)]
+        # statute_numbers lists every section a chunk mentions, so the cited
+        # section's own text comes before chunks that only refer to it.
+        candidates.sort(key=lambda i: not _heads_section(snapshot.metadatas[i], ref))
 
-        if not matches["ids"]:
-            continue
-
-        # Take up to max_chunks_per_ref, preferring non-superseded
         added = 0
-        for i, doc_id in enumerate(matches["ids"]):
+        for i in candidates:
+            doc_id = snapshot.ids[i]
+            meta = snapshot.metadatas[i]
             if doc_id in seen_ids:
-                continue
-            meta = matches["metadatas"][i]
-            if meta.get("superseded") is True:
                 continue
 
             seen_ids.add(doc_id)
             results.append({
                 "id": doc_id,
-                "document": matches["documents"][i],
+                "document": snapshot.documents[i],
                 "metadata": meta,
             })
             added += 1
@@ -111,6 +118,6 @@ def fetch_cross_referenced_chunks(
                 break
 
     logger.info(
-        f"Cross-ref fetch: {len(references)} refs -> {len(results)} chunks"
+        f"Cross-ref fetch ({scope.jurisdiction}): {len(references)} refs -> {len(results)} chunks"
     )
     return results

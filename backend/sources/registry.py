@@ -4,9 +4,10 @@ import hashlib
 from collections.abc import Iterable
 from pathlib import Path
 
-from backend.sources.models import SourceDocument, SourceRegistry
+from backend.sources.models import SourceDocument, SourceRegistry, SourceRegistryEntry
 
 DEFAULT_REGISTRY_PATH = Path(__file__).with_name("registry.json")
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 _HASH_CHUNK_BYTES = 1 << 20
 
@@ -14,6 +15,16 @@ _HASH_CHUNK_BYTES = 1 << 20
 def load_registry(path: Path = DEFAULT_REGISTRY_PATH) -> SourceRegistry:
     """Read and validate a registry file."""
     return SourceRegistry.model_validate_json(path.read_bytes())
+
+
+def find_local_source(registry: SourceRegistry, file_path: Path) -> SourceRegistryEntry | None:
+    """The local source whose folder holds ``file_path``, the deepest when nested."""
+    path = file_path.resolve()
+    matches = [
+        entry for entry in registry.sources
+        if entry.local_path and path.is_relative_to((REPO_ROOT / entry.local_path).resolve())
+    ]
+    return max(matches, key=lambda entry: len(Path(entry.local_path or "").parts), default=None)
 
 
 def hash_file(path: Path) -> str:

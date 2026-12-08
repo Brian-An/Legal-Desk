@@ -3,7 +3,7 @@
 from pathlib import Path
 import pytest
 from dotenv import load_dotenv
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 # Load .env from the repo root so OPENAI_API_KEY is available in all tests
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
@@ -28,6 +28,11 @@ def _make_chunk_metadata(
         "doc_id": doc_id,
         "source_type": source_type,
         "jurisdiction": jurisdiction,
+        "jurisdiction_code": "us-wi",
+        "state_code": "us-wi",
+        "agency": "",
+        "effective_start": 0,
+        "effective_end": 0,
         "superseded": superseded,
         "title": title,
         "source_file": source_file,

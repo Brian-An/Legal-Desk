@@ -8,6 +8,7 @@ chunker reuse their embeddings and any chunker change re-indexes.
 """
 
 import hashlib
+import json
 import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -22,10 +23,10 @@ from backend.ingestion.ingest import (
     get_chroma_client,
     get_or_create_collection,
 )
-from backend.ingestion.metadata import extract_metadata
+from backend.ingestion.metadata import DocumentScope, extract_metadata
 from backend.ingestion.normalizer import normalize_text
 from backend.ingestion.parser import parse_file
-from backend.retrieval.hybrid_search import invalidate_bm25_cache
+from backend.retrieval.hybrid_search import invalidate_corpus_cache
 
 logger = logging.getLogger(__name__)
 
@@ -51,11 +52,14 @@ def chunk_corpus(corpus: Corpus) -> list[ChunkedDocument]:
         parsed.subfolder = doc.source_type
         normalized = normalize_text(parsed.full_text)
         chunks = chunk_document(parsed, normalized)
+        # The manifest records no effective dates, so they stay unknown and
+        # an as-of question about a superseded edition cannot be established.
+        scope = DocumentScope(jurisdiction=doc.jurisdiction, superseded=doc.superseded_by is not None)
         chunked.append(ChunkedDocument(
             document=doc,
             normalized_text=normalized,
             chunks=chunks,
-            metadata=[extract_metadata(c, parsed) for c in chunks],
+            metadata=[extract_metadata(c, parsed, scope) for c in chunks],
         ))
         logger.info(f"{doc.id}: {len(chunks)} chunks")
     return chunked
@@ -70,7 +74,8 @@ def index_fingerprint(chunked: list[ChunkedDocument]) -> str:
     digest = hashlib.sha256(settings.EMBEDDING_MODEL.encode())
     for item in chunked:
         for chunk, meta in zip(item.chunks, item.metadata):
-            digest.update(meta["doc_id"].encode())
+            # Metadata is part of the key, so a scope change re-indexes.
+            digest.update(json.dumps(meta, sort_keys=True).encode())
             digest.update(embedding_text(chunk).encode())
     return digest.hexdigest()[:16]
 
@@ -96,7 +101,7 @@ def benchmark_index(
     saved = (settings.CHROMA_DB_DIR, settings.CHROMA_COLLECTION_NAME)
     settings.CHROMA_DB_DIR = str(index_dir)
     settings.CHROMA_COLLECTION_NAME = COLLECTION_NAME
-    invalidate_bm25_cache()
+    invalidate_corpus_cache()
     try:
         collection = get_or_create_collection(get_chroma_client())
         if collection.count() != expected:
@@ -115,4 +120,4 @@ def benchmark_index(
         yield index_dir
     finally:
         settings.CHROMA_DB_DIR, settings.CHROMA_COLLECTION_NAME = saved
-        invalidate_bm25_cache()
+        invalidate_corpus_cache()
