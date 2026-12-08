@@ -1,0 +1,82 @@
+backend/tests/test_retrieval.py
+  s_4eec117e448fc3::t_429bde39ea43e2 6-8,11-14,69-70,74,117,138,141-146,157,170,189,199
+backend/api/routes.py
+  s_4eec117e448fc3::t_bdd5ab2f431cb4 4-6,19-20,28-30,42-83,88-99,101-103,107,112,115-116,119,122,124,126,137-139,141,150,152-153
+backend/retrieval/context.py
+  s_4eec117e448fc3::t_e6fee3e25095a9 11,27,37,46-47,52,91
+backend/tests/test_sources.py
+  s_4eec117e448fc3::t_20501c3a1159ee 23,110-122
+  s_4eec117e448fc3::t_3f5e50967f353a 123
+TESTS.MD
+  s_4eec117e448fc3::t_80ed758a33e609 17,21,24-25,28,32,41,310-312,329-346
+backend/sources/registry.py
+  s_4eec117e448fc3::t_29baf9e7304028 7,10,20-27
+  s_4eec117e448fc3::t_5f69c199c88131 28-29
+backend/retrieval/pipeline.py
+  s_4eec117e448fc3::t_1423f3270039c6 1-68
+backend/api/models.py
+  s_4eec117e448fc3::t_754e195ba51b5e 3,8,10-21,74-86,97,100,121
+backend/retrieval/hybrid_search.py
+  s_4eec117e448fc3::t_0884215fd8ab52 7,16,21,25-27,29-33,35-37,40-54,56-60,63-72,75-77,79-81,107,109,111-114,119,121-122,132-133,137,155,158,160,162-164,168,173-174,191
+backend/tests/test_scope.py
+  s_4eec117e448fc3::t_9d2096da3c00fd 1-406
+backend/tests/conftest.py
+  s_4eec117e448fc3::t_519aaee6336cee 6
+  s_4eec117e448fc3::t_429bde39ea43e2 31-35
+ARCHITECTURE.MD
+  s_4eec117e448fc3::t_80ed758a33e609 163,165-166,474-489,509
+backend/tests/test_cross_ref.py
+  s_4eec117e448fc3::t_9aff8b39fe50a1 154
+  s_4eec117e448fc3::t_429bde39ea43e2 3-4,7-11,67-77,79,81,83-85,87-102,113,119,135,148
+backend/retrieval/scope.py
+  s_4eec117e448fc3::t_cdce1c6004690a 1-144,147-156,159-160,162-167,169-304
+  s_4eec117e448fc3::t_9052a0c1254ccd 145-146,157-158,161,168
+backend/benchmark/results/jurisdiction-scope.md
+  s_4eec117e448fc3::t_736570407a9fb6 3
+  s_4eec117e448fc3::t_9209c52670bfc1 1-2,4-221
+backend/benchmark/run.py
+  s_4eec117e448fc3::t_ab5917593abb95 17,49-50,72,74-83,99,135-136
+backend/benchmark/results/jurisdiction-scope.json
+  s_4eec117e448fc3::t_736570407a9fb6 2
+  s_4eec117e448fc3::t_9209c52670bfc1 1,3-2316
+backend/retrieval/cross_ref.py
+  s_4eec117e448fc3::t_e6fee3e25095a9 4-7,13-14,53-66,69-70,73,77-78,87-88,90,96-102,105-106,113,121
+  s_4eec117e448fc3::t_4108eb07e18a88 104
+backend/ingestion/ingest.py
+  s_4eec117e448fc3::t_0b29159a4034e5 12,20,23-24,122-141,167,174-175,184
+backend/tests/test_api.py
+  s_4eec117e448fc3::t_9aff8b39fe50a1 3,10-11,75-88,92,133,173-184,189,192-193,200-202
+  s_4eec117e448fc3::t_47a109f4db6988 203
+backend/retrieval/relevnace_boost.py
+  s_4eec117e448fc3::t_e6fee3e25095a9 4-5,30-31
+backend/benchmark/corpus.py
+  s_4eec117e448fc3::t_0b29159a4034e5 11,26,29,55-57,62,77-78,104,123
+backend/sources/models.py
+  s_4eec117e448fc3::t_29baf9e7304028 127-129,146-149
+  s_4eec117e448fc3::t_976d5ab5e69921 150-151
+backend/tests/test_cited_response.py
+  s_4eec117e448fc3::t_ab5917593abb95 2,6,43
+backend/tests/test_rag_evals.py
+  s_4eec117e448fc3::t_ab5917593abb95 28,31,301-305,317,326,336,346,369
+backend/ingestion/metadata.py
+  s_4eec117e448fc3::t_b0be45c566d117 10-11,15-16,65-86,138,142-147,150-151,167-172
+backend/generation/prompt.py
+  s_4eec117e448fc3::t_063099d44d774c 63,65
+  s_4eec117e448fc3::t_bdd5ab2f431cb4 6-7,9-17,48,55,64,66-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3734a140d8dd0e7279de6074d64959c02d4fdcb0",
+  "prompts": {},
+  "sessions": {
+    "s_4eec117e448fc3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a501e5e-1de2-4692-b0aa-fe1f2c494bc3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
