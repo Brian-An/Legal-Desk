@@ -1,0 +1,35 @@
+backend/tests/test_publishers.py
+  s_e84f72ff8588d7::t_8d30d75824ca66 413,417,424-427
+  s_e84f72ff8588d7::t_2778822b05e159 22,36,407-412,414-416,418-423,428-436
+  s_e84f72ff8588d7::t_0ffc51c107c7f8 437
+backend/retrieval/hybrid_search.py
+  s_dd1e46392294fc::t_828efa4920df6b 62-67,70,80,108-112
+backend/retrieval/provisions.py
+  s_dd1e46392294fc::t_bb4c0e2d3c416c 12-14,24,45-49,126-127,162-163,169-170,178,186,192,202-203,242-243,306,309,336
+backend/tests/test_citations.py
+  s_dd1e46392294fc::t_5b97fcc928d329 295-310
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "409cc9548e7f71f0aabe56064493a75c7d7f7513",
+  "prompts": {},
+  "sessions": {
+    "s_dd1e46392294fc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94230dc4-1903-45b7-ac5f-30ca07f33280",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    },
+    "s_e84f72ff8588d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25467-f132-7a72-b214-c84c51a2ff97",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
