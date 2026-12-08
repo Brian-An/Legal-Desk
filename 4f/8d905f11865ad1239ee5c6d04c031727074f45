@@ -1,0 +1,65 @@
+README.md
+  s_30a77f9f1246ac::t_fe6ed66ac0cca6 91,242-258,387,394-395,397,399
+TESTS.MD
+  s_30a77f9f1246ac::t_fe6ed66ac0cca6 32,35,44,51-52,54,56
+backend/tests/fixtures/publishers/mn-169A.html
+  s_30a77f9f1246ac::t_b7c56f9a877335 1-68
+backend/tests/fixtures/publishers/wi-346-amended.html
+  s_30a77f9f1246ac::t_e0f34bf45efc28 1-51
+backend/ingestion/sync.py
+  s_30a77f9f1246ac::t_6ed3b976ed7b15 146-147,274-275,278-281,292,296-298,309-313
+backend/sources/models.py
+  s_30a77f9f1246ac::t_23ab389e1b66ac 271-273,279-280
+backend/tests/test_sources.py
+  s_30a77f9f1246ac::t_42acaeef863e3c 242
+backend/ingestion/publishers.py
+  s_30a77f9f1246ac::t_f658ff2c50a542 214,306,440-441
+  s_30a77f9f1246ac::t_c5cdfcc3cdae37 1-32,34-213,215-305,307-439,442-569,572-586
+  s_30a77f9f1246ac::t_640257946f1eda 33,570-571,587-591
+backend/tests/fixtures/publishers/wi-346.html
+  s_30a77f9f1246ac::t_b7c56f9a877335 1-51
+ARCHITECTURE.MD
+  s_30a77f9f1246ac::t_2b7d6453064b71 156,158,284-287
+  s_30a77f9f1246ac::t_1080de3a0aa819 288
+backend/tests/test_publishers.py
+  s_30a77f9f1246ac::t_9b3ff9b99e07ca 420
+  s_30a77f9f1246ac::t_16ae65aab64e72 1-200,205-295,298-419,421-427
+  s_30a77f9f1246ac::t_668eb1ed28e918 201-204
+  s_dd1e46392294fc::t_f7618122c7d2d3 296-297
+backend/tests/fixtures/publishers/questions.json
+  s_30a77f9f1246ac::t_9228a919ec3306 1-114
+backend/tests/fixtures/publishers/wi-968.html
+  s_30a77f9f1246ac::t_b7c56f9a877335 1-40
+backend/ingestion/adapters.py
+  s_30a77f9f1246ac::t_640257946f1eda 5-6,100-102
+backend/tests/fixtures/publishers/mn-169A-amended.html
+  s_30a77f9f1246ac::t_e0f34bf45efc28 1-68
+backend/sources/registry.json
+  s_30a77f9f1246ac::t_c5f22c8f6f613c 10,13-16,21-31,44-46,55-57
+backend/tests/fixtures/publishers/mn-626.html
+  s_30a77f9f1246ac::t_b7c56f9a877335 1-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4f8d905f11865ad1239ee5c6d04c031727074f45",
+  "prompts": {},
+  "sessions": {
+    "s_30a77f9f1246ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d38cd087-7624-4b28-8ac1-cf3303085ae4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    },
+    "s_dd1e46392294fc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94230dc4-1903-45b7-ac5f-30ca07f33280",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
