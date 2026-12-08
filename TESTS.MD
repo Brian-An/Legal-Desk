@@ -29,9 +29,10 @@ The test suite has **12 test files** with **363 test cases** covering unit tests
 | Sources | `test_sources.py` | 48 | Source registry, duplicate files, revision IDs, as-of resolution |
 | Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
+| Publishers | `test_publishers.py` | 29 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
-**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_chunking_structure.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_scope.py`, `test_sources.py`, `test_benchmark.py`, `test_sync.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is mocked, runs in memory, or is a temporary local index. These validate correctness of individual pipeline stages.
+**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_chunking_structure.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_scope.py`, `test_sources.py`, `test_benchmark.py`, `test_sync.py`, `test_publishers.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is mocked, runs in memory, or is a temporary local index. These validate correctness of individual pipeline stages.
 
 **End-to-end evaluation** (`test_rag_evals.py`) runs real queries through the full pipeline against the active index release using OpenAI embeddings and generation. Requires `OPENAI_API_KEY` and a release published with `python -m backend.ingestion.sync`; skipped automatically when either is missing.
 
@@ -40,18 +41,19 @@ The test suite has **12 test files** with **363 test cases** covering unit tests
 ## Running Tests
 
 ```bash
-# All tests (338 test cases)
+# All tests (392 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
 pytest backend/tests/ -v -k "not test_rag_evals"
 
 # Individual test files
-pytest backend/tests/test_api.py -v          # 9 API endpoint tests
-pytest backend/tests/test_ingestion.py -v    # 35 ingestion tests
+pytest backend/tests/test_api.py -v          # 10 API endpoint tests
+pytest backend/tests/test_ingestion.py -v    # 39 ingestion tests
 pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
-pytest backend/tests/test_cross_ref.py -v    # 16 cross-reference tests
+pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
+pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
 
 # End-to-end RAG evaluation (requires OPENAI_API_KEY)
 pytest backend/tests/test_rag_evals.py -v

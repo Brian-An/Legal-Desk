@@ -89,6 +89,17 @@ def _latest_location(document: SourceDocument) -> SourceLocation:
     return max(document.locations, key=lambda loc: loc.retrieved_at)
 
 
+def _current_first(documents: Mapping[str, Sequence[ReleaseDocument]]) -> list[tuple[str, ReleaseDocument]]:
+    """Every (source_id, document) pair, current documents before earlier copies."""
+    return [
+        (source_id, item)
+        for current in (True, False)
+        for source_id, items in documents.items()
+        for item in items
+        if item.current is current
+    ]
+
+
 @contextmanager
 def _sync_lock(root: Path) -> Iterator[None]:
     root.mkdir(parents=True, exist_ok=True)
@@ -142,9 +153,9 @@ class Syncer:
                 documents[entry.source_id] = self._collect(entry, previous, summary)
             elif previous is not None and entry.source_id in previous.documents:
                 documents[entry.source_id] = previous.documents[entry.source_id]
-        summary.documents = sum(len(items) for items in documents.values())
 
-        revisions, chunks = self._build(documents, summary)
+        revisions, chunks, documents = self._build(documents, summary)
+        summary.documents = sum(len(items) for items in documents.values())
         if not chunks:
             raise SyncError("no chunks were extracted; the active release is unchanged")
 
@@ -271,35 +282,37 @@ class Syncer:
         self,
         documents: dict[str, tuple[ReleaseDocument, ...]],
         summary: SyncSummary,
-    ) -> tuple[list[ProvisionRevision], list[IndexedChunk]]:
-        """Revisions and chunks for the release, one copy per revision.
+    ) -> tuple[list[ProvisionRevision], list[IndexedChunk], dict[str, tuple[ReleaseDocument, ...]]]:
+        """Revisions and chunks for the release, one copy per revision, and the documents to keep.
 
         Current documents come first, so a revision found in both a current
-        and an earlier copy is indexed as current.
+        and an earlier copy is indexed as current. An earlier copy that holds
+        no revision of its own is dropped: a publisher page whose banner date
+        changed while its text did not would otherwise pile up a copy per
+        publication.
         """
-        ordered = [
-            (source_id, item)
-            for current in (True, False)
-            for source_id, items in documents.items()
-            for item in items
-            if item.current is current
-        ]
         revisions: dict[str, ProvisionRevision] = {}
         chunks: list[IndexedChunk] = []
-        for source_id, item in ordered:
+        redundant: set[str] = set()
+        for source_id, item in _current_first(documents):
             extraction = self._extraction(self.registry.get(source_id), item.document, summary)
-            new = [r for r in extraction.revisions if r.revision_id not in revisions]
-            new_ids = {r.revision_id for r in new}
-            for revision in new:
-                revisions[revision.revision_id] = revision
-            for chunk in extraction.chunks:
-                if chunk.revision_id in new_ids:
-                    chunks.append(chunk.model_copy(
-                        update={"metadata": {**chunk.metadata, "superseded": not item.current}}
-                    ))
+            new = {r.revision_id: r for r in extraction.revisions if r.revision_id not in revisions}
+            if not new and not item.current:
+                redundant.add(item.document.sha256)
+                continue
+            revisions.update(new)
+            chunks += [
+                chunk.model_copy(update={"metadata": {**chunk.metadata, "superseded": not item.current}})
+                for chunk in extraction.chunks
+                if chunk.revision_id in new
+            ]
         summary.revisions = len(revisions)
         summary.chunks = len(chunks)
-        return list(revisions.values()), chunks
+        kept = {
+            source_id: tuple(item for item in items if item.document.sha256 not in redundant)
+            for source_id, items in documents.items()
+        }
+        return list(revisions.values()), chunks, kept
 
     def _extraction(
         self,

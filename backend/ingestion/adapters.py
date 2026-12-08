@@ -2,7 +2,8 @@
 
 A local source needs only a folder walk. An official source needs an
 adapter that knows its publisher's catalog, registered in
-``PUBLISHER_ADAPTERS`` under the registry ``source_id``.
+``backend.ingestion.publishers.PUBLISHER_ADAPTERS`` under the registry
+``source_id``.
 """
 
 from dataclasses import dataclass
@@ -94,12 +95,11 @@ class LocalFolderAdapter:
         return extract_document(entry, document, path, location)
 
 
-# Adapters for official publisher catalogs, by registry source_id.
-PUBLISHER_ADAPTERS: dict[str, SourceAdapter] = {}
-
-
 def default_adapters(registry: SourceRegistry) -> dict[str, SourceAdapter]:
     """The adapter for each registered source that has one."""
+    # Imported here because the publisher adapters build on this module.
+    from backend.ingestion.publishers import PUBLISHER_ADAPTERS
+
     local = LocalFolderAdapter()
     adapters: dict[str, SourceAdapter] = {}
     for entry in registry.sources:

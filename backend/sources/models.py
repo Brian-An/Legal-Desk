@@ -268,13 +268,16 @@ class PinpointAnchor(_Contract):
     label: str = Field(min_length=1)
     # The fragment of the publisher URL that opens the pinpoint, without "#".
     url_fragment: str | None = None
+    # A publisher link of its own, for publishers that address pinpoints by
+    # path rather than fragment, e.g. ".../document/statutes/346.63(1)(a)".
+    url: HttpUrl | None = None
     # 1-indexed page in the archived PDF.
     pdf_page: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def _has_locator(self) -> Self:
-        if self.url_fragment is None and self.pdf_page is None:
-            raise ValueError(f"anchor {self.label!r} needs a url_fragment or a pdf_page")
+        if self.url_fragment is None and self.url is None and self.pdf_page is None:
+            raise ValueError(f"anchor {self.label!r} needs a url_fragment, a url, or a pdf_page")
         return self
 
 
