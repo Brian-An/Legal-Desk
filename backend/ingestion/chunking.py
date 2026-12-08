@@ -5,17 +5,24 @@ Supports three document types with tailored hierarchy detection:
   - Case law:       Opinion type > Roman-numeral section > Lettered sub > ¶ paragraph
   - Training/policy: ALL-CAPS header > Section/decimal subsection > numbered/lettered items
 
-Splits text into ~1000-token chunks respecting structural boundaries and prepends
-hierarchical context breadcrumbs to each chunk.
+Two strategies (see ``backend.config.ChunkStrategy``):
+  - window:     ~1000-token chunks with overlap, split at structural boundaries
+                where possible.
+  - structural: rule parts (statute subsections, opinion paragraphs, policy
+                steps) packed into small chunks that tile their section with no
+                overlap, so retrieval can rebuild the section around a hit.
+
+Every chunk carries a hierarchical context breadcrumb and its character span
+in the normalized text.
 """
 
 import bisect
 import logging
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
-from backend.config import settings
+from backend.config import ChunkStrategy, settings
 from backend.ingestion.parser import ParsedDocument
 
 logger = logging.getLogger(__name__)
@@ -64,6 +71,12 @@ class Chunk:
     token_count: int = 0
     source_file: str = ""
     overlap_with_previous: bool = False
+    # Span in the normalized document text, end exclusive.
+    start_char: int = 0
+    end_char: int = 0
+    # The section a structural chunk belongs to. Structural chunks with the
+    # same section_index tile that section in order; None for window chunks.
+    section_index: int | None = None
 
 
 @dataclass
@@ -73,6 +86,14 @@ class DocTypeConfig:
     hierarchy_patterns: list[tuple[int, re.Pattern]]
     primary_section_levels: set[int]
     split_boundary: re.Pattern
+    # Line starts where a rule part begins, for structural chunking, from
+    # the coarsest part to the finest. A finer pattern splits only a part
+    # too long for one chunk.
+    part_boundaries: tuple[re.Pattern, ...]
+    # Where a section's rule text ends and its notes (history, annotations)
+    # begin. Structural chunking makes the notes a section of their own, so
+    # sending a hit with its section does not mean sending its annotations.
+    notes_boundary: re.Pattern | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -87,20 +108,34 @@ _STATUTE_PATTERNS: list[tuple[int, re.Pattern]] = [
     (0, re.compile(r"^(SUBCHAPTER\s+[IVXLC]+)\b", re.MULTILINE)),
     # Level 1 — Section symbol: "§ 940.01"
     (1, re.compile(r"^(\u00a7\s*\d+\.\d+(?:\(\d+\))?)\b", re.MULTILINE)),
-    # Level 1 — Bare section number with title: "346.01 Words and phrases"
-    (1, re.compile(r"^(\d{2,4}\.\d{2,4})\s+[A-Z]", re.MULTILINE)),
+    # Level 1 — Bare section number with title: "346.01 Words and phrases",
+    # "169A.20 DRIVING WHILE IMPAIRED." (Minnesota), "714.1 Theft defined." (Iowa)
+    (1, re.compile(r"^(\d{1,4}[A-Z]?\.\d{1,4})\s+[A-Z]", re.MULTILINE)),
     # Level 1 — "Section X." or "SECTION X."
     (1, re.compile(r"^(Section\s+\d+[A-Za-z]?\.?)\s", re.MULTILINE | re.IGNORECASE)),
-    # Level 2 — Numbered subsections: "(1)", "(2)"
-    (2, re.compile(r"^\((\d+)\)\s", re.MULTILINE)),
+    # Level 2 — Numbered subsections: "(1)", "(2m)"
+    (2, re.compile(r"^\((\d+[a-z]*)\)\s", re.MULTILINE)),
     # Level 2 — "Sub. (1)"
     (2, re.compile(r"^(Sub\.\s*\(\d+\))\s", re.MULTILINE)),
-    # Level 3 — Letter paragraphs: "(a)", "(b)"
-    (3, re.compile(r"^\(([a-z])\)\s", re.MULTILINE)),
+    # Level 2 — Minnesota subdivisions: "Subdivision 1.", "Subd. 1a."
+    (2, re.compile(r"^(Subd(?:ivision|\.)\s*\d+[a-z]*)\.", re.MULTILINE)),
+    # Level 3 — Letter paragraphs: "(a)", "(am)"
+    (3, re.compile(r"^\(([a-z]{1,2})\)\s", re.MULTILINE)),
 ]
 _STATUTE_PRIMARY_LEVELS = {0, 1}
 _STATUTE_SPLIT_BOUNDARY = re.compile(
     r"\n(?=Chapter\s+\d|\u00a7\s*\d|\d{2,4}\.\d{2,4}\s)"
+)
+# Subsections ("(2m)", Minnesota "Subd. 1a."), the history note, and the
+# annotations that follow it; then paragraphs within a subsection; then
+# numbered subdivisions (Wisconsin) or subsections (Iowa).
+_STATUTE_PART_BOUNDARIES = (
+    re.compile(
+        r"^(?:\(\d+[a-z]*\)\s|Subd(?:ivision|\.)\s*\d+[a-z]*\.|History:|NOTE:|Judicial Council Note)",
+        re.MULTILINE,
+    ),
+    re.compile(r"^\([a-z]{1,2}\)\s", re.MULTILINE),
+    re.compile(r"^\d+\.\s", re.MULTILINE),
 )
 
 # --- Case law patterns (court opinions) ---
@@ -122,6 +157,8 @@ _CASE_LAW_PATTERNS: list[tuple[int, re.Pattern]] = [
 ]
 _CASE_LAW_PRIMARY_LEVELS = {0, 1}
 _CASE_LAW_SPLIT_BOUNDARY = re.compile(r"\n(?=\u00b6\s*\d+)")
+# Numbered paragraphs and lettered subheadings.
+_CASE_LAW_PART_BOUNDARIES = (re.compile(r"^(?:\u00b6\s*\d+|[A-Z]\.\s+[A-Z])", re.MULTILINE),)
 
 # --- Training / policy patterns (LESB manual, employee handbook) ---
 _TRAINING_PATTERNS: list[tuple[int, re.Pattern]] = [
@@ -142,6 +179,10 @@ _TRAINING_PRIMARY_LEVELS = {0, 1}
 _TRAINING_SPLIT_BOUNDARY = re.compile(
     r"\n(?=Section\s+\d|[A-Z][A-Z\s]{8,}$|\d+\.\d+\s)"
 )
+# Numbered or lettered steps, and bullets.
+_TRAINING_PART_BOUNDARIES = (
+    re.compile(r"^(?:\d+\.\s+(?!\d)|[a-z]\.\s|[\u2022\u25cf\u25aa\-]\s)", re.MULTILINE),
+)
 
 # --- Backward-compatible aliases (used by tests and external code) ---
 HIERARCHY_PATTERNS = _STATUTE_PATTERNS
@@ -153,18 +194,22 @@ STATUTE_CONFIG = DocTypeConfig(
     hierarchy_patterns=_STATUTE_PATTERNS,
     primary_section_levels=_STATUTE_PRIMARY_LEVELS,
     split_boundary=_STATUTE_SPLIT_BOUNDARY,
+    part_boundaries=_STATUTE_PART_BOUNDARIES,
+    notes_boundary=re.compile(r"^History:", re.MULTILINE),
 )
 CASE_LAW_CONFIG = DocTypeConfig(
     name="case_law",
     hierarchy_patterns=_CASE_LAW_PATTERNS,
     primary_section_levels=_CASE_LAW_PRIMARY_LEVELS,
     split_boundary=_CASE_LAW_SPLIT_BOUNDARY,
+    part_boundaries=_CASE_LAW_PART_BOUNDARIES,
 )
 TRAINING_CONFIG = DocTypeConfig(
     name="training",
     hierarchy_patterns=_TRAINING_PATTERNS,
     primary_section_levels=_TRAINING_PRIMARY_LEVELS,
     split_boundary=_TRAINING_SPLIT_BOUNDARY,
+    part_boundaries=_TRAINING_PART_BOUNDARIES,
 )
 
 # Subfolder -> config mapping (handles naming variants)
@@ -211,6 +256,18 @@ def _get_doc_type_config(subfolder: str, text: str) -> DocTypeConfig:
     return _detect_doc_type_from_content(text)
 
 
+# A line that ends in a citation abbreviation continues onto the next line,
+# so a marker there is a wrapped reference ("under par.\n(a) 3."), not a new
+# subsection or paragraph.
+_WRAPPED_REFERENCE = re.compile(r"\b(?:pars?|subs?|subds?|ss?|ch|chs|art|sec)\.\s*$", re.IGNORECASE)
+
+
+def _continues_reference(text: str, line_start: int) -> bool:
+    """Whether the line at ``line_start`` continues a citation from the line before."""
+    previous = text.rfind("\n", 0, max(line_start - 1, 0)) + 1
+    return line_start > 0 and _WRAPPED_REFERENCE.search(text, previous, line_start) is not None
+
+
 def detect_hierarchy(
     text: str,
     config: Optional[DocTypeConfig] = None,
@@ -230,12 +287,14 @@ def detect_hierarchy(
 
     for level, pattern in patterns:
         for match in pattern.finditer(text):
+            if _continues_reference(text, match.start()):
+                continue
             title = match.group(1) if match.lastindex and match.lastindex >= 1 else match.group(0)
 
             # For bare digit/letter captures, wrap in parens for readability
-            if level == 2 and title.isdigit():
+            if level == 2 and re.fullmatch(r"\d+[a-z]*", title):
                 title = f"({title})"
-            elif level == 3 and len(title) == 1 and title.isalpha():
+            elif level == 3 and len(title) <= 2 and title.isalpha():
                 title = f"({title})"
 
             raw_matches.append(HierarchyNode(
@@ -292,7 +351,16 @@ def build_context_header(node_path: list[HierarchyNode]) -> str:
 
 _LEGAL_BOUNDARY = re.compile(r"\n(?=Chapter\s+\d|§\s*\d)")
 _PARAGRAPH_BOUNDARY = re.compile(r"\n\n+")
-_SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+(?=[A-Z\(\u00a7])")
+# A period ends a sentence unless it ends a citation abbreviation, as in
+# "under par. (a) 3." or "State v. Koller, 60 Wis. 2d 755".
+_CITATION_ABBREVIATIONS = (
+    "par", "pars", "sub", "subs", "subd", "s", "ss", "ch", "v", "Wis", "Stat", "No", "Ct", "App",
+)
+_SENTENCE_BOUNDARY = re.compile(
+    r"(?<=[.!?])"
+    + "".join(rf"(?<!\b{abbreviation}\.)" for abbreviation in _CITATION_ABBREVIATIONS)
+    + r"\s+(?=[A-Z\(\u00a7])"
+)
 
 
 def _find_split_point(
@@ -411,14 +479,15 @@ def _split_text_into_chunks(
 
     while remaining.strip():
         split_at = _find_split_point(remaining, target_chars, legal_boundary)
-        chunk_text = remaining[:split_at].strip()
+        raw = remaining[:split_at]
+        chunk_text = raw.strip()
 
         if not chunk_text:
             break
 
         token_count = count_tokens(chunk_text)
-        abs_start = text_start_offset + offset_in_section
-        abs_end = abs_start + split_at
+        abs_start = text_start_offset + offset_in_section + (len(raw) - len(raw.lstrip()))
+        abs_end = abs_start + len(chunk_text)
 
         chunks.append(Chunk(
             text=chunk_text,
@@ -428,16 +497,23 @@ def _split_text_into_chunks(
             end_page=_estimate_page(abs_end, page_offsets),
             token_count=token_count,
             source_file=source_file,
-            overlap_with_previous=not is_first,
+            overlap_with_previous=not is_first and overlap_chars > 0,
+            start_char=abs_start,
+            end_char=abs_end,
         ))
 
         chunk_idx += 1
         is_first = False
 
-        # Advance: split_at minus overlap, but never less than min_advance
-        advance = max(split_at - overlap_chars, min_advance)
-        # Don't advance past what we actually have
-        advance = min(advance, len(remaining))
+        # The rest of the section fit, so a further chunk would hold only
+        # the overlap, repeated.
+        if split_at >= len(remaining):
+            break
+
+        # Advance by split_at minus the overlap, and by at least min_advance
+        # to prevent micro-chunks, but never past split_at, which would drop
+        # the text between the split point and the next chunk.
+        advance = max(split_at - overlap_chars, min(min_advance, split_at))
         offset_in_section += advance
         remaining = remaining[advance:]
 
@@ -448,79 +524,158 @@ def _split_text_into_chunks(
 # Main entry point
 # ---------------------------------------------------------------------------
 
-def chunk_document(
-    parsed_doc: ParsedDocument,
-    normalized_text: str,
-    target_tokens: Optional[int] = None,
-    overlap_fraction: Optional[float] = None,
-) -> list[Chunk]:
-    """Chunk a normalized document into embedding-ready pieces.
+def _section_ranges(text: str, primary_nodes: list[HierarchyNode]) -> list[tuple[int, int]]:
+    """Split text into sections, each running from one primary node to the next.
 
-    Automatically selects document-type-specific hierarchy patterns based on
-    the document's subfolder (statute, case_law, training), with a content-based
-    fallback for unknown subfolders.
-
-    Args:
-        parsed_doc: The original parsed document (for page info).
-        normalized_text: The cleaned text to chunk.
-        target_tokens: Target tokens per chunk (default from settings).
-        overlap_fraction: Fraction of overlap between chunks (default from settings).
-
-    Returns:
-        List of Chunk objects ready for metadata extraction and embedding.
+    A run of one-line sections, such as a chapter's table of contents
+    ("346.63 Operating under influence of intoxicant or other drug."), is
+    merged into one section, since each line alone is a heading without text.
     """
-    target_tokens = target_tokens or settings.CHUNK_TARGET_TOKENS
-    if overlap_fraction is None:
-        overlap_fraction = settings.CHUNK_OVERLAP_FRACTION
-
-    # Resolve document-type config for hierarchy patterns and split boundaries
-    config = _get_doc_type_config(parsed_doc.subfolder, normalized_text)
-    logger.debug(f"Using doc type config '{config.name}' for {parsed_doc.file_name}")
-
-    page_offsets = _build_page_offsets(parsed_doc.pages)
-    all_nodes = detect_hierarchy(normalized_text, config=config)
-
-    # Filter to primary section nodes for section splitting
-    primary_nodes = [n for n in all_nodes if n.level in config.primary_section_levels]
-
-    doc_title = parsed_doc.file_name.rsplit(".", 1)[0]
-
     if not primary_nodes:
-        # No structural markers found — chunk as flat text.
-        chunks = _split_text_into_chunks(
-            text=normalized_text,
-            context_header=doc_title,
+        return [(0, len(text))]
+
+    starts = [n.start_pos for n in primary_nodes]
+    if starts[0] > 0:
+        starts.insert(0, 0)
+    bounds = list(zip(starts, starts[1:] + [len(text)]))
+
+    sections: list[tuple[int, int]] = []
+    previous_one_line = False
+    for start, end in bounds:
+        one_line = "\n" not in text[start:end].strip()
+        if one_line and previous_one_line:
+            sections[-1] = (sections[-1][0], end)
+        else:
+            sections.append((start, end))
+        previous_one_line = one_line
+    return sections
+
+
+def _part_ranges(text: str, start: int, end: int, boundary: re.Pattern) -> list[tuple[int, int]]:
+    """Split ``text[start:end]`` into consecutive parts that tile it."""
+    cuts = [start]
+    for m in boundary.finditer(text, start, end):
+        if m.start() > start and not _continues_reference(text, m.start()):
+            cuts.append(m.start())
+    return list(zip(cuts, cuts[1:] + [end]))
+
+
+def _pack(
+    text: str,
+    start: int,
+    end: int,
+    boundaries: tuple[re.Pattern, ...],
+    target_tokens: int,
+    config: DocTypeConfig,
+) -> list[tuple[int, int]]:
+    """Split ``text[start:end]`` into spans of at most ``target_tokens``.
+
+    Splits at the first boundary pattern and packs consecutive parts
+    greedily; a part still too long is split at the next pattern, and past
+    the last pattern at paragraph or sentence ends.
+    """
+    if count_tokens(text[start:end]) <= target_tokens:
+        return [(start, end)]
+    parts = _part_ranges(text, start, end, boundaries[0]) if boundaries else []
+    if len(parts) <= 1:
+        if len(boundaries) > 1:
+            return _pack(text, start, end, boundaries[1:], target_tokens, config)
+        pieces = _split_text_into_chunks(
+            text=text[start:end],
+            context_header="",
             target_tokens=target_tokens,
-            overlap_fraction=overlap_fraction,
-            source_file=parsed_doc.file_path,
+            overlap_fraction=0.0,
+            source_file="",
             start_chunk_index=0,
-            page_offsets=page_offsets,
-            text_start_offset=0,
+            page_offsets=[],
+            text_start_offset=start,
             legal_boundary=config.split_boundary,
         )
-        logger.info(
-            f"  {parsed_doc.file_name}: {len(chunks)} chunks "
-            f"(flat/{config.name}, no primary hierarchy)"
-        )
-        return chunks
+        # Extend each piece to the next so the spans tile the text.
+        cuts = [start] + [p.start_char for p in pieces[1:]]
+        return list(zip(cuts, cuts[1:] + [end]))
 
-    # Build section ranges from primary nodes.
-    # Each section runs from one primary node's start to the next primary node's start.
-    sections: list[tuple[int, int]] = []  # (start_pos, end_pos)
+    packed: list[tuple[int, int]] = []
+    pending_start, pending_tokens = parts[0][0], 0
+    for part_start, part_end in parts:
+        part_tokens = count_tokens(text[part_start:part_end])
+        if pending_tokens and pending_tokens + part_tokens > target_tokens:
+            packed.append((pending_start, part_start))
+            pending_start, pending_tokens = part_start, 0
+        pending_tokens += part_tokens
+    packed.append((pending_start, end))
 
-    # Text before first primary node
-    if primary_nodes[0].start_pos > 0:
-        sections.append((0, primary_nodes[0].start_pos))
+    spans: list[tuple[int, int]] = []
+    for span_start, span_end in packed:
+        spans += _pack(text, span_start, span_end, boundaries[1:], target_tokens, config)
+    return spans
 
-    for i, node in enumerate(primary_nodes):
-        end = primary_nodes[i + 1].start_pos if i + 1 < len(primary_nodes) else len(normalized_text)
-        sections.append((node.start_pos, end))
 
+def _structural_chunks(
+    text: str,
+    sections: list[tuple[int, int]],
+    all_nodes: list[HierarchyNode],
+    config: DocTypeConfig,
+    target_tokens: int,
+    doc_title: str,
+    source_file: str,
+    page_offsets: list[int],
+) -> list[Chunk]:
+    """Pack each section's rule parts into chunks of up to ``target_tokens``.
+
+    Chunks never cross a section boundary (or the boundary between a
+    section's text and its notes) and never overlap, so the chunks of a
+    section, in order, hold its full text.
+    """
+    if config.notes_boundary is not None:
+        sections = [
+            span
+            for start, end in sections
+            for span in _part_ranges(text, start, end, config.notes_boundary)
+        ]
+
+    chunks: list[Chunk] = []
+    for section_index, (section_start, section_end) in enumerate(sections):
+        for span_start, span_end in _pack(
+            text, section_start, section_end, config.part_boundaries, target_tokens, config,
+        ):
+            raw = text[span_start:span_end]
+            body = raw.strip()
+            if not body:
+                continue
+            start = span_start + len(raw) - len(raw.lstrip())
+            end = start + len(body)
+            chunks.append(Chunk(
+                text=body,
+                context_header=build_context_header(_build_context_path(all_nodes, start)) or doc_title,
+                chunk_index=len(chunks),
+                start_page=_estimate_page(start, page_offsets),
+                end_page=_estimate_page(end, page_offsets),
+                token_count=count_tokens(body),
+                source_file=source_file,
+                start_char=start,
+                end_char=end,
+                section_index=section_index,
+            ))
+    return chunks
+
+
+def _window_chunks(
+    text: str,
+    sections: list[tuple[int, int]],
+    all_nodes: list[HierarchyNode],
+    config: DocTypeConfig,
+    target_tokens: int,
+    overlap_fraction: float,
+    doc_title: str,
+    source_file: str,
+    page_offsets: list[int],
+) -> list[Chunk]:
     all_chunks: list[Chunk] = []
     chunk_idx = 0
 
     for start_pos, end_pos in sections:
-        section_text = normalized_text[start_pos:end_pos]
+        section_text = text[start_pos:end_pos]
         if not section_text.strip():
             continue
 
@@ -533,7 +688,7 @@ def chunk_document(
             context_header=header,
             target_tokens=target_tokens,
             overlap_fraction=overlap_fraction,
-            source_file=parsed_doc.file_path,
+            source_file=source_file,
             start_chunk_index=chunk_idx,
             page_offsets=page_offsets,
             text_start_offset=start_pos,
@@ -554,10 +709,81 @@ def chunk_document(
         all_chunks.extend(chunks)
         chunk_idx += len(chunks)
 
-    logger.info(
-        f"  {parsed_doc.file_name}: {len(all_chunks)} chunks "
-        f"({len(primary_nodes)} primary sections, {len(all_nodes)} total nodes, "
-        f"type={config.name})"
-    )
-
     return all_chunks
+
+
+def chunk_strategy(doc_type: str) -> ChunkStrategy:
+    """The configured chunking strategy for a document type."""
+    return settings.CHUNK_STRATEGIES.get(doc_type, "window")
+
+
+def chunk_document(
+    parsed_doc: ParsedDocument,
+    normalized_text: str,
+    target_tokens: Optional[int] = None,
+    overlap_fraction: Optional[float] = None,
+    strategy: Optional[ChunkStrategy] = None,
+) -> list[Chunk]:
+    """Chunk a normalized document into embedding-ready pieces.
+
+    Automatically selects document-type-specific hierarchy patterns based on
+    the document's subfolder (statute, case_law, training), with a content-based
+    fallback for unknown subfolders.
+
+    Args:
+        parsed_doc: The original parsed document (for page info).
+        normalized_text: The cleaned text to chunk.
+        target_tokens: Target tokens per chunk (default from settings for
+            the strategy).
+        overlap_fraction: Fraction of overlap between window chunks
+            (default from settings).
+        strategy: Chunking strategy (default from settings for the
+            document type).
+
+    Returns:
+        List of Chunk objects ready for metadata extraction and embedding.
+    """
+    # Resolve document-type config for hierarchy patterns and split boundaries
+    config = _get_doc_type_config(parsed_doc.subfolder, normalized_text)
+    logger.debug(f"Using doc type config '{config.name}' for {parsed_doc.file_name}")
+    strategy = strategy or chunk_strategy(config.name)
+
+    page_offsets = _build_page_offsets(parsed_doc.pages)
+    all_nodes = detect_hierarchy(normalized_text, config=config)
+    primary_nodes = [n for n in all_nodes if n.level in config.primary_section_levels]
+    sections = _section_ranges(normalized_text, primary_nodes)
+    doc_title = parsed_doc.file_name.rsplit(".", 1)[0]
+
+    if strategy == "structural":
+        chunks = _structural_chunks(
+            text=normalized_text,
+            sections=sections,
+            all_nodes=all_nodes,
+            config=config,
+            target_tokens=target_tokens or settings.CHUNK_PART_TARGET_TOKENS,
+            doc_title=doc_title,
+            source_file=parsed_doc.file_path,
+            page_offsets=page_offsets,
+        )
+    else:
+        chunks = _window_chunks(
+            text=normalized_text,
+            sections=sections,
+            # Without primary sections the text is chunked flat under the
+            # document title.
+            all_nodes=all_nodes if primary_nodes else [],
+            config=config,
+            target_tokens=target_tokens or settings.CHUNK_TARGET_TOKENS,
+            overlap_fraction=(
+                settings.CHUNK_OVERLAP_FRACTION if overlap_fraction is None else overlap_fraction
+            ),
+            doc_title=doc_title,
+            source_file=parsed_doc.file_path,
+            page_offsets=page_offsets,
+        )
+
+    logger.info(
+        f"  {parsed_doc.file_name}: {len(chunks)} {strategy} chunks "
+        f"({len(sections)} sections, {len(all_nodes)} total nodes, type={config.name})"
+    )
+    return chunks

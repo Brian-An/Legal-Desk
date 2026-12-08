@@ -370,6 +370,7 @@ Runs 38 labeled questions against a fixed, multi-state corpus and writes `backen
 It scores exact-provision recall@5, wrong-jurisdiction and wrong-version hits, and whether the context includes required exceptions, without calling an answer model.
 The first run for a given chunker embeds the corpus with `OPENAI_API_KEY`, and later runs reuse `.benchmark_cache/`.
 The baseline for the existing chunker is in `backend/benchmark/results/baseline.md`.
+`python -m backend.benchmark.run --chunking` compares window, rule-part, and rule-part-with-section chunking and writes `backend/benchmark/results/chunking.md`.
 
 See [TESTS.md](TESTS.md) for detailed documentation on metrics, thresholds, and the golden query set.
 
@@ -396,6 +397,10 @@ All settings are managed via environment variables loaded from `.env` through `p
 | `EMBEDDING_BATCH_SIZE`   | `100`                       | Documents per embedding API batch                          |
 | `CHUNK_TARGET_TOKENS`    | `1000`                      | Target tokens per chunk                                    |
 | `CHUNK_OVERLAP_FRACTION` | `0.15`                      | Overlap between adjacent chunks (0.0–1.0)                  |
+| `CHUNK_STRATEGIES`       | `{}`                        | Chunking strategy per document type (`window` or `structural`); unlisted types use `window` |
+| `CHUNK_PART_TARGET_TOKENS` | `300`                     | Target tokens per structural chunk                         |
+| `PARENT_CONTEXT`         | `true`                      | Send a structural hit with its section                     |
+| `PARENT_CONTEXT_MAX_TOKENS` | `1000`                   | Largest section sent whole; longer sections send the lead-in and definitions around the hit |
 
 ---
 

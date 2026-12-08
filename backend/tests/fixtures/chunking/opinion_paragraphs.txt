@@ -1,0 +1,27 @@
+Opinion of the Court
+I. FACTUAL AND PROCEDURAL BACKGROUND
+¶1 An electronic service provider scanned a user's account and
+flagged a single video. It reported the video to a national clearinghouse,
+which forwarded the report to local law enforcement.
+¶2 A detective opened and viewed the video without a warrant. The
+detective then obtained a warrant to search the defendant's home.
+¶3 The defendant moved to suppress the evidence. The circuit court
+denied the motion, and the court of appeals affirmed.
+II. STANDARD OF REVIEW
+¶4 Whether a search violates the Fourth Amendment is a question of
+constitutional fact. We accept the circuit court's findings of historical fact
+unless they are clearly erroneous, and we review the application of
+constitutional principles to those facts independently.
+III. ANALYSIS
+A. PRIVATE SEARCH DOCTRINE
+¶5 The Fourth Amendment limits government power. A private search
+is not a government search, and the Fourth Amendment is not implicated
+when the government does not exceed the scope of the private search.
+¶6 We conclude that the private search doctrine applies. The provider
+performed a private search when it scanned and flagged the video, and
+the government did not exceed the scope of that search when it viewed
+the same video.
+B. VIRTUAL CERTAINTY
+¶7 The government may view what a private party has already viewed
+only if there is a virtual certainty that nothing else of significance will be
+revealed. Here the detective viewed a single video and nothing more.

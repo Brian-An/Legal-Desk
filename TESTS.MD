@@ -14,12 +14,13 @@
 
 ## Testing Overview
 
-The test suite has **10 test files** with **306 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **11 test files** with **331 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
 | API | `test_api.py` | 10 | Endpoint validation with fully mocked pipeline |
-| Ingestion | `test_ingestion.py` | 35 | Normalizer, metadata extraction, chunking |
+| Ingestion | `test_ingestion.py` | 39 | Parser, normalizer, metadata extraction, chunking |
+| Chunking | `test_chunking_structure.py` | 21 | Structural chunks per source type, section context, duplicate accounting |
 | Retrieval | `test_retrieval.py` | 16 | Query expansion, relevance boost, hybrid search |
 | Cross-References | `test_cross_ref.py` | 18 | Cross-reference detection, context window assembly |
 | Scope | `test_scope.py` | 49 | Jurisdiction, agency, and as-of filtering on every retrieval path; scope resolution |
@@ -29,7 +30,7 @@ The test suite has **10 test files** with **306 test cases** covering unit tests
 | Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
-**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_scope.py`, `test_sources.py`, `test_benchmark.py`) run without external dependencies — OpenAI is fully mocked, and ChromaDB is mocked or runs in memory. These validate correctness of individual pipeline stages.
+**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_chunking_structure.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_scope.py`, `test_sources.py`, `test_benchmark.py`) run without external dependencies — OpenAI is fully mocked, and ChromaDB is mocked or runs in memory. These validate correctness of individual pipeline stages.
 
 **End-to-end evaluation** (`test_rag_evals.py`) runs real queries through the full pipeline against the ingested ChromaDB corpus using OpenAI embeddings and generation. Requires `OPENAI_API_KEY` to be set; skipped automatically when not configured.
 
@@ -61,6 +62,9 @@ pytest backend/tests/test_rag_evals.py::test_generate_report -s
 
 # Exact-citation retrieval benchmark (embeddings only, no answer model)
 python -m backend.benchmark.run --label latest
+
+# Compare the chunking variants on the same corpus and budget
+python -m backend.benchmark.run --chunking
 ```
 
 ---
@@ -77,13 +81,24 @@ Tests all 3 endpoints using FastAPI's `TestClient` with fully mocked pipeline st
 - `POST /api/search` — Returns `results` + `enhanced_query` with correct structure
 - `POST /api/search` — Empty query returns 422
 
-### `test_ingestion.py` — Ingestion Pipeline Tests (35 tests)
+### `test_ingestion.py` — Ingestion Pipeline Tests (39 tests)
 
 Uses embedded Chapter 943 statute text as a realistic test fixture:
 
-- **Normalizer**: Header/footer stripping, legal section marker preservation (`Chapter`, `§`, `Section`), whitespace normalization
+- **Parser**: Two-column statute pages read column by column (on the committed Chapter 346 PDF), single-column pages read as before, and HTML pages read only their `<main>` content
+- **Normalizer**: Header/footer stripping (including Wisconsin Statutes running headers and page footers), legal section marker preservation (`Chapter`, `§`, `Section`), whitespace normalization
 - **Metadata**: Statute number extraction (`§ X.XX` patterns), case citation extraction (`2023 WI App X`), chapter extraction, source type inference, jurisdiction inference (state vs. local), doc ID determinism and uniqueness
 - **Chunking**: Token counting with tiktoken, hierarchy detection for 4 levels (chapter → section → subsection → paragraph), breadcrumb context header correctness, chunk production and sequencing
+
+### `test_chunking_structure.py` - Structural Chunking Tests (21 tests)
+
+Uses one fixture per source structure in `backend/tests/fixtures/chunking/`: statute rule parts, opinion paragraphs, and policy steps.
+A new source of one of these types can be checked against its own structure by adding a fixture in the same shape.
+
+- **Statute rule parts**: Chunks start at subsections, split oversized subsections at paragraphs, keep a wrapped citation ("under par.\n(a) 3.") inside its sentence, keep history and annotations apart from the section text, and tile each section without overlap; window chunks never drop text between chunks
+- **Section context**: A small section is sent whole; a hit in a long section brings its lead-in exception and definitions, in order, without unrelated parts or annotations; definitions are dropped before the lead-in when the budget is tight; two hits in one section send each part once; the hit is sent alone when parent context is off or the section does not fit the budget
+- **Opinion paragraphs and policy steps**: Chunks start at `¶` paragraphs, opinion headings, and numbered steps; paragraphs are never split; sub-steps stay with their step; sections never share a chunk
+- **Duplicate accounting**: Repeated characters across overlapping, contained, and disjoint spans
 
 ### `test_retrieval.py` — Retrieval Pipeline Tests (16 tests)
 
@@ -306,7 +321,7 @@ The benchmark in `backend/benchmark/` instead requires the exact provision, from
 - **Labels**: `backend/benchmark/questions.json` holds 38 questions across exact lookups, conceptual questions, same-topic questions in other states, amended provisions, exceptions, and questions the corpus cannot answer.
   Each label names the citation, its provision ID from the source contract, the pinpoint, the exact corpus document, and verbatim quotes of the pinpoint passage.
   Questions about past law carry an `as_of` date and cite the edition in force then.
-- **Metrics**: exact-provision recall@5, MRR, wrong-jurisdiction and wrong-version hits in the top 5, the share of required exceptions in the assembled context window, and the share of labeled provisions the chunker keeps intact in a single chunk.
+- **Metrics**: exact-provision recall@5, MRR, wrong-jurisdiction and wrong-version hits in the top 5, the share of required exceptions in the assembled context window, context tokens sent to the model and the share of them repeating text already sent, and the share of labeled provisions the chunker keeps intact in a single retrievable unit.
 - **Isolation**: The run uses the production parser, chunker, scope resolution, hybrid search, relevance boost, and context assembly, but indexes into `.benchmark_cache/` instead of the app's collection.
   The index is keyed by chunk contents, chunk metadata, and embedding model, so a chunker or scope change re-embeds and an unchanged one reuses its embeddings.
 - **Scope**: Each question's jurisdiction and date are resolved from its text, as the API does, and `test_scope.py` checks that the resolver agrees with every question's `jurisdiction` and `as_of` labels.
@@ -344,6 +359,39 @@ The corpus manifest records no effective dates for the 2021-22 edition of ch. 94
 Recording reviewed effective dates for that edition would let both questions retrieve it.
 The higher LOW_CONFIDENCE rate comes from those abstentions and from unanswerable questions that now retrieve nothing.
 See `backend/benchmark/results/jurisdiction-scope.md` for per-question results.
+
+### Chunking: windows, rule parts, and rule parts with their section
+
+`python -m backend.benchmark.run --chunking` runs three variants with the same corpus, embedding model, questions, scope resolution, and 4,000-token context budget.
+
+- `window`: about 1,000-token chunks with 15% overlap, split at section boundaries (the existing chunker).
+- `structural`: rule parts (statute subsections, opinion paragraphs, policy steps) packed to 300 tokens, with no overlap and never across a section.
+- `structural-parent`: the structural chunks, each sent with its section, or with its lead-in and definitions when the section is over 1,000 tokens.
+  Recall for this variant is scored on what each hit sends, the hit with its section.
+
+Every chunk records its character span in the normalized text, and a structural chunk records the section it belongs to (`parent_id`).
+
+| Metric | `window` | `structural` | `structural-parent` |
+| --- | --- | --- | --- |
+| Chunks indexed | 1,086 | 2,773 | 2,773 |
+| Exact-provision recall@5 (all) | 69.7% | 57.6% | 57.6% |
+| Exact-provision recall@5 (statutes, 29) | 72.4% | 58.6% | 58.6% |
+| MRR (top 20) | 0.521 | 0.467 | 0.507 |
+| Required exceptions in context | 83.3% | 66.7% | 66.7% |
+| Wrong-jurisdiction / wrong-version hits | 0 / 0 | 0 / 0 | 0 / 0 |
+| Context tokens sent (mean) | 3,284 | 3,479 | 3,557 |
+| Context tokens repeating text already sent | 2.9% | 0.0% | 0.0% |
+| Labeled provisions intact in one retrievable unit | 36/36 | 36/36 | 36/36 |
+
+**Default for statutes: `window`.**
+It leads on recall, exceptions, and MRR while sending the fewest tokens, and its overlap repeats under 3% of the context.
+Most Wisconsin sections fit in one window chunk (median 402 tokens), so a hit already carries the section's exceptions and definitions.
+Small chunks lose questions that span a section: "what is first-degree intentional homicide, and what can reduce it" ranks the whole of § 940.01 third as a window chunk, but no single subsection of it in the top 5.
+Sending a structural hit with its section improves ranking over the bare rule parts (MRR 0.507 against 0.467) but cannot bring back a section no rule part retrieved.
+`CHUNK_STRATEGIES` selects a strategy per document type, so a later source whose sections are too long for one window chunk can switch and be re-run against this comparison.
+
+Before this comparison the parser read Wisconsin Statutes pages across both columns, interleaving them line by line, and the normalizer kept running headers that looked like section headings, so all three variants are measured on the corrected text and the earlier baseline numbers are not comparable.
+See `backend/benchmark/results/chunking.md` for the breakdown by source type and category and the questions where the variants differ.
 
 ## Interpretation Guide
 
