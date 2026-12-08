@@ -1,0 +1,59 @@
+ARCHITECTURE.MD
+  s_dd1e46392294fc::t_80d62a08916a6a 160,162,289-293
+README.md
+  s_e84f72ff8588d7::t_21fced2bee07d9 91,123,242-258,391,398-399,401,403
+TESTS.MD
+  s_e84f72ff8588d7::t_b287b7220a163b 17,29,34,46,53-54,56,58
+backend/ingestion/adapters.py
+  s_dd1e46392294fc::t_bc32ff11b81015 5-6,100-102
+backend/ingestion/publishers.py
+  s_dd1e46392294fc::t_276df3c5e053f3 1-637
+backend/ingestion/sync.py
+  s_dd1e46392294fc::t_a9d312f7f862b2 92-102,157-158,285-286,289-292,296-297,299-308,311-315
+backend/sources/models.py
+  s_dd1e46392294fc::t_434f1f11a0359d 271-273,279-280
+backend/sources/registry.json
+  s_dd1e46392294fc::t_bbb45d6b07681a 10,13-16,21-31,44-46,55-57
+backend/tests/fixtures/publishers/mn-169A-amended.html
+  s_dd1e46392294fc::t_ef70d254ac1f07 1-68
+backend/tests/fixtures/publishers/mn-169A.html
+  s_dd1e46392294fc::t_94dc464bc9142a 1-68
+backend/tests/fixtures/publishers/mn-626.html
+  s_dd1e46392294fc::t_e2f263235efc0b 1-105
+backend/tests/fixtures/publishers/questions.json
+  s_dd1e46392294fc::t_3876593ea0fbc9 1-114
+backend/tests/fixtures/publishers/wi-346-amended.html
+  s_dd1e46392294fc::t_0180a4b73c8ca9 1-51
+backend/tests/fixtures/publishers/wi-346.html
+  s_dd1e46392294fc::t_669b128ed20bdb 1-51
+backend/tests/fixtures/publishers/wi-968.html
+  s_dd1e46392294fc::t_4238750babb1bd 1-40
+backend/tests/test_publishers.py
+  s_e84f72ff8588d7::t_32e90ff3a851ec 1-427
+backend/tests/test_sources.py
+  s_dd1e46392294fc::t_09b31b38de8139 242
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2b29beec6d8a7b3fdc23193d02fe455d7d157529",
+  "prompts": {},
+  "sessions": {
+    "s_dd1e46392294fc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94230dc4-1903-45b7-ac5f-30ca07f33280",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    },
+    "s_e84f72ff8588d7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25467-f132-7a72-b214-c84c51a2ff97",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
