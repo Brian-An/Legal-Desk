@@ -268,7 +268,7 @@ def _get_doc_type_config(subfolder: str, text: str) -> DocTypeConfig:
 _WRAPPED_REFERENCE = re.compile(r"\b(?:pars?|subs?|subds?|ss?|ch|chs|art|sec)\.\s*$", re.IGNORECASE)
 
 
-def _continues_reference(text: str, line_start: int) -> bool:
+def continues_reference(text: str, line_start: int) -> bool:
     """Whether the line at ``line_start`` continues a citation from the line before."""
     previous = text.rfind("\n", 0, max(line_start - 1, 0)) + 1
     return line_start > 0 and _WRAPPED_REFERENCE.search(text, previous, line_start) is not None
@@ -293,7 +293,7 @@ def detect_hierarchy(
 
     for level, pattern in patterns:
         for match in pattern.finditer(text):
-            if _continues_reference(text, match.start()):
+            if continues_reference(text, match.start()):
                 continue
             title = match.group(1) if match.lastindex and match.lastindex >= 1 else match.group(0)
 
@@ -561,7 +561,7 @@ def _part_ranges(text: str, start: int, end: int, boundary: re.Pattern) -> list[
     """Split ``text[start:end]`` into consecutive parts that tile it."""
     cuts = [start]
     for m in boundary.finditer(text, start, end):
-        if m.start() > start and not _continues_reference(text, m.start()):
+        if m.start() > start and not continues_reference(text, m.start()):
             cuts.append(m.start())
     return list(zip(cuts, cuts[1:] + [end]))
 

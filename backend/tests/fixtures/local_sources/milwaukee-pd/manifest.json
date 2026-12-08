@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "file": "sop-660-vehicle-pursuits.html",
+      "sha256": "7b6f18172e19e846aff7bb3801be6deae9a38dbacdf0f393e404dac0493261ca",
+      "designation": "SOP 660",
+      "title": "Vehicle Pursuits",
+      "document_type": "standard-operating-procedure",
+      "version": "2023-01",
+      "effective_start": "2023-01-20"
+    }
+  ]
+}

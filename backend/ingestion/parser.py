@@ -78,7 +78,7 @@ def _find_gutter(page: Page, words: list[dict]) -> float | None:
     return best_x
 
 
-def _extract_page_text(page: Page) -> str:
+def extract_page_text(page: Page) -> str:
     """Extract a page's text in reading order.
 
     pdfplumber reads each line across the whole page width, so on a
@@ -140,7 +140,7 @@ def parse_pdf(file_path: str) -> ParsedDocument:
 
     with pdfplumber.open(file_path) as pdf:
         for i, page in enumerate(pdf.pages):
-            pages.append(ParsedPage(page_number=i + 1, text=_extract_page_text(page)))
+            pages.append(ParsedPage(page_number=i + 1, text=extract_page_text(page)))
 
     full_text = "\n\n".join(p.text for p in pages)
 

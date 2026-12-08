@@ -118,6 +118,19 @@ class SourceKind(StrEnum):
     LOCAL = "local"
 
 
+class AccessScope(StrEnum):
+    """Who may retrieve a document."""
+
+    # Anyone, such as a municipal code or a policy manual the agency publishes.
+    PUBLIC = "public"
+    # Only callers authenticated as members of the document's agency.
+    AGENCY = "agency"
+
+
+# Collections read through an approval manifest when supplied locally.
+MANIFEST_COLLECTIONS = frozenset({Collection.MUNICIPAL_CODE, Collection.AGENCY_POLICY})
+
+
 class SourceRegistryEntry(_Contract):
     """One downloadable or locally supplied collection."""
 
@@ -133,6 +146,11 @@ class SourceRegistryEntry(_Contract):
     discovery_url: HttpUrl | None = None
     # A path relative to the repository root. Required for local sources.
     local_path: str | None = None
+    # The approval manifest (see ``LocalManifest``), relative to ``local_path``.
+    # Required for local municipal codes and agency policies.
+    manifest: str | None = None
+    # The default for documents whose manifest entry sets no access of its own.
+    access: AccessScope = AccessScope.PUBLIC
     formats: tuple[FileFormat, ...] = Field(min_length=1)
     coverage: Coverage
     update_signals: tuple[UpdateSignal, ...] = Field(min_length=1)
@@ -149,6 +167,16 @@ class SourceRegistryEntry(_Contract):
     def _agency_matches_collection(self) -> Self:
         if self.collection is Collection.AGENCY_POLICY and self.agency is None:
             raise ValueError(f"agency policy source {self.source_id!r} needs an agency")
+        if self.access is AccessScope.AGENCY and self.agency is None:
+            raise ValueError(f"source {self.source_id!r} limits access to its agency but names none")
+        return self
+
+    @model_validator(mode="after")
+    def _manifest_matches_kind(self) -> Self:
+        if self.manifest is not None and self.kind is not SourceKind.LOCAL:
+            raise ValueError(f"only a local source can have a manifest, not {self.source_id!r}")
+        if self.kind is SourceKind.LOCAL and self.collection in MANIFEST_COLLECTIONS and self.manifest is None:
+            raise ValueError(f"local {self.collection} source {self.source_id!r} needs a manifest")
         return self
 
 
@@ -164,6 +192,9 @@ class SourceRegistry(_Contract):
                 raise ValueError(f"duplicate source_id {entry.source_id!r}")
             seen.add(entry.source_id)
         return self
+
+    def source_ids(self) -> set[str]:
+        return {entry.source_id for entry in self.sources}
 
     def get(self, source_id: str) -> SourceRegistryEntry:
         for entry in self.sources:
@@ -205,6 +236,114 @@ class SourceDocument(_Contract):
 
 
 # ---------------------------------------------------------------------------
+# Approval manifests for local sources
+# ---------------------------------------------------------------------------
+
+
+class VerifiedOcrPage(_Contract):
+    """A PDF page with no usable text layer, read by OCR and checked by a person.
+
+    ``text_sha256`` is ``hash_text`` of the OCR output the person compared
+    with the page image. An OCR run that reads the page differently, such as
+    after an engine upgrade, fails the import instead of indexing unchecked text.
+    """
+
+    page: int = Field(ge=1)
+    text_sha256: Sha256Hex
+
+
+class LocalDocument(_Contract):
+    """One approved edition of a locally supplied document.
+
+    Listing an edition approves exactly the bytes its ``sha256`` names. A
+    replaced edition stays listed (its file can move, e.g. to "superseded/"),
+    so its history remains available for as-of questions.
+    """
+
+    # Relative to the source's ``local_path``, with forward slashes.
+    file: str = Field(min_length=1)
+    sha256: Sha256Hex
+    # What the document is cited by, the same in every edition,
+    # e.g. "General Order 6-200" or "Sec. 24.08".
+    designation: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    # The kind of document, e.g. "general-order", "procedure-manual", "ordinance".
+    document_type: Slug
+    # The edition label the document states, e.g. "Rev. 4" or "2024-03".
+    version: str = Field(min_length=1)
+    # As the agency or city cites it; defaults to the publisher and designation.
+    citation: str | None = None
+    publication_date: date | None = None
+    # None when the document does not state it, as for provision revisions.
+    effective_start: date | None = None
+    effective_end: date | None = None
+    # None uses the registry entry's access.
+    access: AccessScope | None = None
+    ocr_pages: tuple[VerifiedOcrPage, ...] = ()
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        parts = self.file.split("/")
+        if self.file.startswith("/") or "\\" in self.file or any(p in ("", ".", "..") for p in parts):
+            raise ValueError(f"file {self.file!r} must be a relative path inside the source folder")
+        normalize_designation(self.designation)
+        if self.effective_start and self.effective_end and self.effective_end <= self.effective_start:
+            raise ValueError(f"{self.file}: effective_end must be after effective_start")
+        pages = [p.page for p in self.ocr_pages]
+        if len(pages) != len(set(pages)):
+            raise ValueError(f"{self.file}: an OCR page is listed twice")
+        return self
+
+
+class LocalManifest(_Contract):
+    """The approved documents of one local source and the facts each states."""
+
+    schema_version: Literal[1]
+    documents: tuple[LocalDocument, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        for field in ("file", "sha256"):
+            values = [getattr(d, field) for d in self.documents]
+            duplicates = sorted({v for v in values if values.count(v) > 1})
+            if duplicates:
+                raise ValueError(f"{field} listed more than once: {', '.join(duplicates)}")
+        for designation, editions in self.editions().items():
+            if len(editions) < 2:
+                continue
+            starts = [e.effective_start for e in editions]
+            if None in starts or len(set(starts)) != len(starts):
+                raise ValueError(
+                    f"the editions of {designation!r} need distinct effective_start dates "
+                    "to tell which one is current"
+                )
+            for earlier, later in zip(editions, editions[1:]):
+                if earlier.effective_end and later.effective_start and earlier.effective_end > later.effective_start:
+                    raise ValueError(f"{earlier.file} ends after {later.file}, its replacement, takes effect")
+        return self
+
+    def editions(self) -> dict[str, list[LocalDocument]]:
+        """Documents by normalized designation, oldest edition first."""
+        grouped: dict[str, list[LocalDocument]] = {}
+        for document in self.documents:
+            grouped.setdefault(normalize_designation(document.designation), []).append(document)
+        for editions in grouped.values():
+            editions.sort(key=lambda d: d.effective_start or date.min)
+        return grouped
+
+    def find(self, sha256: str) -> LocalDocument | None:
+        return next((d for d in self.documents if d.sha256 == sha256), None)
+
+    def effective_end(self, document: LocalDocument) -> date | None:
+        """The stated end of ``document``, or else the start of the edition that replaces it."""
+        if document.effective_end is not None:
+            return document.effective_end
+        editions = self.editions()[normalize_designation(document.designation)]
+        later = editions[editions.index(document) + 1:]
+        return later[0].effective_start if later else None
+
+
+# ---------------------------------------------------------------------------
 # Provisions and revisions
 # ---------------------------------------------------------------------------
 
@@ -224,14 +363,22 @@ def normalize_designation(designation: str) -> str:
     return key
 
 
-def make_provision_id(jurisdiction: str, collection: Collection, designation: str) -> str:
+def make_provision_id(
+    jurisdiction: str,
+    collection: Collection,
+    designation: str,
+    agency: str | None = None,
+) -> str:
     """Build the stable provision ID, e.g. "us-wi:statutes:346.63".
 
     The ID depends only on where the provision sits in the law, not on its
     text or edition, so every revision of a section shares it. A renumbered
-    provision gets a new ID.
+    provision gets a new ID. An agency's own document is keyed under the
+    agency, e.g. "us-wi-madison:agency_policy:madison-pd/general_order_6-200",
+    since two agencies in one city can number their policies alike.
     """
-    return f"{jurisdiction}:{collection.value}:{normalize_designation(designation)}"
+    key = normalize_designation(designation)
+    return f"{jurisdiction}:{collection.value}:{f'{agency}/{key}' if agency else key}"
 
 
 def normalize_text_for_hash(text: str) -> str:
@@ -348,6 +495,9 @@ class ProvisionRevision(_Contract):
     # The history note's entries, oldest first, where the publisher's
     # history can be read entry by entry.
     updates: tuple[DocumentedUpdate, ...] = ()
+    # The edition or version label the document states, e.g. "Rev. 4".
+    edition: str | None = None
+    access: AccessScope = AccessScope.PUBLIC
     anchors: tuple[PinpointAnchor, ...] = ()
     # The units that enclose the provision, outermost first.
     hierarchy: tuple[HierarchyLevel, ...] = ()

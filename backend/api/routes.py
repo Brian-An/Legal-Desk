@@ -4,29 +4,45 @@ The /chat route orchestrates the full RAG pipeline:
   resolve_scope -> retrieve (per scope: enhance_query -> hybrid_search
   -> relevance_boost -> build_context) -> build_prompt
   -> generate_response -> format_response
+
+A query that only asks for one cited provision, such as "Wis. Stat.
+§ 346.63(1)", skips retrieval and generation: resolve_scope ->
+resolve_provision -> format_provision_response.
 """
 
 import asyncio
+import hashlib
 import logging
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 
 from backend.api.models import (
     ChatRequest,
     ChatResponse,
     HealthResponse,
+    ProvisionInfo,
     ResponseFlags,
     ScopeFields,
     ScopeInfo,
     SearchRequest,
     SearchResponse,
 )
-from backend.generation.formatter import DISCLAIMER, NO_EVIDENCE_ANSWER, format_response
+from backend.config import settings
+from backend.generation.formatter import (
+    DISCLAIMER,
+    NO_EVIDENCE_ANSWER,
+    format_provision_response,
+    format_response,
+)
 from backend.generation.llm import generate_response
 from backend.generation.prompt import build_prompt, get_system_prompt
 from backend.index.releases import open_active_index
+from backend.retrieval.citations import is_lookup_only, unambiguous_citation
+from backend.retrieval.context import describe_passage
 from backend.retrieval.hybrid_search import indexed_jurisdictions
-from backend.retrieval.pipeline import retrieve
+from backend.retrieval.pipeline import RetrievalResult, retrieve
+from backend.retrieval.provisions import LookupStatus, ProvisionLookup, resolve_provision
 from backend.retrieval.scope import STATE_NAMES, ScopeResolution, resolve_scope
 
 router = APIRouter()
@@ -39,13 +55,36 @@ async def _run_sync(func, *args):
     return await loop.run_in_executor(None, func, *args)
 
 
-def _resolve(query: str, fields: ScopeFields) -> ScopeResolution:
+def authorized_agency(authorization: Annotated[str | None, Header()] = None) -> str | None:
+    """The agency a bearer token authenticates the caller as; None without a token.
+
+    Tokens are configured as SHA-256 hashes in ``settings.ACCESS_TOKENS``.
+    """
+    if authorization is None:
+        return None
+    scheme, _, token = authorization.partition(" ")
+    agency = (
+        settings.ACCESS_TOKENS.get(hashlib.sha256(token.strip().encode()).hexdigest())
+        if scheme.lower() == "bearer" and token.strip() else None
+    )
+    if agency is None:
+        raise HTTPException(
+            status_code=401, detail="invalid access token", headers={"WWW-Authenticate": "Bearer"},
+        )
+    return agency
+
+
+Caller = Annotated[str | None, Depends(authorized_agency)]
+
+
+def _resolve(query: str, fields: ScopeFields, caller: str | None) -> ScopeResolution:
     return resolve_scope(
         query,
         indexed_jurisdictions=indexed_jurisdictions(),
         jurisdiction=fields.jurisdiction,
         as_of=fields.as_of,
-        agency=fields.agency,
+        agency=fields.agency or caller,
+        authorized_agency=caller,
     )
 
 
@@ -56,6 +95,8 @@ def _scope_info(resolution: ScopeResolution) -> ScopeInfo:
         as_of=first.as_of if first else None,
         historical=first.historical if first else False,
         agency=first.agency if first else None,
+        locality=first.locality if first else None,
+        authorized_agency=first.authorized_agency if first else None,
         notes=list(resolution.notes),
         jurisdiction_options=list(resolution.jurisdiction_options),
     )
@@ -81,36 +122,65 @@ def _no_evidence_answer(resolution: ScopeResolution) -> str:
     )
 
 
+def _insufficient(answer: str, scope_info: ScopeInfo) -> ChatResponse:
+    return ChatResponse(
+        answer=answer,
+        evidence_status="insufficient",
+        confidence_score=0.0,
+        flags=ResponseFlags(LOW_CONFIDENCE=True),
+        disclaimer=DISCLAIMER,
+        scope=scope_info,
+    )
+
+
+def _provision_answer(lookup: ProvisionLookup, query: str, scope_info: ScopeInfo) -> ChatResponse:
+    """The cited provision's verbatim text, or why it could not be resolved."""
+    provision = lookup.provision
+    if provision is None:
+        return _insufficient(lookup.describe_miss(), scope_info)
+    passage = describe_passage(provision.as_ranked_chunk(score=1.0, whole_section=True))
+    return ChatResponse(
+        **format_provision_response(passage, provision.excerpt, provision.text, query),
+        scope=scope_info,
+        provision=ProvisionInfo(
+            citation=provision.citation,
+            provision_id=provision.provision_id,
+            heading=provision.heading,
+            jurisdiction=lookup.scope.jurisdiction,
+            as_of=lookup.scope.as_of,
+            publisher_url=provision.publisher_url,
+        ),
+    )
+
+
+def _unresolved_citation_notes(retrieval: RetrievalResult) -> list[str]:
+    return [lookup.describe_miss() for lookup in retrieval.lookups if lookup.status is not LookupStatus.RESOLVED]
+
+
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, caller: Caller):
     """Process a user query through the full RAG pipeline."""
     try:
-        # 1. Resolve the jurisdiction, agency, and date before any retrieval
-        resolution = await _run_sync(_resolve, request.query, request)
+        # 1. Resolve the jurisdiction, agency, access, and date before any retrieval
+        resolution = await _run_sync(_resolve, request.query, request, caller)
         scope_info = _scope_info(resolution)
         if resolution.needs_jurisdiction:
-            return ChatResponse(
-                answer=_ask_for_jurisdiction(resolution),
-                evidence_status="insufficient",
-                confidence_score=0.0,
-                flags=ResponseFlags(LOW_CONFIDENCE=True),
-                disclaimer=DISCLAIMER,
-                scope=scope_info,
-            )
+            return _insufficient(_ask_for_jurisdiction(resolution), scope_info)
+
+        # An exact lookup needs neither a query embedding nor the answer model
+        citation = unambiguous_citation(request.query)
+        if citation and len(resolution.scopes) == 1 and is_lookup_only(request.query, citation):
+            lookup = await _run_sync(resolve_provision, citation, resolution.scopes[0])
+            return _provision_answer(lookup, request.query, scope_info)
 
         # 2. Scoped retrieval with cross-reference following
         retrieval = await _run_sync(retrieve, request.query, resolution.scopes)
         passages = retrieval.passages
+        if len(resolution.scopes) == 1:
+            scope_info.notes.extend(_unresolved_citation_notes(retrieval))
 
         if not passages:
-            return ChatResponse(
-                answer=_no_evidence_answer(resolution),
-                evidence_status="insufficient",
-                confidence_score=0.0,
-                flags=ResponseFlags(LOW_CONFIDENCE=True),
-                disclaimer=DISCLAIMER,
-                scope=scope_info,
-            )
+            return _insufficient(_no_evidence_answer(resolution), scope_info)
 
         # 3. Build prompt
         prompt = build_prompt(request.query, passages, resolution.scopes)
@@ -131,10 +201,10 @@ async def chat(request: ChatRequest):
 
 
 @router.post("/search", response_model=SearchResponse)
-async def search(request: SearchRequest):
+async def search(request: SearchRequest, caller: Caller):
     """Run retrieval only (no LLM generation). Useful for debugging."""
     try:
-        resolution = await _run_sync(_resolve, request.query, request)
+        resolution = await _run_sync(_resolve, request.query, request, caller)
         if resolution.needs_jurisdiction:
             return SearchResponse(results=[], enhanced_query={}, scope=_scope_info(resolution))
 

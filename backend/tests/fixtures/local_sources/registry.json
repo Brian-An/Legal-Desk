@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_id": "fixture-wi-statutes",
+      "kind": "local",
+      "publisher": "Locally supplied",
+      "jurisdiction": "us-wi",
+      "collection": "statutes",
+      "local_path": "statutes",
+      "formats": [
+        "html"
+      ],
+      "coverage": {
+        "description": "Wisconsin statute excerpts."
+      },
+      "update_signals": [
+        {
+          "kind": "manual"
+        }
+      ]
+    },
+    {
+      "source_id": "madison-pd-policies",
+      "kind": "local",
+      "publisher": "Madison Police Department",
+      "jurisdiction": "us-wi-madison",
+      "collection": "agency_policy",
+      "agency": "madison-pd",
+      "local_path": "madison-pd",
+      "manifest": "manifest.json",
+      "access": "agency",
+      "formats": [
+        "html",
+        "text"
+      ],
+      "coverage": {
+        "description": "Madison Police Department general orders and procedures."
+      },
+      "update_signals": [
+        {
+          "kind": "manual"
+        }
+      ]
+    },
+    {
+      "source_id": "uw-madison-pd-policies",
+      "kind": "local",
+      "publisher": "University of Wisconsin-Madison Police Department",
+      "jurisdiction": "us-wi-madison",
+      "collection": "agency_policy",
+      "agency": "uw-madison-pd",
+      "local_path": "uw-madison-pd",
+      "manifest": "manifest.json",
+      "formats": [
+        "html"
+      ],
+      "coverage": {
+        "description": "UW-Madison Police Department general orders."
+      },
+      "update_signals": [
+        {
+          "kind": "manual"
+        }
+      ]
+    },
+    {
+      "source_id": "milwaukee-pd-policies",
+      "kind": "local",
+      "publisher": "Milwaukee Police Department",
+      "jurisdiction": "us-wi-milwaukee",
+      "collection": "agency_policy",
+      "agency": "milwaukee-pd",
+      "local_path": "milwaukee-pd",
+      "manifest": "manifest.json",
+      "formats": [
+        "html"
+      ],
+      "coverage": {
+        "description": "Milwaukee Police Department standard operating procedures."
+      },
+      "update_signals": [
+        {
+          "kind": "manual"
+        }
+      ]
+    },
+    {
+      "source_id": "madison-ordinances",
+      "kind": "local",
+      "publisher": "City of Madison",
+      "jurisdiction": "us-wi-madison",
+      "collection": "municipal_code",
+      "local_path": "madison-code",
+      "manifest": "manifest.json",
+      "formats": [
+        "html"
+      ],
+      "coverage": {
+        "description": "Madison General Ordinances."
+      },
+      "update_signals": [
+        {
+          "kind": "manual"
+        }
+      ]
+    },
+    {
+      "source_id": "milwaukee-ordinances",
+      "kind": "local",
+      "publisher": "City of Milwaukee",
+      "jurisdiction": "us-wi-milwaukee",
+      "collection": "municipal_code",
+      "local_path": "milwaukee-code",
+      "manifest": "manifest.json",
+      "formats": [
+        "html"
+      ],
+      "coverage": {
+        "description": "Milwaukee Code of Ordinances."
+      },
+      "update_signals": [
+        {
+          "kind": "manual"
+        }
+      ]
+    }
+  ]
+}

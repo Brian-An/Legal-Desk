@@ -1,7 +1,8 @@
 """Source adapters: how a sync finds a source's files and reads them.
 
-A local source needs only a folder walk. An official source needs an
-adapter that knows its publisher's catalog, registered in
+A local source needs only a folder walk, or for a source with an approval
+manifest, the manifest (``backend.ingestion.local_sources``). An official
+source needs an adapter that knows its publisher's catalog, registered in
 ``backend.ingestion.publishers.PUBLISHER_ADAPTERS`` under the registry
 ``source_id``.
 """
@@ -63,6 +64,13 @@ class SourceAdapter(Protocol):
         """Revisions and index chunks from the archived file at ``path``."""
         ...
 
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        """What ``extract`` reads besides the file and ``entry``, for the extraction cache key.
+
+        Empty when it reads nothing else.
+        """
+        ...
+
 
 class LocalFolderAdapter:
     """Every file with a registered format under the source's ``local_path``."""
@@ -94,17 +102,22 @@ class LocalFolderAdapter:
     ) -> Extraction:
         return extract_document(entry, document, path, location)
 
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        return ""
+
 
 def default_adapters(registry: SourceRegistry) -> dict[str, SourceAdapter]:
     """The adapter for each registered source that has one."""
-    # Imported here because the publisher adapters build on this module.
+    # Imported here because these adapters build on this module.
+    from backend.ingestion.local_sources import ManifestAdapter
     from backend.ingestion.publishers import PUBLISHER_ADAPTERS
 
     local = LocalFolderAdapter()
+    approved = ManifestAdapter()
     adapters: dict[str, SourceAdapter] = {}
     for entry in registry.sources:
         if entry.kind is SourceKind.LOCAL:
-            adapters[entry.source_id] = local
+            adapters[entry.source_id] = approved if entry.manifest is not None else local
         elif entry.source_id in PUBLISHER_ADAPTERS:
             adapters[entry.source_id] = PUBLISHER_ADAPTERS[entry.source_id]
     return adapters

@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     LLM_MAX_COMPLETION_TOKENS: int = Field(default=1536, gt=0)
     LLM_TEMPERATURE: float = 0.3
     EMBEDDING_MODEL: str = "text-embedding-3-small"
+    # The low-cost model that grades answers in evaluations, never in the app.
+    JUDGE_MODEL: str = "gpt-5.6-luna"
+    JUDGE_REASONING_EFFORT: ReasoningEffort = "none"
 
     # Data Source
     RAW_DATA_DIR: str = "./data"
@@ -52,6 +55,18 @@ class Settings(BaseSettings):
     # in PARENT_CONTEXT_MAX_TOKENS, otherwise its lead-in and definitions.
     PARENT_CONTEXT: bool = True
     PARENT_CONTEXT_MAX_TOKENS: int = Field(default=1000, gt=0)
+
+    # OCR for approved local PDF pages with no usable text layer
+    # (backend.ingestion.local_sources): the Tesseract command and the page
+    # image resolution in pixels per inch.
+    OCR_COMMAND: str = "tesseract"
+    OCR_RESOLUTION: int = Field(default=300, gt=0)
+
+    # Access: bearer tokens that authenticate a caller as a member of an
+    # agency, as {sha256 of the token: agency}. Only hashes are configured,
+    # so the settings never hold a usable token. A caller without a token
+    # sees public documents only.
+    ACCESS_TOKENS: dict[str, str] = {}
 
     # Sync downloads
     SYNC_USER_AGENT: str = "LegalDeskSync/1.0"

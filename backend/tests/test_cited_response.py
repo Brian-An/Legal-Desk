@@ -62,3 +62,19 @@ def test_out_of_range_excerpt_produces_an_insufficient_evidence_answer():
     assert result["sources"] == []
     assert result["evidence_status"] == "insufficient"
     assert result["flags"]["LOW_CONFIDENCE"]
+
+
+def test_paragraph_may_cite_one_excerpt_per_listed_rule():
+    passages = [{"id": "s", "document": "Rule one applies. Rule two applies. Rule three applies. Rule four applies. Rule five applies."}]
+    draft = json.dumps({
+        "complete": True,
+        "paragraphs": [{
+            "text": "Five rules apply.",
+            "citations": [{"passage": 1, "excerpt": n} for n in (1, 2, 3, 4, 5)],
+        }],
+    })
+
+    result = format_response(draft, [], {}, "Question", passages)
+
+    assert result["evidence_status"] == "supported"
+    assert result["answer_paragraphs"][0]["citations"] == [{"chunk_id": "s", "quote": passages[0]["document"]}]

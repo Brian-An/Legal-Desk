@@ -296,6 +296,9 @@ class WisconsinStatutesAdapter:
 
     version = f"wi-lrb-{PUBLISHER_EXTRACTION_VERSION}"
 
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        return ""
+
     @staticmethod
     def citation(designation: str) -> str:
         return f"Wis. Stat. § {designation}"
@@ -421,6 +424,9 @@ class WisconsinAdminCodeAdapter:
     """
 
     version = f"wi-lrb-code-{PUBLISHER_EXTRACTION_VERSION}"
+
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        return ""
 
     @staticmethod
     def citation(designation: str) -> str:

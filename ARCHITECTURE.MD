@@ -98,6 +98,10 @@ sequenceDiagram
 
     Client->>API: POST /api/chat { query, session_id? }
     Note over API: Input validation (1–2 000 chars)
+    alt Query only asks for one cited provision ("Wis. Stat. § 346.63(1)")
+        Note over API: resolve_provision() reads the keyword snapshot:<br/>no query embedding, no answer model
+        API-->>Client: JSON { answer: verbatim text, provision: { citation, publisher_url }, sources }
+    end
     API->>QE: enhance_query(query)
     QE-->>API: enhanced { corrected_text, exact_keywords, synonyms, chapter_hints }
     API->>HS: execute_hybrid_search(enhanced)
@@ -164,6 +168,7 @@ Retrieval runs on every user query and produces a ranked, token-budgeted context
 | Step             | Module               | Function                    | Description                                                                                                                                                                                                                              |
 | ---------------- | -------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Scope Resolution | `scope.py`           | `resolve_scope()`           | Resolves the states (from state names, citation forms such as "Wis. Stat.", or the request's `jurisdiction`), the as-of date (from the request's `as_of` or dates in the query), and the agency. With no state and a multi-state index, the API asks which state applies. Each named state becomes its own scope, so comparisons retrieve each state separately with an equal share of the context budget. |
+| Citation Lookup  | `citations.py`, `provisions.py` | `find_citations()`, `resolve_provision()` | Parses statute citations ("Wis. Stat. § 346.63(1)(a)", "Minn. Stat. § 169A.20, subd. 1", "Iowa Code § 321J.2(2)") and resolves each to its in-scope, effective text by rebuilding the section from its indexed chunks and walking the pinpoint markers. A resolved provision is placed ahead of the search results, carrying its publisher pinpoint link (`backend/sources/citation_styles.py`). A query that only asks for the provision is answered with its verbatim text without retrieval or generation. |
 | Query Expansion  | `query_expand.py`    | `enhance_query()`           | Expands law enforcement abbreviations (35 mappings in `abbreviations.py`), maps colloquialisms to legal terms (34 mappings in `legal_terms.py`), extracts exact statute numbers and case citations, resolves chapter hints.              |
 | Hybrid Search    | `hybrid_search.py`   | `execute_hybrid_search()`   | Runs **two parallel searches** within one scope: semantic (ChromaDB cosine similarity with the scope's `where` filter) and keyword (**BM25Okapi** ranked over in-scope chunks only). Results merged via **Reciprocal Rank Fusion** (k=60). |
 | Relevance Boost  | `relevnace_boost.py` | `apply_relevance_boost()`   | Applies multiplicative score adjustments: policy queries with local department sources boosted (×1.5), state jurisdiction (×1.2), exact statute match (×1.3), chapter hint match (×1.15).           |
@@ -179,7 +184,7 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 | Prompt Build | `prompt.py`    | `build_prompt()`          | Sends numbered passages and excerpts with the question. The model returns short paragraphs with references to those excerpts. |
 | LLM Call     | `llm.py`       | `generate_response()`     | Calls OpenAI Chat Completions via a **lazy singleton client**. Uses low reasoning effort and a 1,536-token completion cap with GPT-6 Luna.                                                                                                                                                                                    |
 | Safety       | `safety.py`    | `build_safety_addendum()` | Three independent checks: **use-of-force detection** (17 trigger terms like "deadly force", "taser", "vehicle pursuit"), **outdated source flagging** (>10 years based on filename year), **jurisdiction mismatch** (general query returning local results). Produces flags and addendum text.                                       |
-| Format       | `formatter.py` | `format_response()`       | Resolves excerpt IDs against the context sent to the model. Returns cited paragraphs, source metadata, evidence status, safety flags, and the disclaimer. |
+| Format       | `formatter.py` | `format_response()`       | Resolves excerpt IDs against the context sent to the model. Returns cited paragraphs, source metadata, evidence status, safety flags, and the disclaimer. `format_provision_response()` returns an exact lookup's verbatim text, checking that the cited pinpoint occurs in its section. |
 
 ### API Layer (`backend/api/`)
 
@@ -275,7 +280,13 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 - A **provision ID** depends only on where the provision sits in the law, e.g. `us-wi:statutes:346.63`, so it stays the same across editions.
 - A **revision ID** appends a hash of the normalized text, e.g. `us-wi:statutes:346.63@3f2a9c...`.
   An amendment or repeal gets a new revision, and the same text reflowed in another edition keeps its ID.
-- Each revision keeps its canonical citation, publisher URL, source hash, publication date, effective dates, and pinpoint anchors (URL fragments or PDF pages).
+- Each revision keeps its canonical citation, publisher URL, source hash, publication date, effective dates, edition, access, and pinpoint anchors (URL fragments or PDF pages).
+- An agency's own document is keyed under the agency, e.g. `us-wi-madison:agency_policy:madison-pd/general_order_6-200`, since two agencies in one city can number their policies alike.
+
+Local municipal codes and agency policies are read through an **approval manifest** (`backend/ingestion/local_sources.py`) that lists each approved edition by SHA-256 with its designation, title, document type, version, effective dates, and access.
+Only listed bytes are indexed, so an unreviewed or edited file never reaches retrieval.
+Editions of one designation are revisions of one provision: each ends when the next takes effect, and validation refuses a release that drops an edition the active release had.
+A scanned PDF page is read by OCR only when the manifest lists the hash of OCR text a person verified against the page, so unchecked OCR output is never indexed.
 
 `resolve_as_of()` picks the revision in force on a date from effective dates only.
 A missing effective date stays unknown and makes the answer `unknown` rather than being guessed.
@@ -390,7 +401,8 @@ All performance-critical parameters are exposed via environment variables throug
 
 #### 1. Authentication
 
-- Implment user auth
+- Agency membership is a bearer token per agency, configured as a SHA-256 hash in `ACCESS_TOKENS`; it decides who may retrieve limited-access agency documents
+- Implement per-user authentication (e.g. SSO) and map users to agencies, replacing shared agency tokens
 - Role based access
 
 #### 2. Logging
@@ -481,7 +493,8 @@ Final score clamped to [0.0, 1.0], rounded to 3 decimal places. `LOW_CONFIDENCE`
 
 ### Jurisdiction and Effective-Date Scope
 
-Every chunk carries `state_code`, `jurisdiction_code`, `agency`, `effective_start`, `effective_end` (YYYYMMDD integers, 0 for unknown), and `superseded`, taken from its source registry entry at ingestion.
+Every chunk carries `state_code`, `jurisdiction_code`, `agency`, `access`, `effective_start`, `effective_end` (YYYYMMDD integers, 0 for unknown), and `superseded`, taken from its source registry entry and manifest at ingestion.
+Agency chunks from a release built before `access` was recorded are treated as limited until the next sync, so an upgrade never widens access.
 Ingestion refuses a file outside every registered `local_path`, since an unscoped chunk would surface in every state's answers.
 `RetrievalScope.matches()` and `RetrievalScope.chroma_where()` express one rule for vector search, BM25, and cross-references:
 
@@ -490,7 +503,8 @@ Ingestion refuses a file outside every registered `local_path`, since an unscope
 | Current (default) | The scoped state; not superseded; effective start unknown or on or before today; no recorded end on or before today |
 | Future date | As current, with the future date in place of today, so text taking effect by then is included |
 | Past date | The scoped state; recorded start on or before the date; recorded end after it, or no end and not superseded |
-| Any | Agency documents only for the request's `agency` |
+| Any | Municipal code only for the request's locality (`jurisdiction` such as `us-wi-madison`) |
+| Any | Agency documents only for the request's `agency`; documents with `agency` access only when the caller's bearer token authenticates them as a member of that agency |
 
 A past-date query keeps only chunks whose recorded dates cover the date.
 When none do, the API reports that the indexed sources cannot establish the version in force, rather than answering from an undated edition.

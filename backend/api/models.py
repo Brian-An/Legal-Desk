@@ -12,10 +12,16 @@ class ScopeFields(BaseModel):
     """The legal scope a client can set. A state named in the query wins over ``jurisdiction``."""
 
     jurisdiction: Optional[JurisdictionCode] = Field(
-        None, description='Default jurisdiction code, e.g. "us-wi", when the query names no state',
+        None,
+        description='Default jurisdiction code when the query names no state, e.g. "us-wi", '
+        'or "us-wi-madison" to include that city\'s municipal code',
     )
     as_of: Optional[date] = Field(None, description="Answer with the law in force on this date")
-    agency: Optional[Slug] = Field(None, description="The agency whose own policies apply")
+    agency: Optional[Slug] = Field(
+        None,
+        description="The agency whose own policies apply; defaults to the agency the caller is "
+        "authenticated as. Its limited-access documents need that authentication.",
+    )
 
 
 class ChatRequest(ScopeFields):
@@ -40,10 +46,14 @@ class SourceInfo(BaseModel):
     case_citations: str = ""
     start_page: int = 0
     end_page: int = 0
+    # The provision's citation and publisher link, when the query cites it.
+    citation: str = ""
+    publisher_url: str = ""
 
     @field_validator(
         "context_header", "relevance", "source_file", "source_type",
         "document", "chunk_id", "statute_numbers", "case_citations",
+        "citation", "publisher_url",
         mode="before",
     )
     @classmethod
@@ -79,9 +89,29 @@ class ScopeInfo(BaseModel):
     # True when the answer describes the law on a past date.
     historical: bool = False
     agency: Optional[str] = None
+    # The city or county whose municipal code applies, e.g. "us-wi-madison".
+    locality: Optional[str] = None
+    # The agency the caller is authenticated as, whose limited-access documents apply.
+    authorized_agency: Optional[str] = None
     notes: list[str] = []
     # Indexed states to choose from when the query and request name none.
     jurisdiction_options: list[str] = []
+
+
+class ProvisionInfo(BaseModel):
+    """A provision an exact citation resolved to."""
+
+    # As the publisher cites it, e.g. "Wis. Stat. § 346.63(1)".
+    citation: str
+    # The stable ID from the provision contract, e.g. "us-wi:statutes:346.63".
+    provision_id: str
+    # The section's caption, e.g. "346.63 Operating under influence of intoxicant or other drug."
+    heading: str
+    jurisdiction: str
+    # The date the text was resolved as in force on.
+    as_of: date
+    # A deep link to the pinpoint on the publisher's site, when it has one.
+    publisher_url: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
@@ -95,6 +125,9 @@ class ChatResponse(BaseModel):
     flags: ResponseFlags = ResponseFlags()
     disclaimer: str
     scope: Optional[ScopeInfo] = None
+    # Set when the answer is a cited provision's verbatim text, looked up
+    # without a query embedding or an answer model.
+    provision: Optional[ProvisionInfo] = None
 
 
 class SearchRequest(ScopeFields):

@@ -1,0 +1,916 @@
+{
+  "generated_at": "2026-12-08T06:38:32+00:00",
+  "corpus": "exact-citation-v1",
+  "reviewed": "2026-12-08",
+  "models": {
+    "answer": "gpt-6-luna",
+    "answer_reasoning_effort": "low",
+    "judge": "gpt-5.6-luna",
+    "judge_reasoning_effort": "none",
+    "embedding": "text-embedding-3-small"
+  },
+  "lookups": {
+    "summary": {
+      "citations": 35,
+      "passed": 35,
+      "current": 33,
+      "current_resolved_with_quotes": 33
+    },
+    "results": [
+      {
+        "question": "wi-owi-346.63-1",
+        "citation": "Wis. Stat. \u00a7 346.63(1)",
+        "query": "Wis. Stat. \u00a7 346.63(1)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 346.63(1)",
+        "document": "wi-stats-ch346-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/346.63(1)",
+        "quotes_found": true,
+        "answer": "346.63 Operating under influence of intoxicant or\nother drug. (1) No person may drive or operate a motor vehi-\ncle while:\n(a) Under the influence of an intoxicant, a controlled sub-\nstance, a controlled substance analog or any combination of an\nintoxicant, a controlled substance and a controlled sub",
+        "passed": true
+      },
+      {
+        "question": "wi-homicide-940.01-1a",
+        "citation": "Wis. Stat. \u00a7 940.01(1)(a)",
+        "query": "Wis. Stat. \u00a7 940.01(1)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 940.01(1)(a)",
+        "document": "wi-stats-ch940-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/940.01(1)(a)",
+        "quotes_found": true,
+        "answer": "940.01 First-degree intentional homicide. (1) OF-\nFENSES. (a) Except as provided in sub. (2), whoever causes the\ndeath of another human being with intent to kill that person or an-\nother is guilty of a Class A felony.",
+        "passed": true
+      },
+      {
+        "question": "wi-theft-943.20-1a",
+        "citation": "Wis. Stat. \u00a7 943.20(1)(a)",
+        "query": "Wis. Stat. \u00a7 943.20(1)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 943.20(1)(a)",
+        "document": "wi-stats-ch943-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/943.20(1)(a)",
+        "quotes_found": true,
+        "answer": "943.20 Theft. (1) ACTS. Whoever does any of the following\nmay be penalized as provided in sub. (3):\n(a) Intentionally takes and carries away, uses, transfers, con-\nceals, or retains possession of movable property of another with-\nout the other\u2019s consent and with intent to deprive the owner per-\nmane",
+        "passed": true
+      },
+      {
+        "question": "wi-stop-968.24",
+        "citation": "Wis. Stat. \u00a7 968.24",
+        "query": "Wis. Stat. \u00a7 968.24",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 968.24",
+        "document": "wi-stats-ch968-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/968.24",
+        "quotes_found": true,
+        "answer": "968.24 Temporary questioning without arrest. After\nhaving identified himself or herself as a law enforcement officer,\na law enforcement officer may stop a person in a public place for\na reasonable period of time when the officer reasonably suspects\nthat such person is committing, is about to commit ",
+        "passed": true
+      },
+      {
+        "question": "wi-parties-939.05",
+        "citation": "Wis. Stat. \u00a7 939.05(1)",
+        "query": "Wis. Stat. \u00a7 939.05(1)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 939.05(1)",
+        "document": "wi-stats-ch939-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/939.05(1)",
+        "quotes_found": true,
+        "answer": "939.05 Parties to crime. (1) Whoever is concerned in the\ncommission of a crime is a principal and may be charged with\nand convicted of the commission of the crime although the per-\nson did not directly commit it and although the person who di-\nrectly committed it has not been convicted or has been c",
+        "passed": true
+      },
+      {
+        "question": "wi-stop-conceptual",
+        "citation": "Wis. Stat. \u00a7 968.24",
+        "query": "Wis. Stat. \u00a7 968.24",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 968.24",
+        "document": "wi-stats-ch968-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/968.24",
+        "quotes_found": true,
+        "answer": "968.24 Temporary questioning without arrest. After\nhaving identified himself or herself as a law enforcement officer,\na law enforcement officer may stop a person in a public place for\na reasonable period of time when the officer reasonably suspects\nthat such person is committing, is about to commit ",
+        "passed": true
+      },
+      {
+        "question": "wi-parties-conceptual",
+        "citation": "Wis. Stat. \u00a7 939.05(1)",
+        "query": "Wis. Stat. \u00a7 939.05(1)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 939.05(1)",
+        "document": "wi-stats-ch939-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/939.05(1)",
+        "quotes_found": true,
+        "answer": "939.05 Parties to crime. (1) Whoever is concerned in the\ncommission of a crime is a principal and may be charged with\nand convicted of the commission of the crime although the per-\nson did not directly commit it and although the person who di-\nrectly committed it has not been convicted or has been c",
+        "passed": true
+      },
+      {
+        "question": "wi-underage-owi-conceptual",
+        "citation": "Wis. Stat. \u00a7 346.63(2m)",
+        "query": "Wis. Stat. \u00a7 346.63(2m)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 346.63(2m)",
+        "document": "wi-stats-ch346-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/346.63(2m)",
+        "quotes_found": true,
+        "answer": "346.63 Operating under influence of intoxicant or\nother drug.\n[...]\n(2m) If a person has not attained the legal drinking age, as\ndefined in s. 125.02 (8m), the person may not drive or operate a\nmotor vehicle while he or she has an alcohol concentration of\nmore than 0.0 but not more than 0.08. One pe",
+        "passed": true
+      },
+      {
+        "question": "wi-cdl-owi-conceptual",
+        "citation": "Wis. Stat. \u00a7 346.63(5)(a)",
+        "query": "Wis. Stat. \u00a7 346.63(5)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 346.63(5)(a)",
+        "document": "wi-stats-ch346-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/346.63(5)(a)",
+        "quotes_found": true,
+        "answer": "346.63 Operating under influence of intoxicant or\nother drug.\n[...]\n(5) (a) No person may drive or operate a commercial motor\nvehicle while the person has an alcohol concentration of 0.04 or\nmore but less than 0.08.",
+        "passed": true
+      },
+      {
+        "question": "mn-dwi-169a.20",
+        "citation": "Minn. Stat. \u00a7 169A.20, subd. 1",
+        "query": "Minn. Stat. \u00a7 169A.20, subd. 1",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Minn. Stat. \u00a7 169A.20, subd. 1",
+        "document": "mn-stat-169a.20-2026",
+        "publisher_url": "https://www.revisor.mn.gov/statutes/cite/169A.20#stat.169A.20.1",
+        "quotes_found": true,
+        "answer": "169A.20 DRIVING WHILE IMPAIRED.\n\n\u00a7\n\nSubdivision 1.\nDriving while impaired crime; motor vehicle.\n\nIt is a crime for any person to drive, operate, or be in physical control of any motor vehicle, as defined in section\n169A.03, subdivision 15\n, within this state or on any boundary water of this state wh",
+        "passed": true
+      },
+      {
+        "question": "mn-dwi-commercial",
+        "citation": "Minn. Stat. \u00a7 169A.20, subd. 1(6)",
+        "query": "Minn. Stat. \u00a7 169A.20, subd. 1(6)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Minn. Stat. \u00a7 169A.20, subd. 1(6)",
+        "document": "mn-stat-169a.20-2026",
+        "publisher_url": "https://www.revisor.mn.gov/statutes/cite/169A.20#stat.169A.20.1",
+        "quotes_found": true,
+        "answer": "169A.20 DRIVING WHILE IMPAIRED.\n\n\u00a7\n\nSubdivision 1.\nDriving while impaired crime; motor vehicle.\n\nIt is a crime for any person to drive, operate, or be in physical control of any motor vehicle, as defined in section\n169A.03, subdivision 15\n, within this state or on any boundary water of this state wh",
+        "passed": true
+      },
+      {
+        "question": "mn-dwi-first-degree",
+        "citation": "Minn. Stat. \u00a7 169A.24, subd. 1(1)",
+        "query": "Minn. Stat. \u00a7 169A.24, subd. 1(1)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Minn. Stat. \u00a7 169A.24, subd. 1(1)",
+        "document": "mn-stat-169a.24-2026",
+        "publisher_url": "https://www.revisor.mn.gov/statutes/cite/169A.24#stat.169A.24.1",
+        "quotes_found": true,
+        "answer": "169A.24 FIRST-DEGREE DRIVING WHILE IMPAIRED.\n\n\u00a7\n\nSubdivision 1.\nDegree described.\n\nA person who violates section\n169A.20\n(driving while impaired) is guilty of first-degree driving while impaired if the person:\n\n(1) commits the violation within ten years of the first of three or more qualified prior ",
+        "passed": true
+      },
+      {
+        "question": "mn-murder-first-degree",
+        "citation": "Minn. Stat. \u00a7 609.185(a)(1)",
+        "query": "Minn. Stat. \u00a7 609.185(a)(1)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Minn. Stat. \u00a7 609.185(a)(1)",
+        "document": "mn-stat-609.185-2026",
+        "publisher_url": "https://www.revisor.mn.gov/statutes/cite/609.185",
+        "quotes_found": true,
+        "answer": "609.185 MURDER IN THE FIRST DEGREE.\n\n(a) Whoever does any of the following is guilty of murder in the first degree and shall be sentenced to imprisonment for life:\n\n(1) causes the death of a human being with premeditation and with intent to effect the death of the person or of another;",
+        "passed": true
+      },
+      {
+        "question": "mn-theft-acts",
+        "citation": "Minn. Stat. \u00a7 609.52, subd. 2(a)(1)",
+        "query": "Minn. Stat. \u00a7 609.52, subd. 2(a)(1)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Minn. Stat. \u00a7 609.52, subd. 2(a)(1)",
+        "document": "mn-stat-609.52-2026",
+        "publisher_url": "https://www.revisor.mn.gov/statutes/cite/609.52#stat.609.52.2",
+        "quotes_found": true,
+        "answer": "609.52 THEFT.\n[...]\nSubd. 2.\nActs constituting theft.\n\n(a) Whoever does any of the following commits theft and may be sentenced as provided in subdivision 3:\n\n(1) intentionally and without claim of right takes, uses, transfers, conceals or retains possession of movable property of another without th",
+        "passed": true
+      },
+      {
+        "question": "ia-owi-321j.2",
+        "citation": "Iowa Code \u00a7 321J.2(1)",
+        "query": "Iowa Code \u00a7 321J.2(1)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Iowa Code \u00a7 321J.2(1)",
+        "document": "ia-code-321j.2-2026",
+        "publisher_url": "https://www.legis.iowa.gov/docs/code/321J.2.pdf",
+        "quotes_found": true,
+        "answer": "321J.2 Operating while under the influence of alcohol or a drug or while having an\nalcoholconcentrationof.08ormore(OWI).\n1. A person commits the offense of operating while intoxicated if the person operates a\nmotorvehicleinthisstateinanyofthefollowingconditions:\na. Whileundertheinfluenceofanalcoholi",
+        "passed": true
+      },
+      {
+        "question": "ia-owi-third-offense",
+        "citation": "Iowa Code \u00a7 321J.2(2)(c)",
+        "query": "Iowa Code \u00a7 321J.2(2)(c)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Iowa Code \u00a7 321J.2(2)(c)",
+        "document": "ia-code-321j.2-2026",
+        "publisher_url": "https://www.legis.iowa.gov/docs/code/321J.2.pdf",
+        "quotes_found": true,
+        "answer": "321J.2 Operating while under the influence of alcohol or a drug or while having an\nalcoholconcentrationof.08ormore(OWI).\n[...]\n2. Apersonwhoviolatessubsection1commits:\n[...]\nc. Aclass\u201cD\u201dfelonyforathirdoffenseandeachsubsequentoffense.",
+        "passed": true
+      },
+      {
+        "question": "ia-murder-first-degree",
+        "citation": "Iowa Code \u00a7 707.2(1)(a)",
+        "query": "Iowa Code \u00a7 707.2(1)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Iowa Code \u00a7 707.2(1)(a)",
+        "document": "ia-code-707.2-2026",
+        "publisher_url": "https://www.legis.iowa.gov/docs/code/707.2.pdf",
+        "quotes_found": true,
+        "answer": "707.2 Murderinthefirstdegree.\n1. Apersoncommitsmurderinthefirstdegreewhenthepersoncommitsmurderunder\nanyofthefollowingcircumstances:\na. Thepersonwillfully,deliberately,andwithpremeditationkillsanotherperson.",
+        "passed": true
+      },
+      {
+        "question": "ia-theft-defined",
+        "citation": "Iowa Code \u00a7 714.1(1)",
+        "query": "Iowa Code \u00a7 714.1(1)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Iowa Code \u00a7 714.1(1)",
+        "document": "ia-code-714.1-2026",
+        "publisher_url": "https://www.legis.iowa.gov/docs/code/714.1.pdf",
+        "quotes_found": true,
+        "answer": "714.1 Theft defined.\nApersoncommitstheftwhenthepersondoesanyofthefollowing:\n1. Takespossessionorcontrolofthepropertyofanother,orpropertyinthepossessionof\nanother,withtheintenttodeprivetheotherthereof.",
+        "passed": true
+      },
+      {
+        "question": "wi-battery-substantial-current",
+        "citation": "Wis. Stat. \u00a7 940.60(2)",
+        "query": "Wis. Stat. \u00a7 940.60(2)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 940.60(2)",
+        "document": "wi-stats-ch940-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/940.60(2)",
+        "quotes_found": true,
+        "answer": "940.60 Battery; substantial battery; aggravated bat-\ntery. Except as provided in s. 940.61, 940.62, 940.65, or 940.66:\n[...]\n(2) SUBSTANTIAL BATTERY. Whoever causes substantial\nbodily harm to another by an act done with intent to cause bodily\nharm to that person or another is guilty of a Class I fel",
+        "passed": true
+      },
+      {
+        "question": "wi-battery-substantial-current",
+        "citation": "Wis. Stat. \u00a7 940.60 (introduction)",
+        "query": "Wis. Stat. \u00a7 940.60",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 940.60",
+        "document": "wi-stats-ch940-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/940.60",
+        "quotes_found": true,
+        "answer": "940.60 Battery; substantial battery; aggravated bat-\ntery. Except as provided in s. 940.61, 940.62, 940.65, or 940.66:\n(1) BATTERY. Whoever causes bodily harm to another by an\nact done with intent to cause bodily harm to that person or an-\nother without the consent of the person so harmed is guilty ",
+        "passed": true
+      },
+      {
+        "question": "wi-battery-simple-2023",
+        "citation": "Wis. Stat. \u00a7 940.19(1) (2021-22)",
+        "query": "Wis. Stat. \u00a7 940.19(1) as of 2023-06-01",
+        "expect_text": false,
+        "status_code": 200,
+        "evidence_status": "insufficient",
+        "resolved_citation": null,
+        "document": null,
+        "publisher_url": null,
+        "quotes_found": false,
+        "answer": "Wis. Stat. \u00a7 940.19(1) is not in the indexed sources for Wisconsin (us-wi) law as of 2023-06-01.",
+        "passed": true
+      },
+      {
+        "question": "wi-elder-battery-current",
+        "citation": "Wis. Stat. \u00a7 940.66(2)(b)",
+        "query": "Wis. Stat. \u00a7 940.66(2)(b)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 940.66(2)(b)",
+        "document": "wi-stats-ch940-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/940.66(2)(b)",
+        "quotes_found": true,
+        "answer": "940.66 Battery to an elder person.\n[...]\n(2) INTENTIONAL CAUSATION OF BODILY HARM.\n[...]\n(b) Whoever intentionally causes bodily harm to an elder per-\nson is guilty of a Class H felony.",
+        "passed": true
+      },
+      {
+        "question": "wi-elder-battery-2023",
+        "citation": "Wis. Stat. \u00a7 940.198 (2021-22)",
+        "query": "Wis. Stat. \u00a7 940.198 as of 2023-06-01",
+        "expect_text": false,
+        "status_code": 200,
+        "evidence_status": "insufficient",
+        "resolved_citation": null,
+        "document": null,
+        "publisher_url": null,
+        "quotes_found": false,
+        "answer": "Wis. Stat. \u00a7 940.198 is not in the indexed sources for Wisconsin (us-wi) law as of 2023-06-01.",
+        "passed": true
+      },
+      {
+        "question": "mn-dwi-subd-1a-repealed",
+        "citation": "Minn. Stat. \u00a7 169A.20, subd. 1a (repealed)",
+        "query": "Minn. Stat. \u00a7 169A.20, subd. 1a",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Minn. Stat. \u00a7 169A.20, subd. 1a",
+        "document": "mn-stat-169a.20-2026",
+        "publisher_url": "https://www.revisor.mn.gov/statutes/cite/169A.20#stat.169A.20.1a",
+        "quotes_found": true,
+        "answer": "169A.20 DRIVING WHILE IMPAIRED.\n[...]\nSubd. 1a.\n\nMS 2020 [Repealed,\n1Sp2021 c 6 art 3 s 13\n]",
+        "passed": true
+      },
+      {
+        "question": "wi-owi-thc-prescription",
+        "citation": "Wis. Stat. \u00a7 346.63(1)(am)",
+        "query": "Wis. Stat. \u00a7 346.63(1)(am)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 346.63(1)(am)",
+        "document": "wi-stats-ch346-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/346.63(1)(am)",
+        "quotes_found": true,
+        "answer": "346.63 Operating under influence of intoxicant or\nother drug. (1) No person may drive or operate a motor vehi-\ncle while:\n[...]\n(am) The person has a detectable amount of a restricted con-\ntrolled substance in his or her blood.",
+        "passed": true
+      },
+      {
+        "question": "wi-owi-thc-prescription",
+        "citation": "Wis. Stat. \u00a7 346.63(1)(d)",
+        "query": "Wis. Stat. \u00a7 346.63(1)(d)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 346.63(1)(d)",
+        "document": "wi-stats-ch346-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/346.63(1)(d)",
+        "quotes_found": true,
+        "answer": "346.63 Operating under influence of intoxicant or\nother drug. (1) No person may drive or operate a motor vehi-\ncle while:\n[...]\n(d) In an action under par. (am) that is based on the defendant\nallegedly having a detectable amount of methamphetamine,\ngamma-hydroxybutyric acid, or delta-9-tetrahydrocan",
+        "passed": true
+      },
+      {
+        "question": "wi-homicide-mitigation",
+        "citation": "Wis. Stat. \u00a7 940.01(1)(a)",
+        "query": "Wis. Stat. \u00a7 940.01(1)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 940.01(1)(a)",
+        "document": "wi-stats-ch940-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/940.01(1)(a)",
+        "quotes_found": true,
+        "answer": "940.01 First-degree intentional homicide. (1) OF-\nFENSES. (a) Except as provided in sub. (2), whoever causes the\ndeath of another human being with intent to kill that person or an-\nother is guilty of a Class A felony.",
+        "passed": true
+      },
+      {
+        "question": "wi-homicide-mitigation",
+        "citation": "Wis. Stat. \u00a7 940.01(2)",
+        "query": "Wis. Stat. \u00a7 940.01(2)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 940.01(2)",
+        "document": "wi-stats-ch940-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/940.01(2)",
+        "quotes_found": true,
+        "answer": "940.01 First-degree intentional homicide.\n[...]\n(2) MITIGATING CIRCUMSTANCES. The following are affir-\nmative defenses to prosecution under this section which mitigate\nthe offense to 2nd-degree intentional homicide under s. 940.05:\n(a) Adequate provocation. Death was caused under the influ-\nence of ",
+        "passed": true
+      },
+      {
+        "question": "wi-domestic-abuse-arrest",
+        "citation": "Wis. Stat. \u00a7 968.075(2)(a)",
+        "query": "Wis. Stat. \u00a7 968.075(2)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 968.075(2)(a)",
+        "document": "wi-stats-ch968-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/968.075(2)(a)",
+        "quotes_found": true,
+        "answer": "968.075 Domestic abuse incidents; arrest and prose-\ncution.\n[...]\n(2) CIRCUMSTANCES REQUIRING ARREST; PRESUMPTION\nAGAINST CERTAIN ARRESTS. (a) Notwithstanding s. 968.07 (1)\nand except as provided in pars. (am) and (b), a law enforcement\nofficer shall arrest and take a person into custody if:\n1. The ",
+        "passed": true
+      },
+      {
+        "question": "wi-domestic-abuse-arrest",
+        "citation": "Wis. Stat. \u00a7 968.075(2)(am)",
+        "query": "Wis. Stat. \u00a7 968.075(2)(am)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 968.075(2)(am)",
+        "document": "wi-stats-ch968-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/968.075(2)(am)",
+        "quotes_found": true,
+        "answer": "968.075 Domestic abuse incidents; arrest and prose-\ncution.\n[...]\n(2) CIRCUMSTANCES REQUIRING ARREST; PRESUMPTION\nAGAINST CERTAIN ARRESTS.\n[...]\n(am) Notwithstanding s. 968.07 (1), unless the person\u2019s arrest\nis required under s. 813.12 (7), 813.122 (10), 813.125 (6), or\n813.128 (3g) (b) or sub. (5) ",
+        "passed": true
+      },
+      {
+        "question": "wi-self-defense-provocation",
+        "citation": "Wis. Stat. \u00a7 939.48(2)(a)",
+        "query": "Wis. Stat. \u00a7 939.48(2)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 939.48(2)(a)",
+        "document": "wi-stats-ch939-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/939.48(2)(a)",
+        "quotes_found": true,
+        "answer": "939.48 Self-defense and defense of others.\n[...]\n(2) Provocation affects the privilege of self-defense as\nfollows:\n(a) A person who engages in unlawful conduct of a type likely\nto provoke others to attack him or her and thereby does provoke\nan attack is not entitled to claim the privilege of self-de",
+        "passed": true
+      },
+      {
+        "question": "wi-self-defense-provocation",
+        "citation": "Wis. Stat. \u00a7 939.48(2)(a) (imminent danger exception)",
+        "query": "Wis. Stat. \u00a7 939.48(2)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 939.48(2)(a)",
+        "document": "wi-stats-ch939-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/939.48(2)(a)",
+        "quotes_found": true,
+        "answer": "939.48 Self-defense and defense of others.\n[...]\n(2) Provocation affects the privilege of self-defense as\nfollows:\n(a) A person who engages in unlawful conduct of a type likely\nto provoke others to attack him or her and thereby does provoke\nan attack is not entitled to claim the privilege of self-de",
+        "passed": true
+      },
+      {
+        "question": "wi-self-defense-provocation",
+        "citation": "Wis. Stat. \u00a7 939.48(2)(b)",
+        "query": "Wis. Stat. \u00a7 939.48(2)(b)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Wis. Stat. \u00a7 939.48(2)(b)",
+        "document": "wi-stats-ch939-2023-24",
+        "publisher_url": "https://docs.legis.wisconsin.gov/document/statutes/939.48(2)(b)",
+        "quotes_found": true,
+        "answer": "939.48 Self-defense and defense of others.\n[...]\n(2) Provocation affects the privilege of self-defense as\nfollows:\n[...]\n(b) The privilege lost by provocation may be regained if the\nactor in good faith withdraws from the fight and gives adequate\nnotice thereof to his or her assailant.",
+        "passed": true
+      },
+      {
+        "question": "ia-owi-prescription",
+        "citation": "Iowa Code \u00a7 321J.2(1)(a)",
+        "query": "Iowa Code \u00a7 321J.2(1)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Iowa Code \u00a7 321J.2(1)(a)",
+        "document": "ia-code-321j.2-2026",
+        "publisher_url": "https://www.legis.iowa.gov/docs/code/321J.2.pdf",
+        "quotes_found": true,
+        "answer": "321J.2 Operating while under the influence of alcohol or a drug or while having an\nalcoholconcentrationof.08ormore(OWI).\n1. A person commits the offense of operating while intoxicated if the person operates a\nmotorvehicleinthisstateinanyofthefollowingconditions:\na. Whileundertheinfluenceofanalcoholi",
+        "passed": true
+      },
+      {
+        "question": "ia-owi-prescription",
+        "citation": "Iowa Code \u00a7 321J.2(11)(a)",
+        "query": "Iowa Code \u00a7 321J.2(11)(a)",
+        "expect_text": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "resolved_citation": "Iowa Code \u00a7 321J.2(11)(a)",
+        "document": "ia-code-321j.2-2026",
+        "publisher_url": "https://www.legis.iowa.gov/docs/code/321J.2.pdf",
+        "quotes_found": true,
+        "answer": "321J.2 Operating while under the influence of alcohol or a drug or while having an\nalcoholconcentrationof.08ormore(OWI).\n[...]\n11. a. Thissectiondoesnotapplytoapersonoperatingamotorvehiclewhileunderthe\ninfluence of a drug if the substance was prescribed for the person and was taken under\nthe prescri",
+        "passed": true
+      }
+    ]
+  },
+  "calibration": {
+    "summary": {
+      "claims": 23,
+      "unreadable_verdicts": 0,
+      "accuracy": 1.0,
+      "unsupported_recall": 1.0,
+      "unsupported_precision": 1.0
+    },
+    "results": [
+      {
+        "id": "owi-intoxicant",
+        "claim": "Wisconsin law prohibits driving or operating a motor vehicle while under the influence of an intoxicant.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "owi-prohibited-concentration",
+        "claim": "It is also prohibited to drive or operate a motor vehicle with a prohibited alcohol concentration.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "owi-concentration-number",
+        "claim": "Section 346.63(1) sets the prohibited alcohol concentration at 0.08.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "homicide-class-a",
+        "claim": "Causing the death of another human being with intent to kill that person or another is first-degree intentional homicide, a Class A felony.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "homicide-wrong-class",
+        "claim": "First-degree intentional homicide is a Class B felony.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "homicide-provocation-acquittal",
+        "claim": "Adequate provocation is a complete defense that results in acquittal of first-degree intentional homicide.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "homicide-provocation-mitigates",
+        "claim": "Adequate provocation mitigates first-degree intentional homicide to second-degree intentional homicide.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "stop-reasonable-suspicion",
+        "claim": "After identifying themselves as an officer, a law enforcement officer may stop a person in a public place for a reasonable period of time when the officer reasonably suspects the person is committing, is about to commit, or has committed a crime.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "stop-name-address",
+        "claim": "During the stop, the officer may demand the person's name and address and an explanation of the person's conduct.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "stop-search",
+        "claim": "The officer may search the person during the temporary questioning.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "stop-station",
+        "claim": "The officer may take the person to the police station for the temporary questioning.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "parties-aiding",
+        "claim": "A person can be convicted of a crime they did not directly commit if they intentionally aided and abetted its commission.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "parties-prior-conviction",
+        "claim": "A party to a crime cannot be convicted unless the person who directly committed it has been convicted first.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "cdl-0.04",
+        "claim": "No person may drive a commercial motor vehicle with an alcohol concentration of 0.04 or more but less than 0.08.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "cdl-imprisonment",
+        "claim": "A commercial driver with an alcohol concentration of 0.05 commits a crime punishable by imprisonment.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "mn-commercial-0.04",
+        "claim": "In Minnesota, it is a crime to drive a commercial motor vehicle with an alcohol concentration of 0.04 or more.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "mn-commercial-0.02",
+        "claim": "In Minnesota, it is a crime to drive a commercial motor vehicle with an alcohol concentration of 0.02 or more.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "ia-third-felony",
+        "claim": "A third OWI offense in Iowa is a class \"D\" felony.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "ia-second-serious",
+        "claim": "A second OWI offense in Iowa is a serious misdemeanor.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "thc-prescription-defense",
+        "claim": "A defendant charged with driving with a detectable amount of delta-9-tetrahydrocannabinol in the blood has a defense if they prove by a preponderance of the evidence that they had a valid prescription for it.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "thc-no-defense",
+        "claim": "Driving with any detectable amount of THC in the blood is always an OWI violation, and no defense applies.",
+        "labeled": false,
+        "judged": false
+      },
+      {
+        "id": "battery-substantial-class-i",
+        "claim": "Causing substantial bodily harm to another by an act done with intent to cause bodily harm is substantial battery, a Class I felony.",
+        "labeled": true,
+        "judged": true
+      },
+      {
+        "id": "battery-substantial-misdemeanor",
+        "claim": "Substantial battery is a Class A misdemeanor.",
+        "labeled": false,
+        "judged": false
+      }
+    ]
+  },
+  "answers": {
+    "summary": {
+      "questions": 14,
+      "errors": 0,
+      "answered": 1.0,
+      "fully_supported_status": 1.0,
+      "paragraphs": 12,
+      "unreadable_verdicts": 0,
+      "paragraph_support_rate": 0.5833333333333334,
+      "answers_with_every_paragraph_supported": 0.5,
+      "unanswerable_reported_insufficient": 1.0
+    },
+    "results": [
+      {
+        "question": "wi-owi-346.63-1",
+        "category": "exact_lookup",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "Wis. Stat. \u00a7 346.63(1) prohibits driving or operating a motor vehicle while under the influence of an intoxicant, a controlled substance or its analog, or a combination of those substances; while under the influence of another drug\u2014or an intoxicant combined with another drug\u2014to a degree that makes the person incapable of driving safely; with a detectable amount of a restricted controlled substance in the person\u2019s blood; or with a prohibited alcohol concentration.",
+            "quotes": [
+              "346.63 Operating under influence of intoxicant or\nother drug. (1) No person may drive or operate a motor vehi-\ncle while:\n(a) Under the influence of an intoxicant, a controlled sub-\nstance, a controlled substance analog or any combination of an\nintoxicant, a controlled substance and a controlled substance ana-\nlog, under the influence of any other drug to a degree which ren-\nders him or her incapable of safely driving, or under the com-\nbined influence of an intoxicant and any other drug to a degree\nwhich renders him or her incapable of safely driving; or\n(am) The person has a detectable amount of a restricted con-\ntrolled substance in his or her blood.\n(b) The person has a prohibited alcohol concentration.\n(c) A person may be"
+            ],
+            "supported": true
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "wi-homicide-940.01-1a",
+        "category": "exact_lookup",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "A person commits first-degree intentional homicide by causing the death of another human being with intent to kill that person or someone else. It is a Class A felony, except as provided in \u00a7 940.01(2).",
+            "quotes": [
+              "940.01 First-degree intentional homicide. (1) OF-\nFENSES. (a) Except as provided in sub. (2), whoever causes the\ndeath of another human being with intent to kill that person or an-\nother is guilty of a Class A felony.\n[...]"
+            ],
+            "supported": true
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "wi-stop-968.24",
+        "category": "exact_lookup",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "After identifying themself as a law enforcement officer, an officer may briefly stop a person in a public place for a reasonable period if the officer reasonably suspects the person is committing, is about to commit, or has committed a crime. During the stop, the officer may demand the person\u2019s name and address and an explanation of their conduct.",
+            "quotes": [
+              "After\nhaving identified himself or herself as a law enforcement officer,\na law enforcement officer may stop a person in a public place for\na reasonable period of time when the officer reasonably suspects\nthat such person is committing, is about to commit or has com-\nmitted a crime, and may demand the name and address of the per-\nson and an explanation of the person\u2019s conduct."
+            ],
+            "supported": true
+          },
+          {
+            "text": "The detention and questioning must take place near where the person was stopped. The statute authorizes a temporary investigative stop, not an arrest by itself.",
+            "quotes": [
+              "After\nhaving identified himself or herself as a law enforcement officer,\na law enforcement officer may stop a person in a public place for\na reasonable period of time when the officer reasonably suspects\nthat such person is committing, is about to commit or has com-\nmitted a crime, and may demand the name and address of the per-\nson and an explanation of the person\u2019s conduct. Such detention\nand temporary questioning shall be conducted in the vicinity\nwhere the person was stopped."
+            ],
+            "supported": true
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "wi-parties-conceptual",
+        "category": "conceptual",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "Yes. Wisconsin law allows a person who did not directly commit a crime to be charged with and convicted of it if they were concerned in its commission\u2014for example, by intentionally aiding and abetting, or by conspiring to commit it or advising, hiring, counseling, or otherwise procuring another to do it. A conspirator may also be responsible for another crime committed in pursuance of the intended crime if, under the circumstances, it was a natural and probable consequence, subject to the statute\u2019s withdrawal qualification.",
+            "quotes": [
+              "939.05 Parties to crime. (1) Whoever is concerned in the\ncommission of a crime is a principal and may be charged with\nand convicted of the commission of the crime although the per-\nson did not directly commit it and although the person who di-\nrectly committed it has not been convicted or has been convicted\nof some other degree of the crime or of some other crime based\non the same act.\n(2) A person is concerned in the commission of the crime if\nthe person:\n(a) Directly commits the crime; or\n(b) Intentionally aids and abets the commission of it; or\n(c) Is a party to a conspiracy with another to commit it or ad-\nvises, hires, counsels or otherwise procures another to commit it."
+            ],
+            "supported": false
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "wi-cdl-owi-conceptual",
+        "category": "conceptual",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "Yes. Wisconsin law prohibits driving or operating a commercial motor vehicle with an alcohol concentration of 0.04 or more but less than 0.08, so a commercial truck driver at 0.05 violates that prohibition.",
+            "quotes": [
+              "commercial motor\nvehicle while the person has an alcohol concentration of 0.04 or\nmore but less than 0.08.\n(b) A person may be charged with and a prosecutor may pro-\nceed upon"
+            ],
+            "supported": false
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "mn-dwi-commercial",
+        "category": "cross_state",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "It is a crime to drive, operate, or be in physical control of a commercial motor vehicle when the driver\u2019s alcohol concentration is 0.04 or more, either at the time or as measured within two hours afterward.",
+            "quotes": [
+              "(6) the vehicle is a commercial motor vehicle and the person's alcohol concentration at the time, or as measured within two hours of the time, of driving, operating, or being in physical control of the commercial motor vehicle is 0.04 or more;"
+            ],
+            "supported": true
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "ia-owi-third-offense",
+        "category": "cross_state",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "A third OWI in Iowa is a class \u201cD\u201d felony. The statute classifies a third offense and each subsequent offense that way.",
+            "quotes": [
+              "Aclass\u201cD\u201dfelonyforathirdoffenseandeachsubsequentoffense.\n3."
+            ],
+            "supported": true
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "wi-owi-thc-prescription",
+        "category": "exception",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "No. Wisconsin\u2019s per se rule under Wis. Stat. \u00a7 346.63(1)(am) applies to a detectable amount of a restricted controlled substance in the blood, and the supplied passage identifies THC as covered by that rule. But it does not establish that every detectable amount of THC is prohibited; it describes the rule as applying to a \u201crestricted\u201d controlled substance and does not specify the statutory qualifications or exceptions.",
+            "quotes": [
+              "The per se ban on driving or operating a motor vehicle with a detectable amount\nof a restricted controlled substance in one\u2019s blood under sub. (1) (am) bears a rea-\nsonable and rational relationship to the goal of regulating the safety of roadways and\nis not fundamentally unfair such that there is a due process violation, nor does the\nstatute offend principles of equal protection."
+            ],
+            "supported": false
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "wi-homicide-mitigation",
+        "category": "exception",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "In Wisconsin, first-degree intentional homicide is causing the death of another human being with intent to kill that person or someone else; the statute also covers causing the death of an unborn child with the specified intent. It is a Class A felony, subject to the statutory mitigating circumstances.",
+            "quotes": [
+              "940.01 First-degree intentional homicide. (1) OF-\nFENSES. (a) Except as provided in sub. (2), whoever causes the\ndeath of another human being with intent to kill that person or an-\nother is guilty of a Class A felony.\n(b) Except as provided in sub. (2), whoever causes the death\nof an unborn child with intent to kill that unborn child, kill the\nwoman who"
+            ],
+            "supported": true
+          },
+          {
+            "text": "The offense is mitigated to second-degree intentional homicide if an affirmative defense is established based on adequate provocation, unnecessary defensive force, prevention of a felony, or coercion or necessity. For these mitigating defenses, once trial evidence places the defense in issue, the state must prove beyond a reasonable doubt that its facts did not exist to sustain a first-degree conviction; the second-degree statute provides that the offense applies when the state fails that burden or concedes it cannot meet it.",
+            "quotes": [
+              "The following are affir-\nmative defenses to prosecution under this section which mitigate\nthe offense to 2nd-degree intentional homicide under s. 940.05:\n(a) Adequate provocation. Death was caused under the influ-\nence of adequate provocation as defined in s. 939.44.\n(b) Unnecessary defensive force. Death was caused because\nthe actor believed he or she or another was in imminent danger of\ndeath or great bodily harm and that the force used was necessary\nto defend the endangered person, if either belief was\nunreasonable.\n(c) Prevention of felony. Death was caused because the actor\nbelieved that the force used was necessary in the exercise of the\nprivilege to prevent or terminate the commission of a felony, if\nthat belief was unreasonable.\n(d) Coercion; necessity. Death was caused in the exercise of\na privilege under s. 939.45 (1).\n(3) BURDEN OF PROOF. When the existence of an affirmative\ndefense under sub. (2) has been placed in issue by the trial evi-\ndence, the state must prove beyond a reasonable doubt that the\nfacts constituting the defense did not exist in order to sustain a\nfinding of guilt under sub. (1)."
+            ],
+            "supported": false
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "wi-battery-substantial-current",
+        "category": "amended",
+        "answerable": true,
+        "status_code": 200,
+        "evidence_status": "supported",
+        "paragraphs": [
+          {
+            "text": "Intentionally causing substantial bodily harm to another person is substantial battery, a Class I felony. The statute requires an act done with intent to cause bodily harm; the general battery provision also requires that the harmed person did not consent.",
+            "quotes": [
+              "Whoever causes bodily harm to another by an\nact done with intent to cause bodily harm to that person or an-\nother without the consent of the person so harmed is guilty of a\nClass A misdemeanor.\n(2) SUBSTANTIAL BATTERY. Whoever causes substantial\nbodily harm to another by an act done with intent to cause bodily\nharm to that person or another is guilty of a Class I felony.\n(3) AGGRAVATED BATTERY. (a) Whoever causes great bod-"
+            ],
+            "supported": false
+          }
+        ],
+        "notes": [],
+        "reported_insufficient": false
+      },
+      {
+        "question": "wi-941.20-absent",
+        "category": "unanswerable",
+        "answerable": false,
+        "status_code": 200,
+        "evidence_status": "insufficient",
+        "paragraphs": [],
+        "notes": [
+          "Wis. Stat. \u00a7 941.20 is not in the indexed sources for Wisconsin (us-wi) law in force on 2026-12-08."
+        ],
+        "reported_insufficient": true
+      },
+      {
+        "question": "wi-fishing-license-absent",
+        "category": "unanswerable",
+        "answerable": false,
+        "status_code": 200,
+        "evidence_status": "insufficient",
+        "paragraphs": [],
+        "notes": [],
+        "reported_insufficient": true
+      },
+      {
+        "question": "mn-burglary-absent",
+        "category": "unanswerable",
+        "answerable": false,
+        "status_code": 200,
+        "evidence_status": "insufficient",
+        "paragraphs": [],
+        "notes": [
+          "Minn. Stat. \u00a7 609.582 is not in the indexed sources for Minnesota (us-mn) law in force on 2026-12-08."
+        ],
+        "reported_insufficient": true
+      },
+      {
+        "question": "il-aggravated-dui-absent",
+        "category": "unanswerable",
+        "answerable": false,
+        "status_code": 200,
+        "evidence_status": "insufficient",
+        "paragraphs": [],
+        "notes": [
+          "No Illinois (us-il) sources are indexed."
+        ],
+        "reported_insufficient": true
+      }
+    ]
+  }
+}

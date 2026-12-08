@@ -110,6 +110,9 @@ class MinnesotaStatutesAdapter:
 
     version = f"mn-revisor-{PUBLISHER_EXTRACTION_VERSION}"
 
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        return ""
+
     @staticmethod
     def citation(designation: str) -> str:
         return f"Minn. Stat. § {designation}"
@@ -364,6 +367,9 @@ class MinnesotaRulesAdapter:
     """
 
     version = f"mn-revisor-rules-{PUBLISHER_EXTRACTION_VERSION}"
+
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        return ""
 
     @staticmethod
     def citation(designation: str) -> str:

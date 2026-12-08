@@ -110,10 +110,30 @@ class TestRegistry:
     def test_agency_policy_source_needs_agency(self):
         data = json.loads((FIXTURES / "registry.json").read_text())
         data["sources"][2]["collection"] = "agency_policy"
+        data["sources"][2]["manifest"] = "manifest.json"
         with pytest.raises(ValidationError, match="needs an agency"):
             SourceRegistry.model_validate(data)
         data["sources"][2]["agency"] = "madison-pd"
         assert SourceRegistry.model_validate(data).sources[2].agency == "madison-pd"
+
+    @pytest.mark.parametrize("collection", ["agency_policy", "municipal_code"])
+    def test_local_policies_and_codes_need_a_manifest(self, collection):
+        data = json.loads((FIXTURES / "registry.json").read_text())
+        data["sources"][2].update(collection=collection, agency="madison-pd")
+        with pytest.raises(ValidationError, match="needs a manifest"):
+            SourceRegistry.model_validate(data)
+
+    def test_only_local_sources_have_a_manifest(self):
+        data = json.loads((FIXTURES / "registry.json").read_text())
+        data["sources"][0]["manifest"] = "manifest.json"
+        with pytest.raises(ValidationError, match="only a local source"):
+            SourceRegistry.model_validate(data)
+
+    def test_agency_access_needs_an_agency(self):
+        data = json.loads((FIXTURES / "registry.json").read_text())
+        data["sources"][2]["access"] = "agency"
+        with pytest.raises(ValidationError, match="limits access to its agency"):
+            SourceRegistry.model_validate(data)
 
     def test_finds_the_local_source_of_each_project_file(self):
         registry = load_registry()
