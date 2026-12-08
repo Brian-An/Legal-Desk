@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ExternalLink } from "lucide-react";
 import type { Message } from "@/lib/types";
 import { CitationCard } from "./CitationCard";
 import { ConfidenceBadge } from "./ConfidenceBadge";
@@ -39,7 +39,7 @@ export function MessageBubble({ message, query, onRetry }: MessageBubbleProps) {
     );
   }
 
-  const { disclaimer, sources, answer_paragraphs: paragraphs, evidence_status: evidenceStatus } = message;
+  const { disclaimer, sources, answer_paragraphs: paragraphs, evidence_status: evidenceStatus, provision } = message;
   const sourcesById = new Map(sources?.map((source, index) => [source.chunk_id, { source, number: index + 1 }]));
   const showEvidenceNotice = evidenceStatus === "partial";
   const flags = message.flags && evidenceStatus
@@ -52,18 +52,30 @@ export function MessageBubble({ message, query, onRetry }: MessageBubbleProps) {
   return (
     <article className="assistant-message" aria-label="Research answer">
       <header className="answer-header">
-        <h2>Research answer</h2>
+        <h2>{provision ? "Statute text" : "Research answer"}</h2>
         <time>{time}</time>
       </header>
+      {provision && (
+        <div className="provision-header">
+          <p className="provision-citation">{provision.citation}</p>
+          <p className="provision-scope">In force on {provision.as_of}</p>
+          {provision.publisher_url && (
+            <a className="publisher-link" href={provision.publisher_url} target="_blank" rel="noopener noreferrer">
+              Official text <ExternalLink size={14} aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+      )}
       {flags && <FlagBanner flags={flags} />}
       {showEvidenceNotice && (
         <p className="evidence-notice">The available sources only cover part of this question.</p>
       )}
-      <div className="answer-content">
+      <div className={provision ? "answer-content provision-text" : "answer-content"}>
         {paragraphs?.length
           ? paragraphs.map(({ text, citations }) => (
             <p key={JSON.stringify([text, citations])}>
-              {text}
+              {provision ? <ProvisionText text={text} /> : text}
               {citations.map(({ chunk_id, quote }) => {
                 const match = sourcesById.get(chunk_id);
                 return match && (
@@ -93,4 +105,18 @@ export function MessageBubble({ message, query, onRetry }: MessageBubbleProps) {
       </footer>
     </article>
   );
+}
+
+const GAP = "\n[...]\n";
+
+// A provision's verbatim text reflows like the cited passage in the source
+// panel, since its line breaks come from the publisher's page layout. Each
+// "[...]" stays on its own line to show where text is left out.
+function ProvisionText({ text }: { text: string }) {
+  return text.split(GAP).map((piece, index) => (
+    <span key={index} className="provision-piece">
+      {index > 0 && <span className="provision-gap">[...]</span>}
+      {piece}
+    </span>
+  ));
 }

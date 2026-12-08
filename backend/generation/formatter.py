@@ -25,6 +25,11 @@ DISCLAIMER = (
 # Confidence scoring
 # ---------------------------------------------------------------------------
 
+def _section(number: str) -> str:
+    """A statute number without its pinpoint: "346.63(1)(a)" -> "346.63"."""
+    return number.split("(")[0].strip()
+
+
 def compute_response_metadata(
     search_results: list[dict],
     final_answer: str,
@@ -59,12 +64,16 @@ def compute_response_metadata(
     synonyms = enhanced_query.get("synonyms", [])
     exact_keywords = set(enhanced_query.get("exact_keywords", []))
 
-    # First try exact statute/citation match (strongest signal)
-    if exact_keywords and search_results:
+    # First try exact statute/citation match (strongest signal). The top
+    # result counts when it is the provision the query cites, or when it
+    # carries a cited section; "346.63(1)" in the query matches "346.63".
+    if search_results[0].get("exact_citation"):
+        score += 0.25
+    elif exact_keywords:
         top_meta = search_results[0].get("metadata", {})
-        top_statutes = set(top_meta.get("statute_numbers", "").split(","))
+        top_statutes = {_section(n) for n in top_meta.get("statute_numbers", "").split(",")}
         top_citations = set(top_meta.get("case_citations", "").split(","))
-        if exact_keywords & (top_statutes | top_citations):
+        if {_section(k) for k in exact_keywords} & (top_statutes | top_citations):
             score += 0.25
     elif synonyms:
         # Fall back to synonym matching in top-3 result documents/metadata
@@ -122,7 +131,11 @@ class DraftCitation(BaseModel):
 
 class DraftParagraph(BaseModel):
     text: str = Field(min_length=1)
-    citations: list[DraftCitation] = Field(max_length=2)
+    # The prompt asks for one or two, but a paragraph that lists several
+    # rules, such as each mitigating circumstance, may cite one excerpt per
+    # rule. Every citation is checked against the passages, so a cap would
+    # only discard supported answers.
+    citations: list[DraftCitation]
 
 
 class AnswerDraft(BaseModel):
@@ -151,6 +164,8 @@ def _format_source(passage: dict) -> dict:
         "case_citations": passage.get("case_citations", ""),
         "start_page": passage.get("start_page") or 0,
         "end_page": passage.get("end_page") or 0,
+        "citation": passage.get("citation", ""),
+        "publisher_url": passage.get("publisher_url", ""),
     }
 
 
@@ -161,6 +176,34 @@ def _merge_quotes(document: str, first: str, second: str) -> str:
     start = min(first_start, second_start)
     end = max(first_start + len(first), second_start + len(second))
     return document[start:end]
+
+
+def format_provision_response(passage: dict, excerpt: str, quote: str, query: str) -> dict:
+    """Answer with a cited provision's verbatim text, without an answer model.
+
+    ``passage`` holds the provision's section, ``excerpt`` is the answer
+    text (the pinpoint with its lead-ins), and ``quote`` is the cited
+    pinpoint, which must occur in the passage verbatim, as every model
+    citation must.
+    """
+    if not quote.strip() or quote not in passage["document"]:
+        raise ValueError(f"the provision text is not a verbatim excerpt of passage {passage['id']}")
+    safety = build_safety_addendum(query, excerpt, [passage])
+    return {
+        "answer": excerpt,
+        "answer_paragraphs": [{"text": excerpt, "citations": [{"chunk_id": passage["id"], "quote": quote}]}],
+        "evidence_status": "supported",
+        "sources": [_format_source(passage)],
+        # An exact match in the scoped index, not a retrieval estimate.
+        "confidence_score": 1.0,
+        "flags": {
+            "LOW_CONFIDENCE": False,
+            "OUTDATED_POSSIBLE": safety["outdated_possible"],
+            "JURISDICTION_NOTE": safety["jurisdiction_note"],
+            "USE_OF_FORCE_CAUTION": safety["use_of_force_caution"],
+        },
+        "disclaimer": DISCLAIMER,
+    }
 
 
 def format_response(

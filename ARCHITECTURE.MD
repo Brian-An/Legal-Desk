@@ -98,6 +98,10 @@ sequenceDiagram
 
     Client->>API: POST /api/chat { query, session_id? }
     Note over API: Input validation (1–2 000 chars)
+    alt Query only asks for one cited provision ("Wis. Stat. § 346.63(1)")
+        Note over API: resolve_provision() reads the keyword snapshot:<br/>no query embedding, no answer model
+        API-->>Client: JSON { answer: verbatim text, provision: { citation, publisher_url }, sources }
+    end
     API->>QE: enhance_query(query)
     QE-->>API: enhanced { corrected_text, exact_keywords, synonyms, chapter_hints }
     API->>HS: execute_hybrid_search(enhanced)
@@ -164,6 +168,7 @@ Retrieval runs on every user query and produces a ranked, token-budgeted context
 | Step             | Module               | Function                    | Description                                                                                                                                                                                                                              |
 | ---------------- | -------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Scope Resolution | `scope.py`           | `resolve_scope()`           | Resolves the states (from state names, citation forms such as "Wis. Stat.", or the request's `jurisdiction`), the as-of date (from the request's `as_of` or dates in the query), and the agency. With no state and a multi-state index, the API asks which state applies. Each named state becomes its own scope, so comparisons retrieve each state separately with an equal share of the context budget. |
+| Citation Lookup  | `citations.py`, `provisions.py` | `find_citations()`, `resolve_provision()` | Parses statute citations ("Wis. Stat. § 346.63(1)(a)", "Minn. Stat. § 169A.20, subd. 1", "Iowa Code § 321J.2(2)") and resolves each to its in-scope, effective text by rebuilding the section from its indexed chunks and walking the pinpoint markers. A resolved provision is placed ahead of the search results, carrying its publisher pinpoint link (`backend/sources/citation_styles.py`). A query that only asks for the provision is answered with its verbatim text without retrieval or generation. |
 | Query Expansion  | `query_expand.py`    | `enhance_query()`           | Expands law enforcement abbreviations (35 mappings in `abbreviations.py`), maps colloquialisms to legal terms (34 mappings in `legal_terms.py`), extracts exact statute numbers and case citations, resolves chapter hints.              |
 | Hybrid Search    | `hybrid_search.py`   | `execute_hybrid_search()`   | Runs **two parallel searches** within one scope: semantic (ChromaDB cosine similarity with the scope's `where` filter) and keyword (**BM25Okapi** ranked over in-scope chunks only). Results merged via **Reciprocal Rank Fusion** (k=60). |
 | Relevance Boost  | `relevnace_boost.py` | `apply_relevance_boost()`   | Applies multiplicative score adjustments: policy queries with local department sources boosted (×1.5), state jurisdiction (×1.2), exact statute match (×1.3), chapter hint match (×1.15).           |
@@ -179,7 +184,7 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 | Prompt Build | `prompt.py`    | `build_prompt()`          | Sends numbered passages and excerpts with the question. The model returns short paragraphs with references to those excerpts. |
 | LLM Call     | `llm.py`       | `generate_response()`     | Calls OpenAI Chat Completions via a **lazy singleton client**. Uses low reasoning effort and a 1,536-token completion cap with GPT-6 Luna.                                                                                                                                                                                    |
 | Safety       | `safety.py`    | `build_safety_addendum()` | Three independent checks: **use-of-force detection** (17 trigger terms like "deadly force", "taser", "vehicle pursuit"), **outdated source flagging** (>10 years based on filename year), **jurisdiction mismatch** (general query returning local results). Produces flags and addendum text.                                       |
-| Format       | `formatter.py` | `format_response()`       | Resolves excerpt IDs against the context sent to the model. Returns cited paragraphs, source metadata, evidence status, safety flags, and the disclaimer. |
+| Format       | `formatter.py` | `format_response()`       | Resolves excerpt IDs against the context sent to the model. Returns cited paragraphs, source metadata, evidence status, safety flags, and the disclaimer. `format_provision_response()` returns an exact lookup's verbatim text, checking that the cited pinpoint occurs in its section. |
 
 ### API Layer (`backend/api/`)
 

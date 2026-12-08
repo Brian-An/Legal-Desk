@@ -15,6 +15,9 @@ export interface SourceInfo {
   case_citations: string;
   start_page?: number;
   end_page?: number;
+  // Set on a provision the query cites by number.
+  citation?: string;
+  publisher_url?: string;
 }
 
 export interface PassageCitation {
@@ -41,6 +44,16 @@ export interface ChatRequest {
   session_id?: string;
 }
 
+// A provision an exact citation resolved to; its text is the answer.
+export interface ProvisionInfo {
+  citation: string;
+  provision_id: string;
+  heading: string;
+  jurisdiction: string;
+  as_of: string;
+  publisher_url?: string | null;
+}
+
 export interface ChatResponse {
   answer: string;
   sources: SourceInfo[];
@@ -49,6 +62,7 @@ export interface ChatResponse {
   confidence_score: number;
   flags: ResponseFlags;
   disclaimer: string;
+  provision?: ProvisionInfo | null;
 }
 
 export interface SearchRequest {
@@ -86,6 +100,7 @@ export interface Message {
   confidence_score?: number;
   flags?: ResponseFlags;
   disclaimer?: string;
+  provision?: ProvisionInfo | null;
 }
 
 export interface Conversation {

@@ -40,6 +40,7 @@ export function useChat() {
         confidence_score: response.confidence_score,
         flags: response.flags,
         disclaimer: response.disclaimer,
+        provision: response.provision,
       });
     } catch {
       state.addMessage(id, {

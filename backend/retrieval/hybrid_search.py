@@ -50,6 +50,55 @@ class CorpusSnapshot:
             indices.sort(key=lambda i: self.metadatas[i].get("start_char", 0))
         return members
 
+    def body(self, i: int) -> str:
+        """Chunk ``i``'s text without the context header that prefixes it."""
+        document = self.documents[i]
+        header = self.metadatas[i].get("context_header", "")
+        prefix = f"{header}\n\n"
+        return document[len(prefix):] if header and document.startswith(prefix) else document
+
+    @cached_property
+    def files(self) -> dict[str, list[int]]:
+        """Snapshot indices of each source file's chunks, by start offset."""
+        members: dict[str, list[int]] = {}
+        for i, meta in enumerate(self.metadatas):
+            members.setdefault(meta.get("source_file", ""), []).append(i)
+        for indices in members.values():
+            indices.sort(key=lambda i: (self.metadatas[i].get("start_char", 0), self.metadatas[i].get("end_char", 0)))
+        return members
+
+    @cached_property
+    def _source_texts(self) -> dict[str, str | None]:
+        return {}
+
+    def source_text(self, source_file: str) -> str | None:
+        """A file's normalized text, rebuilt from its chunks' character spans.
+
+        Text between chunks is whitespace the chunker trimmed, so it is
+        filled with a line break and spaces to keep every offset in place.
+        Returns None when the chunks lack spans or their texts disagree.
+        """
+        if source_file not in self._source_texts:
+            self._source_texts[source_file] = self._rebuild(source_file)
+        return self._source_texts[source_file]
+
+    def _rebuild(self, source_file: str) -> str | None:
+        text = ""
+        for i in self.files.get(source_file, []):
+            meta = self.metadatas[i]
+            start, end = int(meta.get("start_char", -1)), int(meta.get("end_char", -1))
+            body = self.body(i)
+            if start < 0 or end - start != len(body):
+                logger.warning(f"Chunk {self.ids[i]} has no usable span; cannot rebuild {source_file}")
+                return None
+            if start > len(text):
+                text += "\n" + " " * (start - len(text) - 1)
+            elif text[start:start + len(body)] != body[:len(text) - start]:
+                logger.warning(f"Overlapping chunks of {source_file} disagree at offset {start}")
+                return None
+            text += body[len(text) - start:]
+        return text or None
+
 
 # The snapshot of one release, with that release's ID.
 _snapshot: tuple[str, CorpusSnapshot] | None = None

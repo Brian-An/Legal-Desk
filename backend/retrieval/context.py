@@ -40,13 +40,6 @@ class Passage:
     metadatas: tuple[dict, ...]
 
 
-def _body(document: str, meta: dict) -> str:
-    """A stored chunk's text without the context header that prefixes it."""
-    header = meta.get("context_header", "")
-    prefix = f"{header}\n\n"
-    return document[len(prefix):] if header and document.startswith(prefix) else document
-
-
 def _is_definitions(text: str) -> bool:
     return _DEFINITIONS.search(text[:200]) is not None
 
@@ -79,7 +72,7 @@ def section_passage(
     chosen = members
     if tokens(members) > max_tokens:
         lead = {members[0], hit}
-        definitions = {i for i in members if _is_definitions(_body(snapshot.documents[i], snapshot.metadatas[i]))}
+        definitions = {i for i in members if _is_definitions(snapshot.body(i))}
         chosen = sorted(lead | definitions, key=members.index)
         if tokens(chosen) > max_tokens:
             chosen = sorted(lead, key=members.index)
@@ -91,7 +84,7 @@ def section_passage(
         position = members.index(i)
         if position != previous + 1:
             pieces.append(_GAP)
-        pieces.append(_body(snapshot.documents[i], snapshot.metadatas[i]))
+        pieces.append(snapshot.body(i))
         previous = position
     if previous != len(members) - 1:
         pieces.append(_GAP)
@@ -119,7 +112,8 @@ def _with_passage(chunk: dict, passage: Passage) -> dict:
     return {**chunk, "document": passage.text, "metadata": metadata, "chunk_ids": passage.chunk_ids}
 
 
-def _describe_passage(chunk: dict) -> dict:
+def describe_passage(chunk: dict) -> dict:
+    """A context passage as the prompt and the response formatter read it."""
     metadata = chunk.get("metadata", {})
     return {
         "id": chunk["id"],
@@ -136,6 +130,9 @@ def _describe_passage(chunk: dict) -> dict:
         "start_page": metadata.get("start_page", 0),
         "end_page": metadata.get("end_page", 0),
         "title": metadata.get("title", ""),
+        # Set on a provision the query cites (see backend.retrieval.provisions).
+        "citation": metadata.get("citation", ""),
+        "publisher_url": metadata.get("publisher_url", ""),
         "score": chunk.get("boosted_score", chunk.get("rrf_score", 0.0)),
     }
 
@@ -200,7 +197,7 @@ def build_context_window(
         total_tokens += chunk_tokens
         seen_ids.update(chunk.get("chunk_ids", [doc_id]))
 
-        sources.append(_describe_passage(chunk))
+        sources.append(describe_passage(chunk))
 
         # Detect and follow cross-references
         refs = detect_cross_references(text)
@@ -225,7 +222,7 @@ def build_context_window(
                 total_tokens += xref_tokens
                 seen_ids.add(xref_id)
 
-                sources.append(_describe_passage(xref_chunk))
+                sources.append(describe_passage(xref_chunk))
 
     context_text = "\n\n---\n\n".join(context_parts)
 
