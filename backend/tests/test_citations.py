@@ -292,6 +292,22 @@ class TestResolveProvision:
         # The "§" before the next subdivision is not part of this one.
         assert subdivision.text.endswith("criminal sexual conduct.")
 
+    def test_clauses_that_run_on_in_one_line(self):
+        # Publisher HTML collapses each subdivision onto one line.
+        run_on = (
+            "169A.20 DRIVING WHILE IMPAIRED.\n"
+            "Subdivision 1. Crime. It is a crime to drive when: (1) the person is under the influence of "
+            "alcohol; (2) the person is impaired as named in clauses (1) to (3) or (8); or (8) the person "
+            "is under the influence of cannabis.\n"
+            "Subd. 2. Sentence. A person is guilty of a misdemeanor.\n"
+        )
+        snapshot = _snapshot((run_on, "169A.20.html", DocumentScope(jurisdiction="us-mn")))
+        second = _resolve("Minn. Stat. § 169A.20, subd. 1(2)", MN, snapshot).provision
+        assert second is not None
+        assert second.text == "(2) the person is impaired as named in clauses (1) to (3) or (8); or"
+        last = _resolve("Minn. Stat. § 169A.20, subd. 1(8)", MN, snapshot).provision
+        assert last is not None and last.text == "(8) the person is under the influence of cannabis."
+
     def test_missing_pinpoint_is_not_the_whole_section(self, snapshot: CorpusSnapshot):
         lookup = _resolve("Wis. Stat. § 940.01(9)", WI, snapshot)
         assert lookup.status is LookupStatus.PINPOINT_NOT_FOUND and lookup.provision is None

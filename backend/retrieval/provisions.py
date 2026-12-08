@@ -9,8 +9,9 @@ the indexed text, so it can be quoted verbatim.
 
 A reference such as "sub. (1)" or "par. (a), (am), or (b)" is not a
 pinpoint marker: a marker starts a line, follows the sentence that ends a
-caption ("... other drug. (1) No person"), or follows another marker that
-does ("(2) (a) It is unlawful").
+caption ("... other drug. (1) No person"), follows another marker that does
+("(2) (a) It is unlawful"), or ends the item before it in a list that runs
+on in one line ("... alcohol; (2) the person").
 """
 
 import logging
@@ -20,7 +21,7 @@ from enum import StrEnum
 
 from backend.ingestion.chunking import continues_reference, count_tokens
 from backend.retrieval.citations import StatuteCitation
-from backend.retrieval.hybrid_search import CorpusSnapshot, get_corpus_snapshot
+from backend.retrieval.hybrid_search import CorpusSnapshot, get_corpus_snapshot, source_key
 from backend.retrieval.scope import EFFECTIVE_START, RetrievalScope
 from backend.sources.citation_styles import CitationStyle, PinpointLevel, citation_style
 from backend.sources.models import Collection, make_provision_id, normalize_text_for_hash
@@ -39,6 +40,11 @@ _ABBREVIATION = re.compile(
     r"\b(?:sub|subs|par|pars|subd|subds|cl|s|ss|ch|chs|art|sec|secs|no|v|stat|stats|wis|minn)\.\s*$",
     re.IGNORECASE,
 )
+
+
+# The end of the previous item in a run-on list, as in "...alcohol; (2) the
+# person" or "...or more; or (8)", where publisher HTML collapses line breaks.
+_LIST_ITEM = re.compile(r";(?:\s*(?:or|and))?$")
 
 
 class LookupStatus(StrEnum):
@@ -117,7 +123,8 @@ class ProvisionLookup:
 
 @dataclass(frozen=True)
 class _Located:
-    source_file: str
+    # The source text's key (see ``CorpusSnapshot.files``).
+    key: str
     section: tuple[int, int]
     # The section's lead-in, each enclosing level's lead-in, and the pinpoint
     # last; the whole section alone without a pinpoint.
@@ -152,15 +159,15 @@ def resolve_provision(
         return ProvisionLookup(LookupStatus.NOT_FOUND, label, scope)
 
     snapshot = snapshot or get_corpus_snapshot()
-    files = sorted({
-        snapshot.metadatas[i].get("source_file", "")
+    keys = sorted({
+        source_key(meta)
         for i, meta in enumerate(snapshot.metadatas)
         if scope.matches(meta) and citation.section in snapshot.documents[i]
     })
 
     located: list[_Located] = []
-    for source_file in files:
-        text = snapshot.source_text(source_file)
+    for key in keys:
+        text = snapshot.source_text(key)
         if text is None:
             continue
         section = _find_section(text, citation.section)
@@ -168,7 +175,7 @@ def resolve_provision(
             continue
         levels = style.pinpoint_levels(citation.pinpoint, citation.named)
         spans, complete = _find_pinpoint(text, section, levels, citation.pinpoint)
-        located.append(_Located(source_file, section, spans, complete))
+        located.append(_Located(key, section, spans, complete))
 
     if not located:
         return ProvisionLookup(LookupStatus.NOT_FOUND, label, scope)
@@ -176,13 +183,13 @@ def resolve_provision(
     if not found:
         return ProvisionLookup(LookupStatus.PINPOINT_NOT_FOUND, label, scope)
 
-    texts = {_comparable(snapshot.source_text(item.source_file)[item.start:item.end]) for item in found}
+    texts = {_comparable(snapshot.source_text(item.key)[item.start:item.end]) for item in found}
     if len(texts) > 1:
         logger.info(f"{label}: {len(found)} in-scope documents disagree on the text")
         return ProvisionLookup(LookupStatus.AMBIGUOUS, label, scope)
 
     # The same text in several documents: cite the most recent edition.
-    chosen = max(found, key=lambda item: (_effective_start(snapshot, item.source_file), item.source_file))
+    chosen = max(found, key=lambda item: (_effective_start(snapshot, item.key), item.key))
     return ProvisionLookup(
         LookupStatus.RESOLVED, label, scope, _build(snapshot, chosen, citation, style, scope, label),
     )
@@ -192,8 +199,8 @@ def _comparable(text: str) -> str:
     return normalize_text_for_hash(re.sub(r"-\n", "", text))
 
 
-def _effective_start(snapshot: CorpusSnapshot, source_file: str) -> int:
-    return int(snapshot.metadatas[snapshot.files[source_file][0]].get(EFFECTIVE_START, 0))
+def _effective_start(snapshot: CorpusSnapshot, key: str) -> int:
+    return int(snapshot.metadatas[snapshot.files[key][0]].get(EFFECTIVE_START, 0))
 
 
 def _find_section(text: str, section: str) -> tuple[int, int] | None:
@@ -232,6 +239,8 @@ def _is_marker(text: str, start: int, floor: int) -> bool:
         opening = before.rfind("(")
         # A marker right after another marker, as in "(2) (a)".
         return opening >= 0 and _is_marker(text, max(line_start, floor) + opening, floor)
+    if _LIST_ITEM.search(before):
+        return True
     return before.endswith((".", ":")) and not _ABBREVIATION.search(before)
 
 
@@ -294,10 +303,10 @@ def _build(
     scope: RetrievalScope,
     label: str,
 ) -> ResolvedProvision:
-    text = snapshot.source_text(located.source_file) or ""
+    text = snapshot.source_text(located.key) or ""
     pieces = _excerpt_pieces(text, located.spans)
     covered = [
-        i for i in snapshot.files[located.source_file]
+        i for i in snapshot.files[located.key]
         if any(
             int(snapshot.metadatas[i]["start_char"]) < end and int(snapshot.metadatas[i]["end_char"]) > start
             for start, end in pieces
@@ -324,7 +333,7 @@ def _build(
         excerpt=f"\n{_GAP}\n".join(text[start:end] for start, end in pieces),
         section_text=text[located.section[0]:located.section[1]],
         publisher_url=url,
-        source_file=located.source_file,
+        source_file=str(first.get("source_file", "")),
         chunk_ids=tuple(snapshot.ids[i] for i in covered),
         metadata=metadata,
     )

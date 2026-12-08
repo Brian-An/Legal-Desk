@@ -59,10 +59,15 @@ class CorpusSnapshot:
 
     @cached_property
     def files(self) -> dict[str, list[int]]:
-        """Snapshot indices of each source file's chunks, by start offset."""
+        """Snapshot indices of each source text's chunks, by start offset.
+
+        Chunk offsets count from the start of the text they were cut from:
+        a whole file, or one revision of a section for publisher pages (see
+        ``backend.ingestion.publishers``), whose revisions share a URL.
+        """
         members: dict[str, list[int]] = {}
         for i, meta in enumerate(self.metadatas):
-            members.setdefault(meta.get("source_file", ""), []).append(i)
+            members.setdefault(source_key(meta), []).append(i)
         for indices in members.values():
             indices.sort(key=lambda i: (self.metadatas[i].get("start_char", 0), self.metadatas[i].get("end_char", 0)))
         return members
@@ -72,7 +77,7 @@ class CorpusSnapshot:
         return {}
 
     def source_text(self, source_file: str) -> str | None:
-        """A file's normalized text, rebuilt from its chunks' character spans.
+        """A source text (see ``files``), rebuilt from its chunks' character spans.
 
         Text between chunks is whitespace the chunker trimmed, so it is
         filled with a line break and spaces to keep every offset in place.
@@ -98,6 +103,11 @@ class CorpusSnapshot:
                 return None
             text += body[len(text) - start:]
         return text or None
+
+
+def source_key(meta: dict) -> str:
+    """The source text a chunk's offsets refer to: its revision, else its file."""
+    return str(meta.get("revision_id") or meta.get("source_file", ""))
 
 
 # The snapshot of one release, with that release's ID.

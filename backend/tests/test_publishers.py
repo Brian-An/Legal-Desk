@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 import httpx
 import pytest
 from bs4 import BeautifulSoup
+from fastapi.testclient import TestClient
 
 from backend.benchmark.dataset import squash
 from backend.config import settings
@@ -32,6 +33,7 @@ from backend.ingestion.publishers import (
 )
 from backend.ingestion.state import SyncState
 from backend.ingestion.sync import Syncer, SyncError
+from backend.main import app
 from backend.retrieval.hybrid_search import execute_hybrid_search, invalidate_corpus_cache
 from backend.retrieval.query_expand import enhance_query
 from backend.retrieval.scope import RetrievalScope
@@ -401,6 +403,37 @@ class TestAmendmentReplay:
         assert before.status is AsOfStatus.UNKNOWN  # the prior text's start is not stated
         assert after.status is AsOfStatus.IN_FORCE and "mobile phone" in after.revision.text
         assert any(r.effective_end == date(2027, 2, 1) and "mobile phone" not in r.text for r in wi_reckless)
+
+    def test_exact_chat_lookup_uses_the_scoped_publisher_revision(self, pilot):
+        pilot.run()
+        pilot.publishers.pages = dict(AMENDED)
+        assert pilot.run().published
+        with (
+            TestClient(app) as client,
+            patch("backend.retrieval.scope.date", wraps=date) as calendar,
+            patch("backend.retrieval.hybrid_search.generate_embeddings", side_effect=AssertionError("embedded")),
+            patch("backend.api.routes.generate_response", side_effect=AssertionError("generated")),
+        ):
+            calendar.today.return_value = date(2027, 1, 15)
+            query = "Wis. Stat. § 346.62(2)"
+            prior = client.post("/api/chat", json={"query": query, "as_of": "2027-01-20"})
+            amended = client.post("/api/chat", json={"query": query, "as_of": "2027-03-01"})
+            clause = client.post("/api/chat", json={"query": "Minn. Stat. § 169A.20, subd. 1(2)"})
+
+        assert prior.status_code == amended.status_code == clause.status_code == 200
+        prior_data = prior.json()
+        assert prior_data["evidence_status"] == "supported"
+        assert "by the negligent operation of a vehicle." in prior_data["answer"]
+        assert "mobile phone" not in prior_data["answer"]
+        amended_data = amended.json()
+        assert amended_data["evidence_status"] == "supported"
+        assert "while holding a mobile phone" in amended_data["answer"]
+        assert amended_data["provision"]["publisher_url"] == f"{WI}/document/statutes/346.62(2)"
+        clause_data = clause.json()
+        assert clause_data["evidence_status"] == "supported"
+        assert "(2) the person is under the influence of a controlled substance" in clause_data["answer"]
+        assert "(3) the person" not in clause_data["answer"]
+        assert clause_data["provision"]["publisher_url"] == f"{MN}/statutes/cite/169A.20#stat.169A.20.1"
 
     @pytest.mark.parametrize(
         "question",
