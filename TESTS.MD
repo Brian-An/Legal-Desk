@@ -14,7 +14,7 @@
 
 ## Testing Overview
 
-The test suite has **14 test files** with **423 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **15 test files** with **454 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
@@ -26,11 +26,12 @@ The test suite has **14 test files** with **423 test cases** covering unit tests
 | Scope | `test_scope.py` | 49 | Jurisdiction, agency, and as-of filtering on every retrieval path; scope resolution |
 | LLM | `test_llm.py` | 3 | Completion parameters and token-limit handling |
 | Cited Answers | `test_cited_response.py` | 3 | Excerpt validation and insufficient evidence |
-| Exact Citations | `test_citations.py` | 50 | Citation parsing, lookup-only queries, publisher links, provision resolution, pinning, the no-model `/chat` path |
+| Exact Citations | `test_citations.py` | 51 | Citation parsing, lookup-only queries, publisher links, provision resolution, pinning, the no-model `/chat` path |
 | Answer Support | `test_answer_support.py` | 9 | The reviewed claim set, the support check's verdict parsing, lookups of every labeled statute on the benchmark corpus |
 | Sources | `test_sources.py` | 48 | Source registry, duplicate files, revision IDs, as-of resolution |
 | Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
+| Publishers | `test_publishers.py` | 30 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
 **Unit tests** (every file except `test_rag_evals.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is mocked, runs in memory, or is a temporary local index. These validate correctness of individual pipeline stages.
@@ -42,18 +43,19 @@ The test suite has **14 test files** with **423 test cases** covering unit tests
 ## Running Tests
 
 ```bash
-# All tests (423 test cases)
+# All tests (454 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
 pytest backend/tests/ -v -k "not test_rag_evals"
 
 # Individual test files
-pytest backend/tests/test_api.py -v          # 9 API endpoint tests
-pytest backend/tests/test_ingestion.py -v    # 35 ingestion tests
+pytest backend/tests/test_api.py -v          # 10 API endpoint tests
+pytest backend/tests/test_ingestion.py -v    # 39 ingestion tests
 pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
-pytest backend/tests/test_cross_ref.py -v    # 16 cross-reference tests
+pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
+pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
 
 # End-to-end RAG evaluation (requires OPENAI_API_KEY)
 pytest backend/tests/test_rag_evals.py -v

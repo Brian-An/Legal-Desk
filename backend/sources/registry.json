@@ -7,16 +7,28 @@
       "publisher": "Wisconsin Legislative Reference Bureau",
       "jurisdiction": "us-wi",
       "collection": "statutes",
-      "discovery_url": "https://legis.wisconsin.gov/statutes",
+      "discovery_url": "https://docs.legis.wisconsin.gov/statutes/statutes",
       "formats": ["html", "pdf"],
       "coverage": {
-        "description": "Wisconsin Statutes pilot chapters: rules of the road and commencement of criminal proceedings.",
-        "units": ["346", "968"]
+        "description": "Wisconsin Statutes pilot chapters: 346 (rules of the road) and 968 (commencement of criminal proceedings). The edition is updated through 2025 Wis. Act 247; changes effective after the current-through date appear as NOTES.",
+        "units": ["346", "968"],
+        "edition": "2023-24",
+        "current_through": "2026-12-04"
       },
       "update_signals": [
         {
           "kind": "http_validators",
-          "notes": "Conditional requests where the publisher returns ETag or Last-Modified."
+          "notes": "Chapter PDFs send an ETag and answer 304 when unchanged. Chapter HTML pages send no ETag and a Last-Modified of the request time, so an unchanged page is recognized by its content hash."
+        },
+        {
+          "kind": "change_list",
+          "url": "https://docs.legis.wisconsin.gov/feed/statutes/statutes/346",
+          "notes": "RSS feed whose item names the date chapter 346 last changed."
+        },
+        {
+          "kind": "change_list",
+          "url": "https://docs.legis.wisconsin.gov/feed/statutes/statutes/968",
+          "notes": "RSS feed whose item names the date chapter 968 last changed."
         }
       ]
     },
@@ -29,8 +41,9 @@
       "discovery_url": "https://www.revisor.mn.gov/statutes/",
       "formats": ["html"],
       "coverage": {
-        "description": "Minnesota Statutes pilot chapters: driving while impaired and criminal procedure.",
-        "units": ["169A", "626"]
+        "description": "Minnesota Statutes pilot chapters: 169A (driving while impaired) and 626 (criminal procedure; peace officers). The edition embraces laws in force or to be in force after the 2026 regular session; the Revisor states no current-through date.",
+        "units": ["169A", "626"],
+        "edition": "2026"
       },
       "update_signals": [
         {
@@ -39,8 +52,9 @@
           "notes": "Sections amended, repealed, or new in the 2026 session laws."
         },
         {
-          "kind": "http_validators",
-          "notes": "Conditional requests where the publisher returns ETag or Last-Modified."
+          "kind": "edition_notice",
+          "url": "https://www.revisor.mn.gov/statutes/",
+          "notes": "Names the current edition, e.g. 2026 Minnesota Statutes. Pages send no ETag or Last-Modified, so an unchanged chapter is recognized by its content hash."
         }
       ]
     },

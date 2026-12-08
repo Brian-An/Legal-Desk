@@ -157,9 +157,9 @@ Ingestion is an offline, incremental sync (`python -m backend.ingestion.sync`) t
 | Normalize     | `normalizer.py` | `normalize_text()`   | Two-stage pipeline: `strip_headers_footers()` removes page numbers, copyright lines, and date headers via regex patterns; `normalize_whitespace()` collapses excessive spacing. Preserves all legal markers (Chapter, §, Section).                                                                                                                            |
 | Chunk         | `chunking.py`   | `chunk_document()`   | **Document-type-aware hierarchical chunking** with three configs (`STATUTE_CONFIG`, `CASE_LAW_CONFIG`, `TRAINING_CONFIG`). Detects hierarchy via regex patterns, builds context breadcrumbs (e.g. `Chapter 943 > § 940.01 > (2) > (a)`), splits at legal boundaries with ~1 000-token targets and 15% overlap. A `structural` strategy (per document type, `CHUNK_STRATEGIES`) instead packs rule parts into small chunks that tile their section; see `backend/benchmark/results/chunking.md` for why statutes keep windows. Token counting via **tiktoken** `cl100k_base`. |
 | Metadata      | `metadata.py`   | `extract_metadata()` | Extracts statute numbers (`§ X.XX`), case citations (`2023 WI App X`), chapter numbers; infers source type and jurisdiction; writes the jurisdiction, agency, and effective-date scope fields retrieval filters on.                                                                                                                                                     |
-| Extract       | `extract.py`    | `extract_document()` | Records each file as a `ProvisionRevision` (one per file until a publisher adapter supplies sections) and carries `provision_id`, `revision_id`, `source_id`, `jurisdiction_code`, and effective dates into every chunk's metadata. |
+| Extract       | `extract.py`, `publishers.py` | `extract_document()`, `WisconsinStatutesAdapter`, `MinnesotaStatutesAdapter` | Local files become one `ProvisionRevision` each. The Wisconsin LRB and Minnesota Revisor adapters read one chapter page per covered chapter and make one revision per section, with deep links, subsection anchors, history notes, repealed stubs, and effective dates from the publishers' own notes. Every chunk carries `provision_id`, `revision_id`, `source_id`, `jurisdiction_code`, and effective dates in its metadata. |
 | Embed         | `embeddings.py` | `CachedEmbedder`     | Embeds only chunk text whose hash is not cached for the configured model (`text-embedding-3-small`, batch size 100). Embedding text = `context_header + content`. Each batch is saved as it finishes, so a failed run resumes. |
-| Publish       | `sync.py`, `index/releases.py`, `index/validate.py` | `Syncer.run()` | Stages ChromaDB and the BM25 corpus as one release, validates it against the active release and the registry, and activates it atomically. A changed file keeps its earlier copy as a superseded document. |
+| Publish       | `sync.py`, `index/releases.py`, `index/validate.py` | `Syncer.run()` | Stages ChromaDB and the BM25 corpus as one release, validates it against the active release and the registry, and activates it atomically. A changed file keeps its earlier copy as a superseded document while that copy holds a revision no current copy has. |
 
 ### Stage 2 — Retrieval (`backend/retrieval/`)
 
@@ -285,6 +285,11 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 `resolve_as_of()` picks the revision in force on a date from effective dates only.
 A missing effective date stays unknown and makes the answer `unknown` rather than being guessed.
 The publication date and the fetch date never decide which revision is current.
+
+Neither pilot publisher prints an effective date on each section, but both mark text that takes effect later.
+Wisconsin's note ("Sub. (1) is shown as amended eff. 1-4-27 ... Prior to 1-4-27 it reads: ...") gives the date and the prior text, so the adapter records the shown text starting on that date and the rebuilt prior text ending on it.
+Minnesota's note ("The amendment to subdivision 13 ... is effective January 1, 2028") gives the date but not the prior text, so the section is indexed only from that date.
+A note in any other form fails the sync, so text that is not yet in force never passes for current law.
 
 **Rationale**: Officers need the law as it stands on the date of an incident, across more than one state.
 Stable provision IDs let amendments replace current text while earlier versions stay available for historical questions, and content hashes make re-downloads and duplicate files idempotent.
