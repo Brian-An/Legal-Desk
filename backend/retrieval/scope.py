@@ -17,9 +17,11 @@ Two boundaries keep local material where it belongs:
 
 Dates follow ``backend.sources.models``: an effective date the source does
 not state is unknown. Current queries keep chunks whose start is unknown,
-because the newest indexed edition is the best evidence of current law.
-Historical queries keep only chunks whose recorded dates cover the date, so
-the answer never presents an undated edition as the law on a past date.
+because the newest indexed edition is the best evidence of current law,
+and keep a replaced edition only while its recorded end is still ahead, as
+when a publisher posts an amendment before it takes effect. Historical
+queries keep only chunks whose recorded dates cover the date, so the answer
+never presents an undated edition as the law on a past date.
 """
 
 import re
@@ -108,7 +110,7 @@ class RetrievalScope:
             # A superseded edition with no recorded end was replaced on a date
             # the index does not know, so it cannot be shown to cover the day.
             return bool(start) and start <= day and (bool(end) or not _is_superseded(meta))
-        return not _is_superseded(meta) and start <= day
+        return start <= day and (bool(end) or not _is_superseded(meta))
 
     def _boundary_where(self) -> dict:
         law = {"$and": [{AGENCY: ""}, {JURISDICTION_CODE: {"$in": self._jurisdiction_codes}}]}
@@ -135,9 +137,11 @@ class RetrievalScope:
             ]
         else:
             clauses += [
-                {SUPERSEDED: False},
                 {EFFECTIVE_START: {"$lte": day}},
-                {"$or": [{EFFECTIVE_END: UNKNOWN_DATE}, {EFFECTIVE_END: {"$gt": day}}]},
+                {"$or": [
+                    {"$and": [{EFFECTIVE_END: UNKNOWN_DATE}, {SUPERSEDED: False}]},
+                    {EFFECTIVE_END: {"$gt": day}},
+                ]},
             ]
         return {"$and": clauses}
 

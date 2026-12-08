@@ -88,7 +88,8 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   ├── ingestion/
 │   │   ├── sync.py              # Sync orchestrator + CLI (run, status, rollback)
 │   │   ├── adapters.py          # Per-source discovery and extraction
-│   │   ├── publishers.py        # Wisconsin LRB and Minnesota Revisor statute adapters
+│   │   ├── publishers/          # Wisconsin LRB, Minnesota Revisor, and Illinois General Assembly adapters
+│   │   ├── certs/               # TLS intermediates that some publishers leave out of their handshake
 │   │   ├── local_sources.py     # Approved municipal codes and agency policies + check CLI
 │   │   ├── fetch.py             # Rate-limited, retrying, conditional downloads
 │   │   ├── archive.py           # Content-addressed archive of original files
@@ -242,21 +243,30 @@ python -m backend.ingestion.sync rollback                         # reactivate t
 
 #### Official statute pilot
 
-The registry also lists two official publishers, synced by adapters in `backend/ingestion/publishers.py`:
+The registry also lists official publishers, synced by adapters in `backend/ingestion/publishers/`:
 
 | Source | Chapters | Edition |
 | --- | --- | --- |
 | `wi-statutes` (Wisconsin Legislative Reference Bureau) | 346 rules of the road, 968 commencement of criminal proceedings | 2023-24, current through December 4, 2026 |
 | `mn-statutes` (Minnesota Revisor of Statutes) | 169A driving while impaired, 626 criminal procedure; peace officers | 2026 (no current-through date stated) |
+| `il-statutes` (Illinois General Assembly) | 625 ILCS 5/Ch. 11 Art. V driving under the influence, 725 ILCS 5/Art. 107 arrest, 725 ILCS 5/Art. 108 search and seizure | Updated as Public Acts change each section; reconciled with Acts effective after October 30, 2026 |
+| `il-admin-code` (Joint Committee on Administrative Rules) | 20 Ill. Adm. Code 1286 breath, blood, and urine testing, 20 Ill. Adm. Code 1720 police training | Updated weekly; each section dated by its Illinois Register notice |
 
 ```bash
-python -m backend.ingestion.sync run --source wi-statutes --source mn-statutes
+python -m backend.ingestion.sync run --source wi-statutes --source mn-statutes --source il-statutes
 ```
 
 Each chapter is one HTML page, and each section on it becomes a provision revision that links to the section and to its subsections (`.../document/statutes/346.63(1)(a)` in Wisconsin, `#stat.169A.20.1` in Minnesota).
 The Wisconsin chapter PDFs are archived beside the HTML, and sections holding statutory forms, which the HTML cannot lay out, also link to the PDF.
 Effective dates come only from the publishers' own notes on text that takes effect later; other sections keep an unknown effective date.
 To change the pilot, edit `coverage.units` in the registry, and update `coverage.edition` and `coverage.current_through` when the publisher moves to a new edition (the sync logs a warning when they disagree).
+
+Illinois serves each section as its own page, so a covered unit names an ILCS heading, e.g. `625 ILCS 5/Ch. 11 Art. V`, or a JCAR Part, e.g. `20 Ill. Adm. Code 1286`.
+A statute's source note lists the Public Acts that changed it, and the text took effect when the last of them did.
+The General Assembly compiles amendments before they take effect, so a section listing an Act effective after `coverage.current_through` is reconciled with that Act: the Act's underlined and struck text must match the section, and its struck text is archived as the prior provision.
+A rule section's source note names its Illinois Register notice, which must appear in the Part's SOURCE line; a section without a note dates from the Part's adoption.
+Versions that do not reconcile, emergency rules, and notices the Part does not list are kept without dates or chunks, so they never answer as current law.
+The Act or Part a section is read with is archived in the release beside it.
 
 #### Municipal codes and department policies
 
@@ -482,6 +492,7 @@ pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
 pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
 pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
+pytest backend/tests/test_illinois_publishers.py -v # 40 Illinois statute and rule adapter tests
 pytest backend/tests/test_local_sources.py -v # 49 municipal code and agency policy tests
 pytest backend/tests/test_rag_evals.py -v    # 98 RAG evaluation tests (needs a published index)
 ```

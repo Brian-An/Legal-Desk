@@ -12,6 +12,12 @@ it only if it passes validation. Rerunning after a failure resumes from
 the archive, extraction cache, and embedding cache, and a run that changes
 nothing keeps the active release.
 
+A file whose meaning depends on another publication, such as a statute
+compiled ahead of the Public Act that amends it, names that publication
+through its adapter's ``requirements``. The sync archives it with the
+source and reads each copy of the file with the publication as it was
+while that copy was current.
+
 When a file at a known URL or path changes, the earlier copy stays in the
 release as a non-current document, so its revisions remain available for
 as-of queries. Its chunks are marked ``superseded``. When a later
@@ -52,6 +58,7 @@ from backend.ingestion.fetch import CachedResponse, Fetcher
 from backend.ingestion.state import SyncState
 from backend.retrieval.scope import date_key
 from backend.sources.models import (
+    FileFormat,
     ProvisionRevision,
     RevisionStatus,
     SourceDocument,
@@ -260,10 +267,18 @@ class Syncer:
 
         current: dict[str, SourceDocument] = {}
         seen_locations: set[str] = set()
-        for file in files:
+        # Files the discovered ones require are part of the source too, so a
+        # release keeps the exact bytes each extraction read.
+        pending = list(files)
+        while pending:
+            file = pending.pop(0)
+            if self._file_key(file) in seen_locations:
+                continue
             document = self._obtain(entry, file, summary)
             current[document.sha256] = document
             seen_locations.add(_location_key(self._location_for(file, document)))
+            path = self.archive.verified_path(document.sha256, document.format)
+            pending += self.adapters[entry.source_id].requirements(entry, document, path)
 
         kept: dict[str, ReleaseDocument] = {
             sha256: ReleaseDocument(document=document, current=True) for sha256, document in current.items()
@@ -309,10 +324,46 @@ class Syncer:
         except ValueError:
             return path.resolve().as_posix()
 
+    def _file_key(self, file: DiscoveredFile) -> str:
+        return file.url if file.url is not None else f"file:{self._relative(file.path)}"
+
     def _location_for(self, file: DiscoveredFile, document: SourceDocument) -> SourceLocation:
         """The recorded location of ``document`` that ``file`` was obtained from."""
-        key = file.url if file.url is not None else f"file:{self._relative(file.path)}"
+        key = self._file_key(file)
         return next(loc for loc in document.locations if _location_key(loc) == key)
+
+    def _related(
+        self,
+        entry: SourceRegistryEntry,
+        adapter: SourceAdapter,
+        document: SourceDocument,
+        path: Path,
+        current: bool,
+    ) -> dict[str, tuple[str, FileFormat]]:
+        """The SHA-256 and format of the archived copy of each file ``document`` requires, by URL.
+
+        A current document is read with the copies last downloaded, and they
+        are recorded. An earlier copy of a changed file is read with the copies
+        it was last read with while current, so it keeps saying what it said
+        then: a rule section's earlier copy keeps the Part's notices as they
+        stood before the notice that replaced it.
+        """
+        name = _location_key(_latest_location(document))
+        pinned = {} if current else self.state.related_files(document.sha256)
+        related: dict[str, tuple[str, FileFormat]] = {}
+        for file in adapter.requirements(entry, document, path):
+            if file.url is None:
+                raise SyncError(f"{entry.source_id}: {name} requires a local file, which only discovery may name")
+            if file.url in pinned and self.archive.contains(*pinned[file.url]):
+                related[file.url] = pinned[file.url]
+                continue
+            cached = self.state.cached_response(file.url)
+            if cached is None or not self.archive.contains(cached.sha256, file.format):
+                raise SyncError(f"{entry.source_id}: {name} requires {file.url}, which has not been downloaded")
+            related[file.url] = (cached.sha256, file.format)
+        if current:
+            self.state.record_related_files(document.sha256, related)
+        return related
 
     # -- Extraction ---------------------------------------------------------
 
@@ -333,7 +384,7 @@ class Syncer:
         chunks: list[IndexedChunk] = []
         redundant: set[str] = set()
         for source_id, item in _current_first(documents):
-            extraction = self._extraction(self.registry.get(source_id), item.document, summary)
+            extraction = self._extraction(self.registry.get(source_id), item.document, item.current, summary)
             new = {r.revision_id: r for r in extraction.revisions if r.revision_id not in revisions}
             if not new and not item.current:
                 redundant.add(item.document.sha256)
@@ -357,18 +408,22 @@ class Syncer:
         self,
         entry: SourceRegistryEntry,
         document: SourceDocument,
+        current: bool,
         summary: SyncSummary,
     ) -> Extraction:
         adapter = self.adapters.get(entry.source_id)
         if adapter is None:
             raise SyncError(f"{entry.source_id} has indexed documents but no adapter to read them")
         location = _latest_location(document)
+        path = self.archive.verified_path(document.sha256, document.format)
+        related = self._related(entry, adapter, document, path, current)
         cache_key = hashlib.sha256(json.dumps([
             adapter.version,
             entry.model_dump(mode="json"),
             adapter.extraction_inputs(entry, document),
             document.sha256,
             _location_key(location),
+            {url: sha256 for url, (sha256, _) in related.items()},
             settings.CHUNK_TARGET_TOKENS,
             settings.CHUNK_OVERLAP_FRACTION,
         ], sort_keys=True).encode()).hexdigest()
@@ -377,9 +432,9 @@ class Syncer:
             summary.extractions_reused += 1
             return Extraction.model_validate_json(cached)
 
-        path = self.archive.verified_path(document.sha256, document.format)
+        related_paths = {url: self.archive.verified_path(sha256, fmt) for url, (sha256, fmt) in related.items()}
         try:
-            extraction = adapter.extract(entry, document, path, location)
+            extraction = adapter.extract(entry, document, path, location, related_paths)
         except Exception as exc:
             raise SyncError(f"{entry.source_id}: could not extract {_location_key(location)}: {exc}") from exc
         self.state.record_extraction(cache_key, extraction.model_dump_json())

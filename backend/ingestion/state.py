@@ -1,8 +1,9 @@
 """Durable sync state, so an interrupted sync resumes where it stopped.
 
 One SQLite file records the HTTP validators of each downloaded URL, the
-archived source documents, cached extraction output per document, and
-embeddings keyed by text hash and embedding model. Each write commits on
+archived source documents, the copies of other files each document was
+last read with, cached extraction output per document, and embeddings
+keyed by text hash and embedding model. Each write commits on
 its own, so work finished before a failure is never repeated.
 """
 
@@ -12,7 +13,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from backend.ingestion.fetch import CachedResponse
-from backend.sources.models import SourceDocument
+from backend.sources.models import FileFormat, SourceDocument
 from backend.sources.registry import merge_source_documents
 
 _SCHEMA = """
@@ -25,6 +26,13 @@ CREATE TABLE IF NOT EXISTS http_cache (
 CREATE TABLE IF NOT EXISTS documents (
     sha256 TEXT PRIMARY KEY,
     record TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS related_files (
+    sha256 TEXT NOT NULL,
+    url TEXT NOT NULL,
+    related_sha256 TEXT NOT NULL,
+    format TEXT NOT NULL,
+    PRIMARY KEY (sha256, url)
 );
 CREATE TABLE IF NOT EXISTS extractions (
     cache_key TEXT PRIMARY KEY,
@@ -94,6 +102,23 @@ class SyncState:
     def document(self, sha256: str) -> SourceDocument | None:
         row = self._db.execute("SELECT record FROM documents WHERE sha256 = ?", (sha256,)).fetchone()
         return SourceDocument.model_validate_json(row[0]) if row else None
+
+    # -- Related files ------------------------------------------------------
+
+    def related_files(self, sha256: str) -> dict[str, tuple[str, FileFormat]]:
+        """The SHA-256 and format of each file the document was last read with while current, by URL."""
+        rows = self._db.execute(
+            "SELECT url, related_sha256, format FROM related_files WHERE sha256 = ?", (sha256,)
+        )
+        return {url: (related_sha256, FileFormat(fmt)) for url, related_sha256, fmt in rows}
+
+    def record_related_files(self, sha256: str, related: Mapping[str, tuple[str, FileFormat]]) -> None:
+        with self._db:
+            self._db.execute("DELETE FROM related_files WHERE sha256 = ?", (sha256,))
+            self._db.executemany(
+                "INSERT INTO related_files (sha256, url, related_sha256, format) VALUES (?, ?, ?, ?)",
+                ((sha256, url, related_sha256, fmt.value) for url, (related_sha256, fmt) in related.items()),
+            )
 
     # -- Extraction cache ---------------------------------------------------
 

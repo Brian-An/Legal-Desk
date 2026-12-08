@@ -74,6 +74,10 @@ class ParsedSection:
     # Units between the chapter and the section, such as a group heading.
     hierarchy: tuple[HierarchyLevel, ...] = ()
     cites: tuple[str, ...] = ()
+    # False when the publisher shows text whose dates its own notes cannot
+    # establish. Such a revision is kept, with no effective dates, but has
+    # no chunks, so it never answers as the law in force.
+    resolved: bool = True
 
     @property
     def text(self) -> str:
@@ -126,13 +130,17 @@ def build_extraction(
     location: SourceLocation,
     page: ChapterPage,
     citation: Callable[[str], str],
+    numbers_in_text: bool = True,
 ) -> Extraction:
-    """Revisions for every parsed section, and index chunks for the active ones.
+    """Revisions for every parsed section, and index chunks for the active, resolved ones.
 
     ``citation`` turns a designation into its canonical citation, e.g.
     "346.63" -> "Wis. Stat. § 346.63". A repealed section is kept as a
     revision, so its provision does not look removed, but has no chunks to
-    retrieve.
+    retrieve. ``numbers_in_text`` says whether section numbers in the text
+    read as this publisher's statutes; where they do not, as in Illinois,
+    where "11-501.2" holds the unrelated number "501.2", a statute's chunks
+    list only the statute itself and the statutes it links to.
     """
     revisions: list[ProvisionRevision] = []
     chunks: list[IndexedChunk] = []
@@ -157,19 +165,18 @@ def build_extraction(
             cites=tuple(cited for cited in section.cites if cited != provision_id),
         )
         revisions.append(revision)
-        if revision.status is RevisionStatus.ACTIVE:
-            chunks.extend(_section_chunks(entry, revision, location, section, scope))
+        if revision.status is RevisionStatus.ACTIVE and section.resolved:
+            chunks.extend(_section_chunks(entry, revision, location, section, scope, numbers_in_text))
     return Extraction(revisions=tuple(revisions), chunks=tuple(chunks))
 
 
-def _cited_statute_numbers(revision: ProvisionRevision) -> str:
-    """The statute sections a revision links to, as cited, e.g. "169A.75,626.8463"."""
-    numbers = [
-        cited.split(":", 2)[2].upper()
+def _cited_statute_numbers(revision: ProvisionRevision) -> list[str]:
+    """The statute sections a revision links to, as cited, e.g. "169A.75" or "625 ILCS 5/11-501.2"."""
+    return [
+        cited.split(":", 2)[2].replace("_", " ").upper()
         for cited in revision.cites
         if cited.split(":", 2)[1] == Collection.STATUTES.value
     ]
-    return ",".join(numbers)
 
 
 def _section_chunks(
@@ -178,6 +185,7 @@ def _section_chunks(
     location: SourceLocation,
     section: ParsedSection,
     scope: DocumentScope,
+    numbers_in_text: bool,
 ) -> list[IndexedChunk]:
     """Chunk one section with the statute chunker, as if it were its own file.
 
@@ -202,12 +210,11 @@ def _section_chunks(
         if entry.collection is Collection.ADMINISTRATIVE_CODE:
             # A rule number such as "Trans 311.06" or "7502.0425" reads as a
             # statute number, so a rule lists only the statutes it links to.
-            base["statute_numbers"] = _cited_statute_numbers(revision)
+            base["statute_numbers"] = ",".join(_cited_statute_numbers(revision))
         else:
             # Official headings can omit the section symbol required by text extraction.
-            base["statute_numbers"] = ",".join(unique([
-                section.designation, *filter(None, str(base["statute_numbers"]).split(",")),
-            ]))
+            in_text = str(base["statute_numbers"]).split(",") if numbers_in_text else _cited_statute_numbers(revision)
+            base["statute_numbers"] = ",".join(unique([section.designation, *filter(None, in_text)]))
         metadata = chunk_metadata(entry, revision, location, chunk_id, base)
         # Citations name the section and open it, not the chapter page it came from.
         metadata["title"] = revision.canonical_citation

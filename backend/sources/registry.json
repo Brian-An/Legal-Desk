@@ -128,6 +128,60 @@
       ]
     },
     {
+      "source_id": "il-statutes",
+      "kind": "official",
+      "publisher": "Illinois General Assembly, Legislative Information System",
+      "jurisdiction": "us-il",
+      "collection": "statutes",
+      "discovery_url": "https://ftp.ilga.gov/ILCS/",
+      "formats": ["html", "text"],
+      "coverage": {
+        "description": "Illinois Compiled Statutes pilot articles: 625 ILCS 5/Ch. 11 Art. V (driving under the influence), 725 ILCS 5/Art. 107 (arrest), and 725 ILCS 5/Art. 108 (search and seizure). Sections are read from www.ilga.gov, which the General Assembly updates as Public Acts change them, and placed under their articles by the download repository's section sequence, which is updated each fall. The General Assembly compiles amendments before they take effect, so a section whose source note lists a Public Act effective after current_through is reconciled with that Act.",
+        "units": ["625 ILCS 5/Ch. 11 Art. V", "725 ILCS 5/Art. 107", "725 ILCS 5/Art. 108"],
+        "current_through": "2026-10-30"
+      },
+      "update_signals": [
+        {
+          "kind": "http_validators",
+          "notes": "Section pages, the section sequence, and Public Acts send an ETag and a Last-Modified that changes only when the file does."
+        },
+        {
+          "kind": "edition_notice",
+          "url": "https://ftp.ilga.gov/ILCS/aReadMe/aReadMe.txt",
+          "notes": "Names the date the download repository's copy was compiled and the last Public Act it includes, e.g. updated on 10/30/2026 with all Public Acts through 104-854."
+        }
+      ]
+    },
+    {
+      "source_id": "il-admin-code",
+      "kind": "official",
+      "publisher": "Illinois General Assembly, Joint Committee on Administrative Rules",
+      "jurisdiction": "us-il",
+      "collection": "administrative_code",
+      "discovery_url": "https://www.ilga.gov/agencies/JCAR/",
+      "formats": ["html"],
+      "coverage": {
+        "description": "Illinois Administrative Code pilot Parts: 20 Ill. Adm. Code 1286 (Illinois State Police testing of breath, blood, and urine for alcohol and other drugs) and 20 Ill. Adm. Code 1720 (Illinois Law Enforcement Training and Standards Board, Illinois Police Training Act). JCAR updates the code weekly; each section's source note names the Illinois Register notice that last changed it and its effective date, and each Part's SOURCE line lists every notice.",
+        "units": ["20 Ill. Adm. Code 1286", "20 Ill. Adm. Code 1720"]
+      },
+      "update_signals": [
+        {
+          "kind": "change_list",
+          "url": "https://www.ilga.gov/agencies/JCAR/EntirePart?titlepart=02001286",
+          "notes": "The Part's SOURCE line lists every Illinois Register notice that changed Part 1286, with its effective date."
+        },
+        {
+          "kind": "change_list",
+          "url": "https://www.ilga.gov/agencies/JCAR/EntirePart?titlepart=02001720",
+          "notes": "The Part's SOURCE line lists every Illinois Register notice that changed Part 1720, with its effective date."
+        },
+        {
+          "kind": "http_validators",
+          "notes": "Section pages send an ETag and a Last-Modified that changes only when the section does. Section lists and whole-Part pages send neither, so an unchanged page is recognized by its content hash."
+        }
+      ]
+    },
+    {
       "source_id": "local-wi-statutes",
       "kind": "local",
       "publisher": "Locally supplied",
