@@ -1,0 +1,24 @@
+backend/ingestion/sync.py
+  s_30a77f9f1246ac::t_c517fccbc2dfc1 92-102,297,299,303-308
+backend/ingestion/publishers.py
+  s_30a77f9f1246ac::t_edc985c039fb32 449,457-458,461-462
+  s_30a77f9f1246ac::t_3db10c6aaaa144 31,278,280-313,316-322,437-438,441-443,445-447,450,452-453,460,463,540-551,553-554,559,561,563-577,580-584
+  s_30a77f9f1246ac::t_a75d6e972cf1c8 26,29,248-256,259-260,262-263,270-277,279,314,375,379,381,387-402,404-406,408-415
+  s_30a77f9f1246ac::t_1c133dca642f23 315
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe1d6e61e114a3d67f49ebff9e94822328dcc9ea",
+  "prompts": {},
+  "sessions": {
+    "s_30a77f9f1246ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d38cd087-7624-4b28-8ac1-cf3303085ae4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
