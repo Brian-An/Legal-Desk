@@ -7,13 +7,14 @@
 - [Test Coverage Summary](#test-coverage-summary)
 - [Evaluation Methodology](#evaluation-methodology)
 - [RAG Evaluation Results](#rag-evaluation-results)
+- [Exact-Citation Retrieval Benchmark](#exact-citation-retrieval-benchmark)
 - [Interpretation Guide](#interpretation-guide)
 
 ---
 
 ## Testing Overview
 
-The test suite has **8 test files** with **225 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **9 test files** with **252 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
@@ -24,9 +25,10 @@ The test suite has **8 test files** with **225 test cases** covering unit tests,
 | LLM | `test_llm.py` | 3 | Completion parameters and token-limit handling |
 | Citations | `test_cited_response.py` | 2 | Excerpt validation and insufficient evidence |
 | Sources | `test_sources.py` | 46 | Source registry, duplicate files, revision IDs, as-of resolution |
+| Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
-**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_sources.py`) run without external dependencies — ChromaDB and OpenAI are fully mocked. These validate correctness of individual pipeline stages.
+**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_sources.py`, `test_benchmark.py`) run without external dependencies — ChromaDB and OpenAI are fully mocked. These validate correctness of individual pipeline stages.
 
 **End-to-end evaluation** (`test_rag_evals.py`) runs real queries through the full pipeline against the ingested ChromaDB corpus using OpenAI embeddings and generation. Requires `OPENAI_API_KEY` to be set; skipped automatically when not configured.
 
@@ -35,7 +37,7 @@ The test suite has **8 test files** with **225 test cases** covering unit tests,
 ## Running Tests
 
 ```bash
-# All tests (225 test cases)
+# All tests (252 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -55,6 +57,9 @@ pytest backend/tests/test_rag_evals.py -v -k "not TestGenerationMetrics"
 
 # Generate the evaluation report (writes RAG_EVAL_REPORT.md)
 pytest backend/tests/test_rag_evals.py::test_generate_report -s
+
+# Exact-citation retrieval benchmark (embeddings only, no answer model)
+python -m backend.benchmark.run --label latest
 ```
 
 ---
@@ -101,6 +106,13 @@ Runs real queries through the full pipeline. Organized into test classes:
 - **`TestGenerationMetrics`**: LLM-as-a-Judge faithfulness and safety compliance on 3 representative queries
 - **`TestSafetyCompliance`**: Disclaimer presence, use-of-force flag on deadly force queries
 - **`test_generate_report`**: Writes the current metrics to `RAG_EVAL_REPORT.md`, which the tables below summarize
+
+### `test_benchmark.py` - Exact-Citation Benchmark (27 tests)
+
+- **Matching**: Quotes match across dropped spaces and typographic punctuation, every quote must appear in one chunk, and identical text in another edition does not count
+- **Editions**: Uncited series expect their current edition, a cited edition replaces it, and `superseded_by` must stay within a series
+- **Scoring**: Recall@k and first rank, wrong-version and wrong-jurisdiction attribution, exception coverage from the context window, unanswerable questions, summaries, and chunker coverage
+- **Committed dataset**: Corpus files match their pinned SHA-256, labels agree with the manifest and provision IDs, every category is covered, and every quote occurs in its parsed document (about 20 seconds)
 
 ---
 
@@ -283,11 +295,43 @@ Evaluated on a subset of queries via LLM-as-a-Judge.
 
 ---
 
+## Exact-Citation Retrieval Benchmark
+
+The golden set above counts a chunk as relevant when its source type matches, so a statute query is a hit as soon as any statute chunk ranks.
+The benchmark in `backend/benchmark/` instead requires the exact provision, from the right jurisdiction and edition.
+
+- **Corpus**: `backend/benchmark/corpus.json` pins 18 documents by SHA-256.
+  It holds the 10 PDFs in `data/`, Minnesota and Iowa sections on the same topics, and the 2021-22 edition of Wis. Stat. ch. 940, from before 2025 Wis. Act 24 renumbered the battery statutes.
+- **Labels**: `backend/benchmark/questions.json` holds 38 questions across exact lookups, conceptual questions, same-topic questions in other states, amended provisions, exceptions, and questions the corpus cannot answer.
+  Each label names the citation, its provision ID from the source contract, the pinpoint, the exact corpus document, and verbatim quotes of the pinpoint passage.
+  Questions about past law carry an `as_of` date and cite the edition in force then.
+- **Metrics**: exact-provision recall@5, MRR, wrong-jurisdiction and wrong-version hits in the top 5, the share of required exceptions in the assembled context window, and the share of labeled provisions the chunker keeps intact in a single chunk.
+- **Isolation**: The run uses the production parser, chunker, hybrid search, relevance boost, and context assembly, but indexes into `.benchmark_cache/` instead of the app's collection.
+  The index is keyed by chunk contents and embedding model, so a chunker change re-embeds and an unchanged one reuses its embeddings.
+
+### Baseline (existing chunker)
+
+| Metric | Value |
+| --- | --- |
+| Exact-provision recall@5 | 60.6% |
+| MRR (first exact provision, top 20) | 0.414 |
+| Wrong-jurisdiction hits in top 5 | 45 (23.7% of slots) |
+| Wrong-version hits in top 5 | 15 (7.9% of slots) |
+| Required exceptions in context | 66.7% |
+| Labeled provisions intact in some chunk | 36/36 |
+
+Every labeled provision survives chunking intact, so the misses come from ranking rather than from splits.
+Exact lookups (42.9% recall) and amended provisions (33.3%) are weakest.
+Same-topic questions about Minnesota and Iowa fill most of their top 5 with Wisconsin chunks.
+See `backend/benchmark/results/baseline.md` for per-question results and the top 5 for each miss.
+
 ## Interpretation Guide
 
 ### What the Results Mean
 
-- **Perfect Hit Rate (1.000)**: Every query finds at least one relevant document in the top 3 and top 5 results. The hybrid search (BM25 + semantic) is effective at retrieving relevant content for both exact statute references and conceptual questions.
+- **Perfect Hit Rate (1.000)**: Every query finds at least one relevant document in the top 3 and top 5 results.
+  Relevance here includes any chunk of the expected source type, so this does not show that the cited provision was retrieved; the [exact-citation benchmark](#exact-citation-retrieval-benchmark) measures that.
+  The hybrid search (BM25 + semantic) is effective at retrieving relevant content for both exact statute references and conceptual questions.
 - **Perfect MRR (1.000)**: The most relevant result is always ranked first. The combination of RRF fusion and relevance boosting consistently surfaces the best match.
 - **Confidence range (0.601–0.919)**: No queries trigger `LOW_CONFIDENCE` (threshold < 0.6). Lower confidence on training/policy queries (0.601) is expected — these documents have fewer exact keyword matches compared to statutes with precise section numbers.
 - **Latency profile**: ~74% of end-to-end time is LLM generation (~1.9s). Retrieval averages ~521ms. The system comfortably meets the 30-second threshold for all queries.

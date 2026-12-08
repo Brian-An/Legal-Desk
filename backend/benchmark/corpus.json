@@ -1,0 +1,193 @@
+{
+  "name": "exact-citation-v1",
+  "documents": [
+    {
+      "id": "wi-stats-ch1-2023-24",
+      "path": "data/statute/statute_1.pdf",
+      "sha256": "f30df9d88bb2dfb677a2fdbeb7ce0325661eaefe9d1c65eef9a26d826f5d608a",
+      "source_type": "statute",
+      "jurisdiction": "us-wi",
+      "series": "wi-stats-ch1",
+      "edition": "2023-24 Wis. Stats., updated through 2025 Wis. Act 82",
+      "publication_date": "2026-01-30"
+    },
+    {
+      "id": "wi-stats-ch346-2023-24",
+      "path": "data/statute/statute_2.pdf",
+      "sha256": "22285fc625e184713fa5a04df86a809b21d9721d8c2628cb29609c701b9e2e52",
+      "source_type": "statute",
+      "jurisdiction": "us-wi",
+      "series": "wi-stats-ch346",
+      "edition": "2023-24 Wis. Stats., updated through 2025 Wis. Act 82",
+      "publication_date": "2026-01-30"
+    },
+    {
+      "id": "wi-stats-ch968-2023-24",
+      "path": "data/statute/statute_3.pdf",
+      "sha256": "472a1d9d1788630bed9ffbefd26345cda256fd258afb043a5f4fee891c19eb96",
+      "source_type": "statute",
+      "jurisdiction": "us-wi",
+      "series": "wi-stats-ch968",
+      "edition": "2023-24 Wis. Stats., updated through 2025 Wis. Act 82",
+      "publication_date": "2026-01-30"
+    },
+    {
+      "id": "wi-stats-ch943-2023-24",
+      "path": "data/statute/statute_4.pdf",
+      "sha256": "471a17c11b26616cbb4b70b22ed42676308ab2a0cb577ea7a443ad8b4e33e40b",
+      "source_type": "statute",
+      "jurisdiction": "us-wi",
+      "series": "wi-stats-ch943",
+      "edition": "2023-24 Wis. Stats., updated through 2025 Wis. Act 82",
+      "publication_date": "2026-01-30"
+    },
+    {
+      "id": "wi-stats-ch939-2023-24",
+      "path": "data/statute/statute_5.pdf",
+      "sha256": "5d471c92f1aacea5ea26ab2c23879941da2545816ea21dc499300728392f8378",
+      "source_type": "statute",
+      "jurisdiction": "us-wi",
+      "series": "wi-stats-ch939",
+      "edition": "2023-24 Wis. Stats., updated through 2025 Wis. Act 82",
+      "publication_date": "2026-01-30"
+    },
+    {
+      "id": "wi-stats-ch940-2023-24",
+      "path": "data/statute/statute_6.pdf",
+      "sha256": "c5323392ca84f794cdefb34f1ef8d4e2adb126e53b2ac8b0f757fdc8dded88fa",
+      "source_type": "statute",
+      "jurisdiction": "us-wi",
+      "series": "wi-stats-ch940",
+      "edition": "2023-24 Wis. Stats., updated through 2025 Wis. Act 82",
+      "publication_date": "2026-01-30"
+    },
+    {
+      "id": "wi-stats-ch940-2021-22",
+      "path": "backend/benchmark/corpus/us-wi-2021-22/940.pdf",
+      "sha256": "f9a25cd9277324b6e753fe75c8efb1c52c3ac30028b1dbf299da99518cbd69b1",
+      "source_type": "statute",
+      "jurisdiction": "us-wi",
+      "series": "wi-stats-ch940",
+      "edition": "2021-22 Wis. Stats. (archive)",
+      "superseded_by": "wi-stats-ch940-2023-24",
+      "source_url": "https://docs.legis.wisconsin.gov/2021/statutes/statutes/940.pdf",
+      "retrieved_at": "2026-12-07"
+    },
+    {
+      "id": "wi-case-2023ap1664",
+      "path": "data/case_law/2023AP001664.pdf",
+      "sha256": "517a04d26660baea4bef4bd4a06335b270d431ecca3237f37cdeb3f092411656",
+      "source_type": "case_law",
+      "jurisdiction": "us-wi",
+      "series": "wi-case-2023ap1664",
+      "edition": "2026 WI 1",
+      "publication_date": "2026-01-07"
+    },
+    {
+      "id": "wi-case-2023ap2319",
+      "path": "data/case_law/2023AP002319.pdf",
+      "sha256": "5c4324e65c28cda06fc5483c5f434b3e031424ac3a1162aefb4654e0399a665f",
+      "source_type": "case_law",
+      "jurisdiction": "us-wi",
+      "series": "wi-case-2023ap2319",
+      "edition": "2026 WI 3",
+      "publication_date": "2026-01-14"
+    },
+    {
+      "id": "wi-lesb-manual-2025",
+      "path": "data/training/LESB.pdf",
+      "sha256": "a04b3cd0d0f3de9bb047ad886dd6b5ac8029ccfa4486d9f169c5bbb65e57e52c",
+      "source_type": "training",
+      "jurisdiction": "us-wi",
+      "series": "wi-lesb-manual",
+      "edition": "LESB Policy & Procedures Manual, revised June 3, 2025",
+      "publication_date": "2025-06-03"
+    },
+    {
+      "id": "wi-employee-handbook",
+      "path": "data/training/wisconsin_admin_employee_handbook.pdf",
+      "sha256": "5574453daa2cd44c53f2fb4a6a0bb9a674d9a985e600460300b58cdecd90b84c",
+      "source_type": "training",
+      "jurisdiction": "us-wi",
+      "series": "wi-employee-handbook",
+      "edition": "Wisconsin Department of Administration State Employee Handbook (PDF dated 2023-02-06)"
+    },
+    {
+      "id": "mn-stat-169a.20-2026",
+      "path": "backend/benchmark/corpus/us-mn/169A.20.html",
+      "sha256": "7f4fc69c8a1f092da37198fb476bc2825c44356a999b3abf8f7db18db59237cb",
+      "source_type": "statute",
+      "jurisdiction": "us-mn",
+      "series": "mn-stat-169a.20",
+      "edition": "2026 Minnesota Statutes",
+      "source_url": "https://www.revisor.mn.gov/statutes/cite/169A.20",
+      "retrieved_at": "2026-12-07"
+    },
+    {
+      "id": "mn-stat-169a.24-2026",
+      "path": "backend/benchmark/corpus/us-mn/169A.24.html",
+      "sha256": "19429a2b7592e2aeb0f0d00db7369de5a48a421d5b37634f1624675975184b02",
+      "source_type": "statute",
+      "jurisdiction": "us-mn",
+      "series": "mn-stat-169a.24",
+      "edition": "2026 Minnesota Statutes",
+      "source_url": "https://www.revisor.mn.gov/statutes/cite/169A.24",
+      "retrieved_at": "2026-12-07"
+    },
+    {
+      "id": "mn-stat-609.185-2026",
+      "path": "backend/benchmark/corpus/us-mn/609.185.html",
+      "sha256": "d634160b1061c432b870457089adbbace3c665ad7ad70124d8c9c4eb823741b9",
+      "source_type": "statute",
+      "jurisdiction": "us-mn",
+      "series": "mn-stat-609.185",
+      "edition": "2026 Minnesota Statutes",
+      "source_url": "https://www.revisor.mn.gov/statutes/cite/609.185",
+      "retrieved_at": "2026-12-07"
+    },
+    {
+      "id": "mn-stat-609.52-2026",
+      "path": "backend/benchmark/corpus/us-mn/609.52.html",
+      "sha256": "bb91a429a057ea013d27fbb871b7267d0cd4266d1bedd54c1a2027a6fbd5c406",
+      "source_type": "statute",
+      "jurisdiction": "us-mn",
+      "series": "mn-stat-609.52",
+      "edition": "2026 Minnesota Statutes",
+      "source_url": "https://www.revisor.mn.gov/statutes/cite/609.52",
+      "retrieved_at": "2026-12-07"
+    },
+    {
+      "id": "ia-code-321j.2-2026",
+      "path": "backend/benchmark/corpus/us-ia/321J.2.pdf",
+      "sha256": "01368cefb44d2caff0694c050aaeec79031bfc22291ee25230d62a4768697a69",
+      "source_type": "statute",
+      "jurisdiction": "us-ia",
+      "series": "ia-code-321j.2",
+      "edition": "Iowa Code 2026",
+      "source_url": "https://www.legis.iowa.gov/docs/code/321J.2.pdf",
+      "retrieved_at": "2026-12-07"
+    },
+    {
+      "id": "ia-code-707.2-2026",
+      "path": "backend/benchmark/corpus/us-ia/707.2.pdf",
+      "sha256": "abfd141b701d9a471351aba7f3c571f454d19d48bfe6afc778c5851d19eb99a9",
+      "source_type": "statute",
+      "jurisdiction": "us-ia",
+      "series": "ia-code-707.2",
+      "edition": "Iowa Code 2026",
+      "source_url": "https://www.legis.iowa.gov/docs/code/707.2.pdf",
+      "retrieved_at": "2026-12-07"
+    },
+    {
+      "id": "ia-code-714.1-2026",
+      "path": "backend/benchmark/corpus/us-ia/714.1.pdf",
+      "sha256": "9a8c0e39b61ae78edb3229c834269758e7d6296f38228e2704677b9ee6791b0c",
+      "source_type": "statute",
+      "jurisdiction": "us-ia",
+      "series": "ia-code-714.1",
+      "edition": "Iowa Code 2026",
+      "source_url": "https://www.legis.iowa.gov/docs/code/714.1.pdf",
+      "retrieved_at": "2026-12-07"
+    }
+  ]
+}

@@ -109,7 +109,8 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   ├── utils/
 │   │   ├── abbreviations.py     # 35 law enforcement abbreviation mappings
 │   │   └── legal_terms.py       # 34 colloquial-to-legal term mappings
-│   └── tests/                   # 225 test cases (see TESTS.md)
+│   ├── benchmark/               # Exact-citation retrieval benchmark (corpus, labels, runner)
+│   └── tests/                   # 252 test cases (see TESTS.md)
 ├── data/
 │   ├── statute/                 # Wisconsin statute PDFs
 │   ├── case_law/                # Case law PDFs
@@ -345,7 +346,7 @@ Open **http://localhost:3000** in your browser.
 ## Running Tests
 
 ```bash
-# All tests (225 test cases)
+# All tests (252 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -358,6 +359,17 @@ pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
 pytest backend/tests/test_cross_ref.py -v    # 16 cross-reference tests
 pytest backend/tests/test_rag_evals.py -v    # 98 RAG evaluation tests
 ```
+
+### Exact-Citation Retrieval Benchmark
+
+```bash
+python -m backend.benchmark.run --label latest
+```
+
+Runs 38 labeled questions against a fixed, multi-state corpus and writes `backend/benchmark/results/latest.md` and `.json`.
+It scores exact-provision recall@5, wrong-jurisdiction and wrong-version hits, and whether the context includes required exceptions, without calling an answer model.
+The first run for a given chunker embeds the corpus with `OPENAI_API_KEY`, and later runs reuse `.benchmark_cache/`.
+The baseline for the existing chunker is in `backend/benchmark/results/baseline.md`.
 
 See [TESTS.md](TESTS.md) for detailed documentation on metrics, thresholds, and the golden query set.
 

@@ -248,7 +248,7 @@ def make_revision_id(provision_id: str, status: RevisionStatus, text_sha256: str
 
     The same text seen in two editions has one revision ID.
     """
-    digest = hashlib.sha256(f"{status.value}\n{text_sha256}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(f"{status.value}\n{text_sha256}".encode()).hexdigest()
     return f"{provision_id}@{digest[:16]}"
 
 
