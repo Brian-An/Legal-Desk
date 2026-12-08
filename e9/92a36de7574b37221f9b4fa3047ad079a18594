@@ -1,0 +1,23 @@
+frontend/src/components/chat/MessageBubble.tsx
+  s_dd1e46392294fc::t_12233d6a055e63 3-4,10,57,59,64,67,76-125
+frontend/src/components/chat/PublisherLink.tsx
+  s_dd1e46392294fc::t_6f3a69da26aafc 1-11
+frontend/src/components/layout/SourcePanel.tsx
+  s_dd1e46392294fc::t_2adfac2b108823 4,10,97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e992a36de7574b37221f9b4fa3047ad079a18594",
+  "prompts": {},
+  "sessions": {
+    "s_dd1e46392294fc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94230dc4-1903-45b7-ac5f-30ca07f33280",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
