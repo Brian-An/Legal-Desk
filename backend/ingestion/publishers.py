@@ -23,9 +23,12 @@ than letting not-yet-effective text pass for current law.
 
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
+from functools import partial
 from pathlib import Path
+from typing import ClassVar
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
@@ -242,15 +245,81 @@ def _wi_text(div: Tag) -> str:
     return _clean(div.get_text(" "))
 
 
+def _wi_banner(soup: BeautifulSoup) -> tuple[str | None, date | None]:
+    """The edition and publication date the page's banner states."""
+    banner = soup.find(string=_WI_BANNER)
+    text = _clean(banner.parent.parent.get_text(" ")) if banner else ""
+    edition = _WI_EDITION.search(text)
+    published = _WI_PUBLISHED.search(text)
+    return (edition.group(1) if edition else None, _wi_date(published.group(1)) if published else None)
+
+
 @dataclass
 class _WiSectionBuilder:
+    """Collects one section's blocks as they appear on the chapter page."""
+
     designation: str
+    # Builds the publisher link for a pinpoint such as "346.63(1)(a)".
+    link: Callable[[str], str]
     heading: str | None = None
     parts: list[SectionPart] = field(default_factory=list)
     history: str | None = None
     has_form: bool = False
     # (note text, prior text parts) for each effective-date note.
     notes: list[tuple[str, list[str]]] = field(default_factory=list)
+    # The note whose prior text the following blocks continue, if any.
+    pending_note: tuple[str, list[str]] | None = None
+
+    def read(self, kind: str, div: Tag) -> None:
+        """Add one block, by its site class, e.g. "qsatxt_2subsect"."""
+        if kind != "qsnote_subsect":
+            self.pending_note = None
+        if kind == "qsatxt_1sect":
+            self._read_section(div)
+        elif _WI_STATUTE_TEXT.match(kind):
+            self._read_statute_text(div)
+        elif reader := self._NOTE_READERS.get(kind):
+            reader(self, div)
+
+    def _read_section(self, div: Tag) -> None:
+        title = div.find(class_="qstitle_sect")
+        self.heading = _clean(title.get_text(" ")) if title else None
+        for span in div.select(".qsnum_sect, .qstitle_sect"):
+            span.decompose()
+        if opening := _wi_text(div):
+            self.parts.append(SectionPart(text=opening))
+
+    def _read_statute_text(self, div: Tag) -> None:
+        reference = div.find("a", class_="reference")
+        pinpoint = _clean(reference.get_text()) if reference else ""
+        label = pinpoint.removeprefix(self.designation)
+        self.parts.append(SectionPart(text=_wi_text(div), label=label, url=self.link(pinpoint) if label else None))
+
+    def _read_form(self, div: Tag) -> None:
+        # Lines of a statutory form, which the HTML cannot lay out.
+        self.parts.append(SectionPart(text=_wi_text(div)))
+        self.has_form = True
+
+    def _read_history(self, div: Tag) -> None:
+        self.history = _wi_text(div).removeprefix("History:").strip() or None
+
+    def _read_note(self, div: Tag) -> None:
+        reference = div.find(class_="reference")
+        if reference and "Effective date" in reference.get_text():
+            self.pending_note = (_wi_text(div), [])
+            self.notes.append(self.pending_note)
+
+    def _read_prior_text(self, div: Tag) -> None:
+        if self.pending_note is not None:
+            self.pending_note[1].append(_wi_text(div))
+
+    # Blocks other than statute text; annotations and cross-references are not read.
+    _NOTE_READERS: ClassVar[dict[str, Callable[["_WiSectionBuilder", Tag], None]]] = {
+        "qsanomaly": _read_form,
+        "qsnote_history": _read_history,
+        "qsnote_note": _read_note,
+        "qsnote_subsect": _read_prior_text,
+    }
 
 
 class WisconsinStatutesAdapter:
@@ -303,76 +372,47 @@ class WisconsinStatutesAdapter:
 
     def parse(self, entry: SourceRegistryEntry, html: bytes) -> ChapterPage:
         soup = BeautifulSoup(html, "html.parser")
-        banner = soup.find(string=_WI_BANNER)
-        banner_text = _clean(banner.parent.parent.get_text(" ")) if banner else ""
-        edition = _WI_EDITION.search(banner_text)
-        published = _WI_PUBLISHED.search(banner_text)
-
+        edition, publication_date = _wi_banner(soup)
         body = soup.find("div", class_="statutes")
         if body is None:
             raise ValueError("the page has no statutes body")
+
         builders: dict[str, _WiSectionBuilder] = {}
-        pending_note: tuple[str, list[str]] | None = None
+        previous: _WiSectionBuilder | None = None
         for div in body.find_all("div", attrs={"data-section": True}):
-            designation = div["data-section"]
             classes = div.get("class") or []
             kind = classes[0] if classes else ""
             if kind == "qstoc_entry":
                 continue
-            builder = builders.setdefault(designation, _WiSectionBuilder(designation))
-            if kind != "qsnote_subsect":
-                pending_note = None
-
-            if kind == "qsatxt_1sect":
-                title = div.find(class_="qstitle_sect")
-                builder.heading = _clean(title.get_text(" ")) if title else None
-                for span in div.select(".qsnum_sect, .qstitle_sect"):
-                    span.decompose()
-                opening = _wi_text(div)
-                if opening:
-                    builder.parts.append(SectionPart(text=opening))
-            elif _WI_STATUTE_TEXT.match(kind):
-                reference = div.find("a", class_="reference")
-                pinpoint = _clean(reference.get_text()) if reference else ""
-                label = pinpoint.removeprefix(designation)
-                builder.parts.append(SectionPart(
-                    text=_wi_text(div),
-                    label=label,
-                    url=self._section_url(entry, pinpoint) if label else None,
-                ))
-            elif kind == "qsanomaly":
-                # Lines of a statutory form, which the HTML cannot lay out.
-                builder.parts.append(SectionPart(text=_wi_text(div)))
-                builder.has_form = True
-            elif kind == "qsnote_history":
-                builder.history = _wi_text(div).removeprefix("History:").strip() or None
-            elif kind == "qsnote_note":
-                reference = div.find(class_="reference")
-                if reference and "Effective date" in reference.get_text():
-                    pending_note = (_wi_text(div), [])
-                    builder.notes.append(pending_note)
-            elif kind == "qsnote_subsect" and pending_note is not None:
-                pending_note[1].append(_wi_text(div))
-
-        sections: list[ParsedSection] = []
-        for builder in builders.values():
-            chapter = builder.designation.split(".", 1)[0]
-            extra = ()
-            if builder.has_form and FileFormat.PDF in entry.formats:
-                extra = (PinpointAnchor(label="chapter PDF", url=self._pdf_url(entry, chapter)),)
-            section = ParsedSection(
-                designation=builder.designation,
-                heading=builder.heading,
-                parts=tuple(builder.parts),
-                publisher_url=self._section_url(entry, builder.designation),
-                history_note=builder.history,
-                extra_anchors=extra,
+            designation = div["data-section"]
+            builder = builders.setdefault(
+                designation, _WiSectionBuilder(designation, link=partial(self._section_url, entry)),
             )
-            sections.extend(_wi_apply_notes(section, builder.notes))
-        return ChapterPage(
-            sections=sections,
-            edition=edition.group(1) if edition else None,
-            publication_date=_wi_date(published.group(1)) if published else None,
+            # Prior text follows its note directly, so another section's block ends it.
+            if previous is not None and previous is not builder:
+                previous.pending_note = None
+            builder.read(kind, div)
+            previous = builder
+
+        sections = [
+            revision_section
+            for builder in builders.values()
+            for revision_section in _wi_apply_notes(self._section(entry, builder), builder.notes)
+        ]
+        return ChapterPage(sections=sections, edition=edition, publication_date=publication_date)
+
+    def _section(self, entry: SourceRegistryEntry, builder: _WiSectionBuilder) -> ParsedSection:
+        extra: tuple[PinpointAnchor, ...] = ()
+        if builder.has_form and FileFormat.PDF in entry.formats:
+            chapter = builder.designation.split(".", 1)[0]
+            extra = (PinpointAnchor(label="chapter PDF", url=self._pdf_url(entry, chapter)),)
+        return ParsedSection(
+            designation=builder.designation,
+            heading=builder.heading,
+            parts=tuple(builder.parts),
+            publisher_url=self._section_url(entry, builder.designation),
+            history_note=builder.history,
+            extra_anchors=extra,
         )
 
 
@@ -394,36 +434,33 @@ def _wi_apply_notes(section: ParsedSection, notes: list[tuple[str, list[str]]]) 
         raise ValueError(f"{section.designation}: unrecognized effective-date note {note!r}")
     effective = _wi_date(match["date"])
     shown = replace(section, effective_start=effective)
-    target, action = match["target"], match["action"]
-    if target.startswith(("This section", "Section")):
-        if action != "created":
+    if match["target"].startswith(("This section", "Section")):
+        if match["action"] != "created":
             raise ValueError(f"{section.designation}: unsupported effective-date note {note!r}")
         return [shown]
+    prior = replace(section, parts=_wi_prior_parts(section, match, prior_text), effective_end=effective)
+    return [prior, shown]
 
+
+def _wi_prior_parts(section: ParsedSection, match: re.Match[str], prior_text: list[str]) -> tuple[SectionPart, ...]:
+    """The section's parts before the noted subsection changed: restored, or left out if newly created."""
+    target = match["target"]
     label = _wi_label(target)
-    in_target = [part.label.startswith(label) for part in section.parts]
-    if not any(in_target):
+    targeted = [i for i, part in enumerate(section.parts) if part.label.startswith(label)]
+    if not targeted:
         raise ValueError(f"{section.designation}: effective-date note names {target}, which the page does not show")
-    if action == "created":
-        replacement: list[SectionPart] = []
+    if match["action"] == "created":
+        replacement: tuple[SectionPart, ...] = ()
     elif match["prior"] and prior_text:
         # The prior text keeps the subsection's own link; the publisher has no
         # separate address for text that is no longer shown.
-        first = section.parts[in_target.index(True)]
-        replacement = [SectionPart(text=_clean(" ".join(prior_text)), label=label, url=first.url)]
+        url = section.parts[targeted[0]].url
+        replacement = (SectionPart(text=_clean(" ".join(prior_text)), label=label, url=url),)
     else:
-        raise ValueError(f"{section.designation}: effective-date note gives no prior text: {note!r}")
-
-    parts: list[SectionPart] = []
-    inserted = False
-    for part, targeted in zip(section.parts, in_target):
-        if not targeted:
-            parts.append(part)
-        elif not inserted:
-            parts.extend(replacement)
-            inserted = True
-    prior = replace(section, parts=tuple(parts), effective_end=effective)
-    return [prior, shown]
+        raise ValueError(f"{section.designation}: effective-date note gives no prior text: {match.string!r}")
+    kept = [part for i, part in enumerate(section.parts) if i not in targeted]
+    first = targeted[0]
+    return (*kept[:first], *replacement, *kept[first:])
 
 
 # ---------------------------------------------------------------------------
@@ -500,42 +537,51 @@ class MinnesotaStatutesAdapter:
         match = _MN_DESIGNATION.match(_clean(heading_tag.get_text(" ")) if heading_tag else "")
         if match is None:
             raise ValueError(f"section {block.get('id')!r} has no designation heading")
-        designation, heading = match.group(1), match.group(2) or None
-
-        parts: list[SectionPart] = []
-        for child in block.find_all(recursive=False):
-            if child is heading_tag:
-                continue
-            if "subd" in (child.get("class") or []):
-                parts.append(self._subdivision(child))
-            elif child.name == "p":
-                parts.append(SectionPart(text=_clean(child.get_text(" "))))
-
-        history_note: str | None = None
-        effective_start: date | None = None
-        effective_end: date | None = None
-        sibling = block.find_next_sibling()
-        if sibling is not None and "history" in (sibling.get("class") or []):
-            history_note = _clean(sibling.get_text(" ")).removeprefix("History:").strip() or None
-            # Notes follow the history, up to the next section.
-            for note in sibling.find_next_siblings():
-                if note.name != "p":
-                    break
-                text = _clean(note.get_text(" "))
-                if not text.startswith("NOTE:"):
-                    continue
-                start, end = self._note_dates(designation, text)
-                effective_start = start or effective_start
-                effective_end = end or effective_end
+        designation = match.group(1)
+        history_note, notes = self._history_and_notes(block)
+        effective_start, effective_end = self._effective_dates(designation, notes)
         return ParsedSection(
             designation=designation,
-            heading=heading,
-            parts=tuple(p for p in parts if p.text),
+            heading=match.group(2) or None,
+            parts=self._parts(block, heading_tag),
             publisher_url=self._url(entry, f"cite/{designation}"),
             history_note=history_note,
             effective_start=effective_start,
             effective_end=effective_end,
         )
+
+    def _parts(self, block: Tag, heading_tag: Tag) -> tuple[SectionPart, ...]:
+        """The section's subdivisions, or its paragraphs when it has none."""
+        parts: list[SectionPart] = []
+        for child in block.find_all(recursive=False):
+            if "subd" in (child.get("class") or []):
+                parts.append(self._subdivision(child))
+            elif child.name == "p" and child is not heading_tag:
+                parts.append(SectionPart(text=_clean(child.get_text(" "))))
+        return tuple(part for part in parts if part.text)
+
+    @staticmethod
+    def _history_and_notes(block: Tag) -> tuple[str | None, list[str]]:
+        """The history that follows a section, and the NOTEs that follow its history."""
+        history = block.find_next_sibling()
+        if history is None or "history" not in (history.get("class") or []):
+            return None, []
+        notes: list[str] = []
+        for paragraph in history.find_next_siblings():
+            if paragraph.name != "p":
+                break
+            notes.append(_clean(paragraph.get_text(" ")))
+        history_note = _clean(history.get_text(" ")).removeprefix("History:").strip() or None
+        return history_note, [note for note in notes if note.startswith("NOTE:")]
+
+    def _effective_dates(self, designation: str, notes: list[str]) -> tuple[date | None, date | None]:
+        effective_start: date | None = None
+        effective_end: date | None = None
+        for note in notes:
+            start, end = self._note_dates(designation, note)
+            effective_start = start or effective_start
+            effective_end = end or effective_end
+        return effective_start, effective_end
 
     @staticmethod
     def _subdivision(block: Tag) -> SectionPart:
