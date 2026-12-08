@@ -1,0 +1,93 @@
+backend/tests/pdf_builder.py
+  s_f9ad6456786e0c::t_2f14c562a078bf 1-104
+backend/tests/test_local_sources.py
+  s_f9ad6456786e0c::t_607e227bc05c96 1-630
+backend/ingestion/local_sources.py
+  s_f9ad6456786e0c::t_5a01ddf44d6b29 331
+  s_f9ad6456786e0c::t_596998f70d5ac3 1-330,332-676
+  s_f9ad6456786e0c::t_491076c3bf904f 677-705
+.env.example
+  s_f9ad6456786e0c::t_9cfe9b91f34e8d 16-18
+.gitattributes
+  s_f9ad6456786e0c::t_ae0ae5f5f234df 1-2
+ARCHITECTURE.MD
+  s_f9ad6456786e0c::t_b3ead496638bfd 278-284,399-400,491-492,501-502
+README.md
+  s_f9ad6456786e0c::t_5754423e29196c 92,124,261-335,405-409,468,481,533-542,575
+TESTS.MD
+  s_f9ad6456786e0c::t_15525b08cc0334 26,29,33,36,45,58,149-160
+backend/api/models.py
+  s_f9ad6456786e0c::t_cb411a49d6af35 15-17,20-24,88-91
+backend/api/routes.py
+  s_f9ad6456786e0c::t_c8e2df99b7d18a 10,12,14,26,45-67,73-74,85-86,113,116-117,162,165
+backend/config.py
+  s_f9ad6456786e0c::t_9be41eab276e79 56-67
+backend/index/validate.py
+  s_f9ad6456786e0c::t_c218a59eb14379 12-13,169-190,209-210
+backend/ingestion/adapters.py
+  s_f9ad6456786e0c::t_c6f304213ec5f0 3-5,67-73,105-107,111-112,116,120
+backend/ingestion/extract.py
+  s_f9ad6456786e0c::t_855c6d404a4b22 35,98-100,111,121
+backend/ingestion/parser.py
+  s_f9ad6456786e0c::t_4b0ee5a7d53290 81,143
+backend/ingestion/publishers.py
+  s_f9ad6456786e0c::t_872f337fe92436 62,363-365,520-522
+backend/ingestion/sync.py
+  s_f9ad6456786e0c::t_a5c57bba1c25ad 330
+backend/retrieval/scope.py
+  s_f9ad6456786e0c::t_b8943a63e89e48 8-17,29-31,33,35,64-68,75-88,94-99,113-122,126,147,149,307,315-317,345,348-355
+backend/sources/models.py
+  s_f9ad6456786e0c::t_e0b2992f3ded02 119-131,147-151,168-177,194-196,236-343,364-369,374-376,378-379,457-459
+backend/sources/registry.py
+  s_f9ad6456786e0c::t_0696a2a42c4e70 7,20-30
+backend/tests/fixtures/local_sources/madison-code/manifest.json
+  s_f9ad6456786e0c::t_91318709249fbf 1-14
+backend/tests/fixtures/local_sources/madison-code/sec-24-08-noise.html
+  s_f9ad6456786e0c::t_1bf5c41c860ee1 1-5
+backend/tests/fixtures/local_sources/madison-pd/general-order-6-200-rev4.html
+  s_f9ad6456786e0c::t_fe2d747781063d 1-20
+backend/tests/fixtures/local_sources/madison-pd/manifest.json
+  s_f9ad6456786e0c::t_a08aab376646b2 1-35
+backend/tests/fixtures/local_sources/madison-pd/superseded/general-order-6-200-rev3.html
+  s_f9ad6456786e0c::t_9cecb5d2e6e402 1-12
+backend/tests/fixtures/local_sources/madison-pd/tire-deflation-devices.txt
+  s_f9ad6456786e0c::t_0dd9243ffea0f5 1-7
+backend/tests/fixtures/local_sources/milwaukee-code/manifest.json
+  s_f9ad6456786e0c::t_4be68a9d22b687 1-14
+backend/tests/fixtures/local_sources/milwaukee-code/sec-80-63-noise.html
+  s_f9ad6456786e0c::t_ceac83aa27c7c3 1-5
+backend/tests/fixtures/local_sources/milwaukee-pd/manifest.json
+  s_f9ad6456786e0c::t_4919acfd3b0971 1-14
+backend/tests/fixtures/local_sources/milwaukee-pd/sop-660-vehicle-pursuits.html
+  s_f9ad6456786e0c::t_7596d0162326e4 1-10
+backend/tests/fixtures/local_sources/registry.json
+  s_f9ad6456786e0c::t_b1083d73413504 1-129
+backend/tests/fixtures/local_sources/statutes/346-03.html
+  s_f9ad6456786e0c::t_109d3bea6ab626 1-6
+backend/tests/fixtures/local_sources/uw-madison-pd/general-order-6-200.html
+  s_f9ad6456786e0c::t_5fbc191bf0c195 1-10
+backend/tests/fixtures/local_sources/uw-madison-pd/manifest.json
+  s_f9ad6456786e0c::t_03fa3de08e2bf7 1-14
+backend/tests/test_scope.py
+  s_f9ad6456786e0c::t_56666ee78931da 61-62,64,71-72,75,95-97,124-130,175-178,290-333,372-386
+backend/tests/test_sources.py
+  s_f9ad6456786e0c::t_ad2b81c2344208 113,119-137
+backend/tests/test_sync.py
+  s_f9ad6456786e0c::t_54e6f1a4356477 169-171
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7cf318cfbb0fb4bdbefcfc7b5df9b9c99227e5cd",
+  "prompts": {},
+  "sessions": {
+    "s_f9ad6456786e0c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3cbf9759-0045-40a3-8278-f6249385ad41",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
