@@ -1,0 +1,84 @@
+backend/tests/test_citations.py
+  s_dd1e46392294fc::t_3f5dcc6c815bc4 1-439
+  s_dd1e46392294fc::t_883a5bf39ddd70 440-443
+frontend/src/app/globals.css
+  s_dd1e46392294fc::t_25242a98f3c759 537-561
+  s_dd1e46392294fc::t_221d9ce68e1e94 562-564
+backend/benchmark/answers.py
+  s_dd1e46392294fc::t_b7f342c4ebd7c3 1-421
+  s_dd1e46392294fc::t_edae85196703f0 422-426
+backend/benchmark/answer_support.json
+  s_dd1e46392294fc::t_c6d00a289c181b 1-244
+backend/benchmark/support.py
+  s_dd1e46392294fc::t_ae037199887411 1-140
+.env.example
+  s_dd1e46392294fc::t_3f8d9225b30678 11-13
+ARCHITECTURE.MD
+  s_dd1e46392294fc::t_257b7a5f469393 101-104,171,187
+README.md
+  s_dd1e46392294fc::t_8118b8d14d8d3c 339-342,375,402-410,427-428
+TESTS.MD
+  s_dd1e46392294fc::t_25d426dc959ea2 17,28-30,36,45,72-77,136-147
+backend/api/models.py
+  s_dd1e46392294fc::t_2bbf0e8a135a29 43-45,50,91-106,118-120
+backend/api/routes.py
+  s_dd1e46392294fc::t_fff6536f22f9b0 7-10,22,29-34,38-39,41-42,97-131,140-146,151-152,155
+backend/benchmark/results/answer-support.json
+  s_dd1e46392294fc::t_ff4198c4a666c0 1-916
+backend/benchmark/results/answer-support.md
+  s_dd1e46392294fc::t_2ffee8e3cd4549 1-106
+backend/benchmark/results/exact-citations.json
+  s_dd1e46392294fc::t_a85967f9d98ed2 1-2517
+backend/benchmark/results/exact-citations.md
+  s_dd1e46392294fc::t_d25bfaa2627835 1-178
+backend/config.py
+  s_dd1e46392294fc::t_af5330539697a6 29-31
+backend/generation/formatter.py
+  s_dd1e46392294fc::t_f503cb36dc0628 28-32,67-72,74,76,134-138,167-168,181-208
+backend/ingestion/chunking.py
+  s_dd1e46392294fc::t_5c6f334b7b4d04 265,290,558
+backend/retrieval/citations.py
+  s_dd1e46392294fc::t_626712401b9915 1-115
+backend/retrieval/context.py
+  s_dd1e46392294fc::t_6166465b06921a 75,87,115-116,133-135,200,225
+backend/retrieval/hybrid_search.py
+  s_dd1e46392294fc::t_9e451eaedec7ba 53-101
+backend/retrieval/pipeline.py
+  s_dd1e46392294fc::t_d6fef8a7ab41ab 6-9,15-16,19,34-35,54-77,88,95-97
+backend/retrieval/provisions.py
+  s_dd1e46392294fc::t_722af4f4234126 1-342
+backend/sources/citation_styles.py
+  s_dd1e46392294fc::t_213e74b3504e26 1-132
+backend/tests/test_answer_support.py
+  s_dd1e46392294fc::t_f54029e5eb5b0e 1-103
+backend/tests/test_cited_response.py
+  s_dd1e46392294fc::t_4a33342d3e9082 65-80
+backend/tests/test_rag_evals.py
+  s_dd1e46392294fc::t_342ffa1b87144a 239-242,968-971
+frontend/src/components/chat/CitationCard.tsx
+  s_dd1e46392294fc::t_44865696a86241 12
+frontend/src/components/chat/MessageBubble.tsx
+  s_dd1e46392294fc::t_0f2c308f3470c3 3,42,55,58-69,74,78,109-122
+frontend/src/components/layout/SourcePanel.tsx
+  s_dd1e46392294fc::t_f015e27859fbec 4,96-101
+frontend/src/hooks/useChat.ts
+  s_dd1e46392294fc::t_d2b13a32441c4f 43
+frontend/src/lib/types.ts
+  s_dd1e46392294fc::t_939bae4ab8816a 18-20,47-56,65,103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f00f0e8f0ed728db70543418f180f31f2331269a",
+  "prompts": {},
+  "sessions": {
+    "s_dd1e46392294fc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "94230dc4-1903-45b7-ac5f-30ca07f33280",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
