@@ -28,7 +28,6 @@ from backend.benchmark.corpus import (
     ChunkedDocument,
     benchmark_index,
     chunk_corpus,
-    embedding_text,
     index_fingerprint,
     source_file_to_document_id,
 )
@@ -53,6 +52,7 @@ from backend.benchmark.metrics import (
 )
 from backend.config import ChunkStrategy, settings
 from backend.generation.formatter import compute_response_metadata
+from backend.ingestion.extract import embedding_text
 from backend.retrieval.context import expand_to_section
 from backend.retrieval.hybrid_search import CorpusSnapshot, get_corpus_snapshot
 from backend.retrieval.pipeline import retrieve

@@ -14,7 +14,7 @@
 
 ## Testing Overview
 
-The test suite has **11 test files** with **331 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **12 test files** with **363 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
@@ -28,18 +28,19 @@ The test suite has **11 test files** with **331 test cases** covering unit tests
 | Citations | `test_cited_response.py` | 2 | Excerpt validation and insufficient evidence |
 | Sources | `test_sources.py` | 48 | Source registry, duplicate files, revision IDs, as-of resolution |
 | Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
+| Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
-**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_chunking_structure.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_scope.py`, `test_sources.py`, `test_benchmark.py`) run without external dependencies — OpenAI is fully mocked, and ChromaDB is mocked or runs in memory. These validate correctness of individual pipeline stages.
+**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_chunking_structure.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_scope.py`, `test_sources.py`, `test_benchmark.py`, `test_sync.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is mocked, runs in memory, or is a temporary local index. These validate correctness of individual pipeline stages.
 
-**End-to-end evaluation** (`test_rag_evals.py`) runs real queries through the full pipeline against the ingested ChromaDB corpus using OpenAI embeddings and generation. Requires `OPENAI_API_KEY` to be set; skipped automatically when not configured.
+**End-to-end evaluation** (`test_rag_evals.py`) runs real queries through the full pipeline against the active index release using OpenAI embeddings and generation. Requires `OPENAI_API_KEY` and a release published with `python -m backend.ingestion.sync`; skipped automatically when either is missing.
 
 ---
 
 ## Running Tests
 
 ```bash
-# All tests (306 test cases)
+# All tests (338 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -50,6 +51,7 @@ pytest backend/tests/test_api.py -v          # 9 API endpoint tests
 pytest backend/tests/test_ingestion.py -v    # 35 ingestion tests
 pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
 pytest backend/tests/test_cross_ref.py -v    # 16 cross-reference tests
+pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
 
 # End-to-end RAG evaluation (requires OPENAI_API_KEY)
 pytest backend/tests/test_rag_evals.py -v
@@ -129,6 +131,16 @@ Runs real queries through the full pipeline. Organized into test classes:
 - **Editions**: Uncited series expect their current edition, a cited edition replaces it, and `superseded_by` must stay within a series
 - **Scoring**: Recall@k and first rank, wrong-version and wrong-jurisdiction attribution, exception coverage from the context window, unanswerable questions, summaries, and chunker coverage
 - **Committed dataset**: Corpus files match their pinned SHA-256, labels agree with the manifest and provision IDs, every category is covered, and every quote occurs in its parsed document (about 20 seconds)
+
+### `test_sync.py` - Sync and Index Publishing (32 tests)
+
+A fake publisher serves a catalog and statute files through `httpx.MockTransport`, and embeddings come from a deterministic local function.
+
+- **Downloads**: Per-host rate limiting, retries with `Retry-After` and exponential backoff, no retries on client errors, conditional requests that reuse the archived copy, and rejected empty bodies
+- **Archive and state**: Tampered files fail their hash, local files are copied once, and re-syncing a location keeps its first retrieval time
+- **Incremental runs**: An unchanged second run sends conditional requests and creates zero embeddings, an amendment embeds only the changed section and keeps the earlier revision as superseded, and a failed embedding batch resumes without re-embedding
+- **Publishing safety**: An empty catalog, an incomplete catalog, an empty file, or an unreadable file leaves the active release unchanged
+- **Releases**: Rollback switches both the vector and keyword indexes, pruning keeps the rollback target, and validation reports count mismatches, foreign publisher links, and tampered archives
 
 ---
 

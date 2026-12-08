@@ -6,6 +6,7 @@ from pathlib import Path
 
 from backend.sources.models import SourceDocument, SourceRegistry, SourceRegistryEntry
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY_PATH = Path(__file__).with_name("registry.json")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
