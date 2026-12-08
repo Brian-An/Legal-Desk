@@ -1,0 +1,148 @@
+backend/tests/fixtures/publishers/il-725-5-108-13.htm
+  s_2aa7c2e7505652::t_d3386b716960e8 1-14
+backend/ingestion/publishers/common.py
+  s_2aa7c2e7505652::t_2ea034a7507066 77-80,133,135,140-143,168-169,173-176,188,213,216-217
+backend/tests/fixtures/publishers/il-jcar-part-1720.html
+  s_2aa7c2e7505652::t_8872981d820dd6 1-8
+backend/index/validate.py
+  s_2aa7c2e7505652::t_62b7cba026a721 140-141,146-147,149
+  s_2aa7c2e7505652::t_1992b92fd0cbd9 51-58,148
+backend/ingestion/local_sources.py
+  s_2aa7c2e7505652::t_b930cfa31c46ef 598-600,607
+  s_2aa7c2e7505652::t_1925c72cf54474 51
+backend/ingestion/fetch.py
+  s_2aa7c2e7505652::t_d8015d4b5e7e85 7-11,15,21,24,35-38,88-94,144
+requirements.txt
+  s_2aa7c2e7505652::t_7d8b3b53815916 14
+backend/tests/fixtures/publishers/il-section-sequence.txt
+  s_2aa7c2e7505652::t_d3386b716960e8 1-23
+backend/sources/models.py
+  s_2aa7c2e7505652::t_9b7aa86970f4e4 458-463
+  s_2aa7c2e7505652::t_e90d0c5b6399cc 556-560,565
+backend/tests/fixtures/publishers/il-pa-104-0900.htm
+  s_2aa7c2e7505652::t_9557f7d10e862e 1-104
+backend/ingestion/state.py
+  s_2aa7c2e7505652::t_00ed106a72b51e 4-6,16,30-36,106-121
+  s_2aa7c2e7505652::t_c088c9024544b5 122
+backend/tests/fixtures/publishers/il-725-5-107-14-amended.htm
+  s_2aa7c2e7505652::t_9557f7d10e862e 1-19
+backend/tests/fixtures/publishers/il-jcar-sections-1720.html
+  s_2aa7c2e7505652::t_8872981d820dd6 1-83
+backend/ingestion/publishers/wisconsin.py
+  s_2aa7c2e7505652::t_1925c72cf54474 38
+  s_2aa7c2e7505652::t_b930cfa31c46ef 315-317,324,482-484,491
+backend/tests/test_illinois_publishers.py
+  s_2aa7c2e7505652::t_4424da663df90e 328-329
+  s_2aa7c2e7505652::t_f8775407e8535f 174-177
+  s_2aa7c2e7505652::t_7d579917f46911 1-16,25-55,59-73,76-173,178-179,181,183-186,191-261
+  s_2aa7c2e7505652::t_2ccc14414fa64a 17-24,262-294,297-308,313-327
+  s_2aa7c2e7505652::t_0c33028f703ef8 56-58,74-75,180,182,187-190,295-296,309-312
+ARCHITECTURE.MD
+  s_2aa7c2e7505652::t_dfbc87188561fc 160,277,295,300-309
+  s_2aa7c2e7505652::t_2d733984862017 310
+backend/tests/fixtures/publishers/il-725-5-107-14.htm
+  s_2aa7c2e7505652::t_d3386b716960e8 1-18
+backend/tests/fixtures/publishers/il-jcar-part-1286.html
+  s_2aa7c2e7505652::t_8872981d820dd6 1-8
+backend/tests/fixtures/publishers/il-625-5-11-504.htm
+  s_2aa7c2e7505652::t_d3386b716960e8 1-9
+backend/tests/fixtures/publishers/il-625-5-11-501.01.htm
+  s_2aa7c2e7505652::t_d3386b716960e8 1-3
+backend/tests/test_sync.py
+  s_2aa7c2e7505652::t_1925c72cf54474 26
+  s_2aa7c2e7505652::t_b930cfa31c46ef 137-139,146
+backend/tests/fixtures/publishers/il-jcar-sections-1286.html
+  s_2aa7c2e7505652::t_8872981d820dd6 1-82
+backend/ingestion/publishers/minnesota.py
+  s_2aa7c2e7505652::t_b930cfa31c46ef 126-128,135,403-405,412
+  s_2aa7c2e7505652::t_1925c72cf54474 30
+backend/tests/fixtures/publishers/il-jcar-part-1286-amended.html
+  s_2aa7c2e7505652::t_8872981d820dd6 1-8
+backend/ingestion/adapters.py
+  s_2aa7c2e7505652::t_2871c2b1d2e99f 8-12,15,55-58,67-74,81,83-86,118-120,127
+backend/ingestion/sync.py
+  s_2aa7c2e7505652::t_6eb9d1e5159ca8 426
+  s_2aa7c2e7505652::t_7d252077ba0c72 342-343,353,356,362-363
+  s_2aa7c2e7505652::t_a180987dada314 341,345-349,351-352,357-359,364-365,387,411,419
+  s_2aa7c2e7505652::t_2d9a5deec7d0bc 270-276,280-281
+  s_2aa7c2e7505652::t_ffbca152db7b41 327-329,332,335-340,344,350,354-355,360-361,366
+  s_2aa7c2e7505652::t_beea5388094ae4 418,437
+  s_2aa7c2e7505652::t_08ebfaa916542f 435
+  s_2aa7c2e7505652::t_84355791017257 15-20
+  s_2aa7c2e7505652::t_0c8d43ecbcab0f 61
+  s_3f2ba3e4510bef::t_2cfccd11a1eb3f 367
+backend/retrieval/scope.py
+  s_2aa7c2e7505652::t_6ec24999ddd7ea 20-24,113,141-144
+backend/tests/test_scope.py
+  s_2aa7c2e7505652::t_6ec24999ddd7ea 120-124,242-246
+  s_2aa7c2e7505652::t_f0ca6c06193da7 247
+README.md
+  s_2aa7c2e7505652::t_dfbc87188561fc 91-92,246,252-253,256,264-270,495
+TESTS.MD
+  s_2aa7c2e7505652::t_dfbc87188561fc 26,35,48,61
+backend/tests/fixtures/publishers/il-625-5-11-501.htm
+  s_2aa7c2e7505652::t_d3386b716960e8 1-5
+backend/tests/fixtures/publishers/il-questions.json
+  s_2aa7c2e7505652::t_71199f895a1870 1-108
+backend/sources/registry.json
+  s_2aa7c2e7505652::t_2a25d16fd52afe 130-183
+backend/tests/publisher_harness.py
+  s_2aa7c2e7505652::t_602ed4ec00230f 67-104
+backend/ingestion/publishers/__init__.py
+  s_2aa7c2e7505652::t_fa722a0733d9e4 3
+  s_2aa7c2e7505652::t_2a25d16fd52afe 1,6,10,16-17,30-31
+backend/ingestion/chunking.py
+  s_2aa7c2e7505652::t_45f50f3f49a51b 118-122
+backend/ingestion/publishers/illinois.py
+  s_2aa7c2e7505652::t_94979748d1b7e8 191-207,220-221,224-228,230,237-239,245-246,248-250,815-817,931-932
+  s_2aa7c2e7505652::t_63fffc2d1031fd 478-483
+  s_2aa7c2e7505652::t_ff1325703f8284 652-656,661,665,667,672,674-675
+  s_2aa7c2e7505652::t_4424da663df90e 144-147
+  s_2aa7c2e7505652::t_883e2f5524ebbc 157-162
+  s_3f2ba3e4510bef::t_2c56f3c7f2dc52 821-822
+  s_2aa7c2e7505652::t_ec331045a08815 806
+  s_2aa7c2e7505652::t_09f18250d13479 75,337,340-346,596-597,629-631,638-639,800,803,813-814,908,914
+  s_2aa7c2e7505652::t_b12475a056ef71 347,356
+  s_2aa7c2e7505652::t_258946dd5b8818 1-74,76-143,148-156,163-190,208-219,222-223,229,231-236,240-244,247,251-336,338-339,348-355,357-477,484-595,598-628,632-637,640-651,657-660,662-664,666,668-671,673,676-738,754-759,761-762,765,767,769-771,790-799,801-802,804-805,807-812,818-820,823-825,828-907,909-913,915-930,933-961,964-965,967-970,972-973,979-986,988-989,993-995,997-998
+  s_2aa7c2e7505652::t_1d4cf85eee1036 739-753,760,763-764,766,768,772-789,826-827,962-963,966,971,974-978,987,990-992,996,999
+backend/tests/fixtures/publishers/il-jcar-020012860A00300R.html
+  s_2aa7c2e7505652::t_394353957ed76f 1-74
+backend/tests/fixtures/publishers/il-jcar-020012860C02100R.html
+  s_2aa7c2e7505652::t_e7777583f6a843 1-115
+backend/tests/fixtures/publishers/il-jcar-020012860D03100R-amended.html
+  s_2aa7c2e7505652::t_76d69a67414624 1-127
+backend/tests/fixtures/publishers/il-jcar-020012860D03100R.html
+  s_2aa7c2e7505652::t_3a1acd333ab5f5 1-127
+backend/tests/fixtures/publishers/il-jcar-020012860D03400R.html
+  s_2aa7c2e7505652::t_a81f103400bd24 1-56
+backend/tests/fixtures/publishers/il-jcar-020017200A00100R.html
+  s_2aa7c2e7505652::t_a8862cbb70495a 1-101
+backend/tests/fixtures/publishers/il-jcar-020017200B01000R.html
+  s_2aa7c2e7505652::t_06ce2c64eef7b6 1-55
+backend/tests/fixtures/publishers/il-pa-104-0695.htm
+  s_2aa7c2e7505652::t_49d31a8430b52b 1-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3a8d5122c112892f643197b33f0cfdbd19d710e4",
+  "prompts": {},
+  "sessions": {
+    "s_2aa7c2e7505652": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d185e7f7-548e-426c-a6b8-e2f98ebed5a6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    },
+    "s_3f2ba3e4510bef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7dc68b5-1f9d-4018-b79c-6503e3b04c76",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
