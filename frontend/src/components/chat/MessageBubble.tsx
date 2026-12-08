@@ -40,14 +40,14 @@ export function MessageBubble({ message, query, onRetry }: MessageBubbleProps) {
     );
   }
 
-  const { disclaimer, sources, answer_paragraphs: paragraphs, evidence_status: evidenceStatus, provision } = message;
+  return <AssistantMessage message={message} time={time} query={query} />;
+}
+
+function AssistantMessage({ message, time, query }: Pick<MessageBubbleProps, "message" | "query"> & { time: string }) {
+  const { disclaimer, sources, evidence_status: evidenceStatus, provision } = message;
   const flags = message.flags && evidenceStatus
     ? { ...message.flags, LOW_CONFIDENCE: false }
     : message.flags;
-  const content = disclaimer && message.content.endsWith(disclaimer)
-    ? message.content.slice(0, -disclaimer.length).trimEnd()
-    : message.content;
-
   return (
     <article className="assistant-message" aria-label="Research answer">
       <header className="answer-header">
@@ -59,17 +59,28 @@ export function MessageBubble({ message, query, onRetry }: MessageBubbleProps) {
       {evidenceStatus === "partial" && (
         <p className="evidence-notice">The available sources only cover part of this question.</p>
       )}
-      <div className={provision ? "answer-content provision-text" : "answer-content"}>
-        {paragraphs?.length
-          ? <AnswerParagraphs paragraphs={paragraphs} sources={sources ?? []} verbatim={Boolean(provision)} query={query} />
-          : content}
-      </div>
+      <AnswerBody message={message} query={query} />
       {sources && sources.length > 0 && <AnswerSources message={message} sources={sources} query={query} />}
       <footer className="answer-footer">
         <ExportButton message={message} />
         {disclaimer && <p>{disclaimer}</p>}
       </footer>
     </article>
+  );
+}
+
+function AnswerBody({ message, query }: Pick<MessageBubbleProps, "message" | "query">) {
+  const { disclaimer, sources, answer_paragraphs: paragraphs, provision } = message;
+  const content = disclaimer && message.content.endsWith(disclaimer)
+    ? message.content.slice(0, -disclaimer.length).trimEnd()
+    : message.content;
+
+  return (
+    <div className={provision ? "answer-content provision-text" : "answer-content"}>
+      {paragraphs?.length
+        ? <AnswerParagraphs paragraphs={paragraphs} sources={sources ?? []} verbatim={Boolean(provision)} query={query} />
+        : content}
+    </div>
   );
 }
 
