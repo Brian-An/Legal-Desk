@@ -56,6 +56,18 @@ class Settings(BaseSettings):
     PARENT_CONTEXT: bool = True
     PARENT_CONTEXT_MAX_TOKENS: int = Field(default=1000, gt=0)
 
+    # OCR for approved local PDF pages with no usable text layer
+    # (backend.ingestion.local_sources): the Tesseract command and the page
+    # image resolution in pixels per inch.
+    OCR_COMMAND: str = "tesseract"
+    OCR_RESOLUTION: int = Field(default=300, gt=0)
+
+    # Access: bearer tokens that authenticate a caller as a member of an
+    # agency, as {sha256 of the token: agency}. Only hashes are configured,
+    # so the settings never hold a usable token. A caller without a token
+    # sees public documents only.
+    ACCESS_TOKENS: dict[str, str] = {}
+
     # Sync downloads
     SYNC_USER_AGENT: str = "LegalDeskSync/1.0"
     # Minimum seconds between requests to the same host.

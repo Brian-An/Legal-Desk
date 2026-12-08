@@ -12,10 +12,16 @@ class ScopeFields(BaseModel):
     """The legal scope a client can set. A state named in the query wins over ``jurisdiction``."""
 
     jurisdiction: Optional[JurisdictionCode] = Field(
-        None, description='Default jurisdiction code, e.g. "us-wi", when the query names no state',
+        None,
+        description='Default jurisdiction code when the query names no state, e.g. "us-wi", '
+        'or "us-wi-madison" to include that city\'s municipal code',
     )
     as_of: Optional[date] = Field(None, description="Answer with the law in force on this date")
-    agency: Optional[Slug] = Field(None, description="The agency whose own policies apply")
+    agency: Optional[Slug] = Field(
+        None,
+        description="The agency whose own policies apply; defaults to the agency the caller is "
+        "authenticated as. Its limited-access documents need that authentication.",
+    )
 
 
 class ChatRequest(ScopeFields):
@@ -83,6 +89,10 @@ class ScopeInfo(BaseModel):
     # True when the answer describes the law on a past date.
     historical: bool = False
     agency: Optional[str] = None
+    # The city or county whose municipal code applies, e.g. "us-wi-madison".
+    locality: Optional[str] = None
+    # The agency the caller is authenticated as, whose limited-access documents apply.
+    authorized_agency: Optional[str] = None
     notes: list[str] = []
     # Indexed states to choose from when the query and request name none.
     jurisdiction_options: list[str] = []

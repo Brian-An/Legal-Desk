@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "file": "superseded/general-order-6-200-rev3.html",
+      "sha256": "d02f1bbb6311a164365c7ae44cbdc68a8580d101aec9183ed511e3dec4c03521",
+      "designation": "General Order 6-200",
+      "title": "Vehicle Pursuits",
+      "document_type": "general-order",
+      "version": "Rev. 3",
+      "effective_start": "2021-01-04",
+      "access": "public"
+    },
+    {
+      "file": "general-order-6-200-rev4.html",
+      "sha256": "9faa7b4b99b721424a3acc05c6b6115c2b611c998187ce8c169edb280789512c",
+      "designation": "General Order 6-200",
+      "title": "Vehicle Pursuits",
+      "document_type": "general-order",
+      "version": "Rev. 4",
+      "publication_date": "2024-02-15",
+      "effective_start": "2024-03-01",
+      "access": "public"
+    },
+    {
+      "file": "tire-deflation-devices.txt",
+      "sha256": "f6f9cca477e8c2724640403057f07ee1d613ddd343b7f003198f5cdfddb1a660",
+      "designation": "SOP 6-210",
+      "title": "Tire Deflation Devices",
+      "document_type": "standard-operating-procedure",
+      "version": "2023-09",
+      "effective_start": "2023-09-01"
+    }
+  ]
+}

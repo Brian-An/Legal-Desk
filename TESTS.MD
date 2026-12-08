@@ -14,7 +14,7 @@
 
 ## Testing Overview
 
-The test suite has **15 test files** with **454 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **16 test files** with **521 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
@@ -23,15 +23,16 @@ The test suite has **15 test files** with **454 test cases** covering unit tests
 | Chunking | `test_chunking_structure.py` | 21 | Structural chunks per source type, section context, duplicate accounting |
 | Retrieval | `test_retrieval.py` | 16 | Query expansion, relevance boost, hybrid search |
 | Cross-References | `test_cross_ref.py` | 18 | Cross-reference detection, context window assembly |
-| Scope | `test_scope.py` | 49 | Jurisdiction, agency, and as-of filtering on every retrieval path; scope resolution |
+| Scope | `test_scope.py` | 62 | Jurisdiction, locality, agency, access, and as-of filtering on every retrieval path; scope resolution |
 | LLM | `test_llm.py` | 3 | Completion parameters and token-limit handling |
 | Cited Answers | `test_cited_response.py` | 3 | Excerpt validation and insufficient evidence |
-| Exact Citations | `test_citations.py` | 51 | Citation parsing, lookup-only queries, publisher links, provision resolution, pinning, the no-model `/chat` path |
+| Exact Citations | `test_citations.py` | 52 | Citation parsing, lookup-only queries, publisher links, provision resolution, pinning, the no-model `/chat` path |
 | Answer Support | `test_answer_support.py` | 9 | The reviewed claim set, the support check's verdict parsing, lookups of every labeled statute on the benchmark corpus |
-| Sources | `test_sources.py` | 48 | Source registry, duplicate files, revision IDs, as-of resolution |
+| Sources | `test_sources.py` | 52 | Source registry, duplicate files, revision IDs, as-of resolution |
 | Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
 | Publishers | `test_publishers.py` | 30 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
+| Local sources | `test_local_sources.py` | 49 | Approval manifests, steps, tables, pages, verified OCR, manual replacement, agency, locality, and access boundaries |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
 **Unit tests** (every file except `test_rag_evals.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is mocked, runs in memory, or is a temporary local index. These validate correctness of individual pipeline stages.
@@ -43,7 +44,7 @@ The test suite has **15 test files** with **454 test cases** covering unit tests
 ## Running Tests
 
 ```bash
-# All tests (454 test cases)
+# All tests (521 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -56,6 +57,7 @@ pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
 pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
 pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
+pytest backend/tests/test_local_sources.py -v # 49 municipal code and agency policy tests
 
 # End-to-end RAG evaluation (requires OPENAI_API_KEY)
 pytest backend/tests/test_rag_evals.py -v
@@ -163,6 +165,18 @@ A fake publisher serves a catalog and statute files through `httpx.MockTransport
 - **Incremental runs**: An unchanged second run sends conditional requests and creates zero embeddings, an amendment embeds only the changed section and keeps the earlier revision as superseded, and a failed embedding batch resumes without re-embedding
 - **Publishing safety**: An empty catalog, an incomplete catalog, an empty file, or an unreadable file leaves the active release unchanged
 - **Releases**: Rollback switches both the vector and keyword indexes, pruning keeps the rollback target, and validation reports count mismatches, foreign publisher links, and tampered archives
+
+### `test_local_sources.py` - Municipal Codes and Agency Policies (49 tests)
+
+The fixture tree `backend/tests/fixtures/local_sources/` holds a Wisconsin statute, "Vehicle Pursuits" orders from three agencies (Madison PD and UW-Madison PD both number theirs General Order 6-200), two editions of the Madison order, a limited-access Madison procedure, Madison and Milwaukee noise ordinances, and a Madison policy step that cites Wis. Stat. § 346.03.
+Each test syncs a copy into a temporary index with a bag-of-words embedding, and PDFs are built at test time by `pdf_builder.py`.
+
+- **Manifest**: Paths stay inside the source folder, files and hashes are listed once, editions of one designation need distinct start dates, and a replacement ends the prior edition
+- **Reading**: HTML and Word list numbers survive, table rows carry their headers, and scanned or unmapped-glyph pages are recognized
+- **PDF manuals**: Steps stay in order across page breaks, a table continued onto the next page keeps its header, chunks keep their pages, and OCR runs only on listed scanned pages whose text matches the verified hash; the check command prints the text and hash to verify, and a real Tesseract run reads a rendered scan when Tesseract is installed
+- **Import**: Every chunk records jurisdiction, agency, collection, source and document type, edition, effective dates, and access; same-numbered orders at two agencies are distinct provisions; changed, missing, and unlisted files are refused or skipped; a manifest edit rebuilds the extraction
+- **Replacement**: The new edition replaces the old one in current results, the old one answers for earlier dates, a later-dated replacement leaves the current edition in force, and dropping an edition needs `--allow-removals`
+- **Boundaries**: Each agency retrieves only its own pursuit order, limited-access documents need an authenticated member, city codes apply only in their city, the statute-citing policy pulls in the statute it cites without leaking into statute-only queries, and the API admits limited documents only with a valid bearer token
 
 ---
 

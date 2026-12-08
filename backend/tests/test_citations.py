@@ -402,14 +402,14 @@ class TestRetrievalPinning:
 class TestChatExactLookup:
     client = TestClient(app)
 
-    def _post(self, query: str, snapshot: CorpusSnapshot, **patches):
+    def _post(self, query: str, snapshot: CorpusSnapshot, **scope_fields):
         with (
             patch("backend.api.routes.indexed_jurisdictions", return_value={"us-wi", "us-mn"}),
             patch("backend.retrieval.provisions.get_corpus_snapshot", return_value=snapshot),
             patch("backend.retrieval.hybrid_search.generate_embeddings", side_effect=AssertionError("embedded")),
             patch("backend.api.routes.generate_response", side_effect=AssertionError("generated")),
         ):
-            return self.client.post("/api/chat", json={"query": query})
+            return self.client.post("/api/chat", json={"query": query, **scope_fields})
 
     def test_returns_the_verbatim_provision_without_models(self, snapshot: CorpusSnapshot):
         resp = self._post("Wis. Stat. § 940.01(2)(a)", snapshot)
@@ -433,6 +433,22 @@ class TestChatExactLookup:
         assert citation["quote"] in source["document"]
         assert source["document"].startswith("940.01 First-degree intentional homicide. (1)")
         assert source["citation"] == "Wis. Stat. § 940.01(2)(a)"
+
+    def test_statute_lookup_excludes_a_municipal_section_with_the_same_number(self):
+        corpus = _snapshot(
+            (WI_940, "ch940.pdf", DocumentScope(jurisdiction="us-wi")),
+            ("940.01 Local parking rules.", "ordinance.html", DocumentScope(jurisdiction="us-wi-madison")),
+        )
+        for metadata in corpus.metadatas:
+            if metadata["jurisdiction_code"] == "us-wi-madison":
+                metadata["source_type"] = "ordinance"
+
+        response = self._post("Wis. Stat. § 940.01", corpus, jurisdiction="us-wi-madison")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["scope"]["locality"] == "us-wi-madison"
+        assert data["evidence_status"] == "supported"
+        assert "First-degree intentional homicide" in data["answer"]
 
     def test_unresolved_lookup_reports_insufficient_evidence(self, snapshot: CorpusSnapshot):
         data = self._post("Show me Wis. Stat. § 940.01(9)", snapshot).json()

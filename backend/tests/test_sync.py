@@ -166,6 +166,9 @@ class FixtureStatuteAdapter:
             ))
         return Extraction(revisions=tuple(revisions), chunks=tuple(chunks))
 
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        return ""
+
 
 def fake_embed(texts: list[str]) -> list[list[float]]:
     return [[b / 255 for b in hashlib.sha256(t.encode()).digest()[:8]] for t in texts]

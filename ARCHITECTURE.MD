@@ -280,7 +280,13 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 - A **provision ID** depends only on where the provision sits in the law, e.g. `us-wi:statutes:346.63`, so it stays the same across editions.
 - A **revision ID** appends a hash of the normalized text, e.g. `us-wi:statutes:346.63@3f2a9c...`.
   An amendment or repeal gets a new revision, and the same text reflowed in another edition keeps its ID.
-- Each revision keeps its canonical citation, publisher URL, source hash, publication date, effective dates, and pinpoint anchors (URL fragments or PDF pages).
+- Each revision keeps its canonical citation, publisher URL, source hash, publication date, effective dates, edition, access, and pinpoint anchors (URL fragments or PDF pages).
+- An agency's own document is keyed under the agency, e.g. `us-wi-madison:agency_policy:madison-pd/general_order_6-200`, since two agencies in one city can number their policies alike.
+
+Local municipal codes and agency policies are read through an **approval manifest** (`backend/ingestion/local_sources.py`) that lists each approved edition by SHA-256 with its designation, title, document type, version, effective dates, and access.
+Only listed bytes are indexed, so an unreviewed or edited file never reaches retrieval.
+Editions of one designation are revisions of one provision: each ends when the next takes effect, and validation refuses a release that drops an edition the active release had.
+A scanned PDF page is read by OCR only when the manifest lists the hash of OCR text a person verified against the page, so unchecked OCR output is never indexed.
 
 `resolve_as_of()` picks the revision in force on a date from effective dates only.
 A missing effective date stays unknown and makes the answer `unknown` rather than being guessed.
@@ -395,7 +401,8 @@ All performance-critical parameters are exposed via environment variables throug
 
 #### 1. Authentication
 
-- Implment user auth
+- Agency membership is a bearer token per agency, configured as a SHA-256 hash in `ACCESS_TOKENS`; it decides who may retrieve limited-access agency documents
+- Implement per-user authentication (e.g. SSO) and map users to agencies, replacing shared agency tokens
 - Role based access
 
 #### 2. Logging
@@ -486,7 +493,8 @@ Final score clamped to [0.0, 1.0], rounded to 3 decimal places. `LOW_CONFIDENCE`
 
 ### Jurisdiction and Effective-Date Scope
 
-Every chunk carries `state_code`, `jurisdiction_code`, `agency`, `effective_start`, `effective_end` (YYYYMMDD integers, 0 for unknown), and `superseded`, taken from its source registry entry at ingestion.
+Every chunk carries `state_code`, `jurisdiction_code`, `agency`, `access`, `effective_start`, `effective_end` (YYYYMMDD integers, 0 for unknown), and `superseded`, taken from its source registry entry and manifest at ingestion.
+Agency chunks from a release built before `access` was recorded are treated as limited until the next sync, so an upgrade never widens access.
 Ingestion refuses a file outside every registered `local_path`, since an unscoped chunk would surface in every state's answers.
 `RetrievalScope.matches()` and `RetrievalScope.chroma_where()` express one rule for vector search, BM25, and cross-references:
 
@@ -495,7 +503,8 @@ Ingestion refuses a file outside every registered `local_path`, since an unscope
 | Current (default) | The scoped state; not superseded; effective start unknown or on or before today; no recorded end on or before today |
 | Future date | As current, with the future date in place of today, so text taking effect by then is included |
 | Past date | The scoped state; recorded start on or before the date; recorded end after it, or no end and not superseded |
-| Any | Agency documents only for the request's `agency` |
+| Any | Municipal code only for the request's locality (`jurisdiction` such as `us-wi-madison`) |
+| Any | Agency documents only for the request's `agency`; documents with `agency` access only when the caller's bearer token authenticates them as a member of that agency |
 
 A past-date query keeps only chunks whose recorded dates cover the date.
 When none do, the API reports that the indexed sources cannot establish the version in force, rather than answering from an undated edition.

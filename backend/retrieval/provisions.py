@@ -162,7 +162,7 @@ def resolve_provision(
     keys = sorted({
         source_key(meta)
         for i, meta in enumerate(snapshot.metadatas)
-        if scope.matches(meta) and citation.section in snapshot.documents[i]
+        if meta.get("source_type") == "statute" and scope.matches(meta) and citation.section in snapshot.documents[i]
     })
 
     located: list[_Located] = []
