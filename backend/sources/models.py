@@ -9,6 +9,8 @@ Dates follow three rules:
 - An effective date that the source does not state stays ``None`` (unknown).
   It is never filled from the publication date or the fetch date.
 - ``publication_date`` is when the publisher posted or printed the text.
+  The changes that produced the text, with the effective dates the
+  publisher's history states, are kept apart from it in ``updates``.
 - ``retrieved_at`` only records when a copy was fetched, so it never
   decides which revision is in force.
 """
@@ -428,6 +430,42 @@ class PinpointAnchor(_Contract):
         return self
 
 
+class HierarchyLevel(_Contract):
+    """A unit that encloses a provision, such as its agency or chapter."""
+
+    # As the publisher labels it, e.g. "Chapter Trans 311" or "Department of Transportation (Trans)".
+    label: str = Field(min_length=1)
+    # The unit's title, e.g. "Breath Alcohol Testing, Approval and Permit Program".
+    heading: str | None = None
+    url: HttpUrl | None = None
+
+    def describe(self) -> str:
+        return f"{self.label} {self.heading}" if self.heading else self.label
+
+
+class UpdateKind(StrEnum):
+    # An adoption, amendment, repeal, or renumbering that sets new text in force.
+    CHANGE = "change"
+    # An editorial correction by the publisher, such as one under Wis. Stat. § 13.92(4)(b),
+    # which changes the wording but not when the text took effect.
+    CORRECTION = "correction"
+    # An emergency rule. It is published apart from the code and expires, so
+    # it never changes the code text.
+    EMERGENCY = "emergency"
+
+
+class DocumentedUpdate(_Contract):
+    """One change to a provision, as the publisher's history records it."""
+
+    # As the history records it, e.g. "CR 22-048: am. (2) Register July 2023 No. 811, eff. 8-1-23"
+    # or "35 SR 2014".
+    citation: str = Field(min_length=1)
+    kind: UpdateKind = UpdateKind.CHANGE
+    # When the change took effect, where the history states it. This is
+    # never a posting or publication date.
+    effective_date: date | None = None
+
+
 class ProvisionRevision(_Contract):
     """One immutable text of a provision, with the facts its source states.
 
@@ -454,10 +492,18 @@ class ProvisionRevision(_Contract):
     effective_end: date | None = None
     # The enacting or amending instrument, e.g. "2023 Wis. Act 12".
     history_note: str | None = None
+    # The history note's entries, oldest first, where the publisher's
+    # history can be read entry by entry.
+    updates: tuple[DocumentedUpdate, ...] = ()
     # The edition or version label the document states, e.g. "Rev. 4".
     edition: str | None = None
     access: AccessScope = AccessScope.PUBLIC
     anchors: tuple[PinpointAnchor, ...] = ()
+    # The units that enclose the provision, outermost first.
+    hierarchy: tuple[HierarchyLevel, ...] = ()
+    # Provision IDs the text or its statutory authority links to, e.g. the
+    # statutes a rule implements, in order of first mention.
+    cites: tuple[str, ...] = ()
 
     @model_validator(mode="before")
     @classmethod
@@ -492,6 +538,30 @@ class ProvisionRevision(_Contract):
         if self.effective_start is None:
             return None
         return self.effective_start <= as_of
+
+
+def replacement_date(earlier: ProvisionRevision, later: ProvisionRevision) -> date | None:
+    """The date ``earlier``'s text stopped being in force, when ``later``'s history states it.
+
+    ``later``'s history must repeat ``earlier``'s entries and add to them.
+    The earlier text then ended when the first added entry that changed the
+    text took effect, even if more entries followed. Emergency rules never
+    change the code text, so they are passed over. When the first such
+    entry is a correction, or states no effective date, the end is unknown.
+    """
+    if earlier.provision_id != later.provision_id or not earlier.updates:
+        return None
+    count = len(earlier.updates)
+    if later.updates[:count] != earlier.updates:
+        return None
+    for update in later.updates[count:]:
+        if update.kind is UpdateKind.EMERGENCY:
+            continue
+        ended = update.effective_date if update.kind is UpdateKind.CHANGE else None
+        if ended is None or (earlier.effective_start is not None and ended <= earlier.effective_start):
+            return None
+        return ended
+    return None
 
 
 # ---------------------------------------------------------------------------

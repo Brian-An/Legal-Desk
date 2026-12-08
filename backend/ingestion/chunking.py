@@ -111,6 +111,10 @@ _STATUTE_PATTERNS: list[tuple[int, re.Pattern]] = [
     # Level 1 — Bare section number with title: "346.01 Words and phrases",
     # "169A.20 DRIVING WHILE IMPAIRED." (Minnesota), "714.1 Theft defined." (Iowa)
     (1, re.compile(r"^(\d{1,4}[A-Z]?\.\d{1,4})\s+[A-Z]", re.MULTILINE)),
+    # Level 1 — Wisconsin Administrative Code section, led by its agency code:
+    # "Trans 311.06 Approved techniques", "LES 3.07 Curriculum", "A-E 2.01 ...".
+    # Codes are at most two short words, so "Section 3.1" and "Chapter 9.2" never match.
+    (1, re.compile(r"^([A-Z][A-Za-z]{0,5}(?:[- ][A-Z][A-Za-z]{0,5})? \d{1,4}\.\d{1,4}) +[A-Z]", re.MULTILINE)),
     # Level 1 — "Section X." or "SECTION X."
     (1, re.compile(r"^(Section\s+\d+[A-Za-z]?\.?)\s", re.MULTILINE | re.IGNORECASE)),
     # Level 2 — Numbered subsections: "(1)", "(2m)"
@@ -119,6 +123,8 @@ _STATUTE_PATTERNS: list[tuple[int, re.Pattern]] = [
     (2, re.compile(r"^(Sub\.\s*\(\d+\))\s", re.MULTILINE)),
     # Level 2 — Minnesota subdivisions: "Subdivision 1.", "Subd. 1a."
     (2, re.compile(r"^(Subd(?:ivision|\.)\s*\d+[a-z]*)\.", re.MULTILINE)),
+    # Level 2 — Minnesota rule subparts: "Subpart 1.", "Subp. 2a."
+    (2, re.compile(r"^(Subp(?:art|\.)\s*\d+[a-z]*)\.", re.MULTILINE)),
     # Level 3 — Letter paragraphs: "(a)", "(am)"
     (3, re.compile(r"^\(([a-z]{1,2})\)\s", re.MULTILINE)),
 ]
@@ -131,7 +137,7 @@ _STATUTE_SPLIT_BOUNDARY = re.compile(
 # numbered subdivisions (Wisconsin) or subsections (Iowa).
 _STATUTE_PART_BOUNDARIES = (
     re.compile(
-        r"^(?:\(\d+[a-z]*\)\s|Subd(?:ivision|\.)\s*\d+[a-z]*\.|History:|NOTE:|Judicial Council Note)",
+        r"^(?:\(\d+[a-z]*\)\s|Subd(?:ivision|\.)\s*\d+[a-z]*\.|Subp(?:art|\.)\s*\d+[a-z]*\.|History:|NOTE:|Judicial Council Note)",
         re.MULTILINE,
     ),
     re.compile(r"^\([a-z]{1,2}\)\s", re.MULTILINE),

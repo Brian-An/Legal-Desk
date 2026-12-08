@@ -1,149 +1,55 @@
 """Tests for the Wisconsin and Minnesota statute adapters (no network or API calls).
 
-The fixtures are the publishers' own chapter pages, trimmed to a few
-sections with their markup intact, plus copies carrying a made-up later
-amendment. A mock transport serves them at the real publisher URLs, and a
-deterministic bag-of-words embedding stands in for the embedding API, so
-discovery, download, extraction, publishing, and scoped search all run for
-real.
+See ``backend.tests.publisher_harness`` for the fake publishers they sync from.
 """
 
-import hashlib
 import json
-import math
 from datetime import date
-from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
-import httpx
 import pytest
 from bs4 import BeautifulSoup
 from fastapi.testclient import TestClient
 
 from backend.benchmark.dataset import squash
 from backend.config import settings
-from backend.index.releases import IndexStore
 from backend.ingestion.archive import Archive
-from backend.ingestion.fetch import Fetcher
 from backend.ingestion.publishers import (
     PUBLISHER_ADAPTERS,
     MinnesotaStatutesAdapter,
     WisconsinStatutesAdapter,
 )
-from backend.ingestion.state import SyncState
-from backend.ingestion.sync import Syncer, SyncError
+from backend.ingestion.sync import SyncError
 from backend.main import app
-from backend.retrieval.hybrid_search import execute_hybrid_search, invalidate_corpus_cache
-from backend.retrieval.query_expand import enhance_query
+from backend.retrieval.hybrid_search import invalidate_corpus_cache
 from backend.retrieval.scope import RetrievalScope
 from backend.sources.models import (
     AsOfStatus,
-    ProvisionRevision,
     RevisionStatus,
-    SourceRegistry,
     resolve_as_of,
 )
 from backend.sources.registry import load_registry
+from backend.tests.publisher_harness import (
+    FIXTURES,
+    MN,
+    STATUTE_PAGES,
+    STATUTE_PAGES_AMENDED,
+    STATUTE_PDFS,
+    WI,
+    Pilot,
+    registry_of,
+)
 
-FIXTURES = Path(__file__).parent / "fixtures" / "publishers"
-WI = "https://docs.legis.wisconsin.gov"
-MN = "https://www.revisor.mn.gov"
-
-INITIAL = {
-    f"{WI}/statutes/statutes/346?view=section": "wi-346.html",
-    f"{WI}/statutes/statutes/968?view=section": "wi-968.html",
-    f"{MN}/statutes/cite/169A/full": "mn-169A.html",
-    f"{MN}/statutes/cite/626/full": "mn-626.html",
-}
-AMENDED = {
-    **INITIAL,
-    f"{WI}/statutes/statutes/346?view=section": "wi-346-amended.html",
-    f"{MN}/statutes/cite/169A/full": "mn-169A-amended.html",
-}
-PDFS = {f"{WI}/document/statutes/{chapter}.pdf": f"%PDF-1.7 chapter {chapter} fixture".encode() for chapter in ("346", "968")}
-
-
-def _embed(texts: list[str]) -> list[list[float]]:
-    """A deterministic bag-of-words embedding: shared words mean nearby vectors."""
-    vectors = []
-    for text in texts:
-        vector = [0.0] * 64
-        for word in text.lower().split():
-            vector[int(hashlib.sha256(word.strip(".,;:?§()").encode()).hexdigest(), 16) % 64] += 1.0
-        norm = math.sqrt(sum(v * v for v in vector)) or 1.0
-        vectors.append([v / norm for v in vector])
-    return vectors
-
-
-def _pilot_registry() -> SourceRegistry:
-    registry = load_registry()
-    return SourceRegistry(
-        schema_version=1,
-        sources=tuple(registry.get(source_id) for source_id in ("wi-statutes", "mn-statutes")),
-    )
-
-
-class Publishers:
-    """Serves the fixture pages at the publishers' URLs, the PDFs with ETags, and records requests."""
-
-    def __init__(self):
-        self.pages = dict(INITIAL)
-        self.requests: list[httpx.Request] = []
-
-    def handler(self, request: httpx.Request) -> httpx.Response:
-        self.requests.append(request)
-        url = str(request.url)
-        if url in PDFS:
-            etag = '"' + hashlib.sha256(PDFS[url]).hexdigest()[:16] + '"'
-            if request.headers.get("If-None-Match") == etag:
-                return httpx.Response(304, headers={"ETag": etag})
-            return httpx.Response(200, content=PDFS[url], headers={"ETag": etag})
-        if url in self.pages:
-            # Like both publishers, the HTML pages send no validators.
-            return httpx.Response(200, content=(FIXTURES / self.pages[url]).read_bytes())
-        return httpx.Response(404)
-
-
-class Pilot:
-    """A syncer for the pilot sources over the fixture publishers."""
-
-    def __init__(self, tmp_path: Path):
-        self.root = tmp_path / "index"
-        self.publishers = Publishers()
-        self.registry = _pilot_registry()
-        self.embedded: list[str] = []
-
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        self.embedded.extend(texts)
-        return _embed(texts)
-
-    def run(self, **kwargs):
-        client = httpx.Client(transport=httpx.MockTransport(self.publishers.handler))
-        fetcher = Fetcher(client, Archive(self.root / "archive"), min_interval=0, backoff=0, sleep=lambda _: None)
-        state = SyncState(self.root / "state.sqlite3")
-        try:
-            return Syncer(self.registry, self.root, fetcher, state, embed=self.embed).run(**kwargs)
-        finally:
-            fetcher.close()
-            state.close()
-
-    @property
-    def store(self) -> IndexStore:
-        return IndexStore(self.root)
-
-    def revisions(self, provision_id: str) -> list[ProvisionRevision]:
-        store = self.store
-        return [r for r in store.revisions(store.active_id()) if r.provision_id == provision_id]
-
-    def search(self, query: str, scope: RetrievalScope) -> list[dict]:
-        with patch("backend.retrieval.hybrid_search.generate_embeddings", side_effect=_embed):
-            return execute_hybrid_search(enhance_query(query), scope, n_results=50)
+INITIAL = STATUTE_PAGES
+AMENDED = STATUTE_PAGES_AMENDED
+PDFS = STATUTE_PDFS
+PILOT_SOURCES = ("wi-statutes", "mn-statutes")
 
 
 @pytest.fixture
 def pilot(tmp_path, monkeypatch) -> Pilot:
-    pilot = Pilot(tmp_path)
+    pilot = Pilot(tmp_path, PILOT_SOURCES, INITIAL, PDFS)
     monkeypatch.setattr(settings, "INDEX_DIR", str(pilot.root))
     invalidate_corpus_cache()
     yield pilot
@@ -151,7 +57,7 @@ def pilot(tmp_path, monkeypatch) -> Pilot:
 
 
 def _parse(adapter, source_id: str, fixture: str):
-    return adapter.parse(_pilot_registry().get(source_id), (FIXTURES / fixture).read_bytes())
+    return adapter.parse(registry_of(*PILOT_SOURCES).get(source_id), (FIXTURES / fixture).read_bytes())
 
 
 def _section(page, designation: str, **dates):
@@ -209,10 +115,10 @@ class TestWisconsinParser:
     def test_unrecognized_effective_date_note_fails(self):
         html = (FIXTURES / "wi-346.html").read_text().replace("is shown as amended eff.", "is shown as renumbered eff.")
         with pytest.raises(ValueError, match="346.505: unrecognized effective-date note"):
-            WisconsinStatutesAdapter().parse(_pilot_registry().get("wi-statutes"), html.encode())
+            WisconsinStatutesAdapter().parse(registry_of(*PILOT_SOURCES).get("wi-statutes"), html.encode())
 
     def test_discovers_html_and_pdf_per_covered_chapter(self):
-        files = WisconsinStatutesAdapter().discover(_pilot_registry().get("wi-statutes"), fetcher=None)
+        files = WisconsinStatutesAdapter().discover(registry_of(*PILOT_SOURCES).get("wi-statutes"), fetcher=None)
         assert [(f.format.value, f.url) for f in files] == [
             ("html", f"{WI}/statutes/statutes/346?view=section"),
             ("pdf", f"{WI}/document/statutes/346.pdf"),
@@ -253,10 +159,10 @@ class TestMinnesotaParser:
     def test_unrecognized_note_fails(self):
         html = (FIXTURES / "mn-626.html").read_text().replace("is effective January 1, 2028", "applies from 2028")
         with pytest.raises(ValueError, match="626.5537: unrecognized note"):
-            MinnesotaStatutesAdapter().parse(_pilot_registry().get("mn-statutes"), html.encode())
+            MinnesotaStatutesAdapter().parse(registry_of(*PILOT_SOURCES).get("mn-statutes"), html.encode())
 
     def test_discovers_one_full_chapter_page_per_covered_chapter(self):
-        files = MinnesotaStatutesAdapter().discover(_pilot_registry().get("mn-statutes"), fetcher=None)
+        files = MinnesotaStatutesAdapter().discover(registry_of(*PILOT_SOURCES).get("mn-statutes"), fetcher=None)
         assert [f.url for f in files] == [f"{MN}/statutes/cite/169A/full", f"{MN}/statutes/cite/626/full"]
 
 

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "wi-training-rule",
+    "jurisdiction": "us-wi",
+    "question": "What training does LES 3.07 require for emergency vehicle operation under Wis. Stat. § 346.03?",
+    "provision": "us-wi:administrative_code:les_3.07",
+    "confuser": "us-wi:statutes:346.03",
+    "source_type": "administrative_rule"
+  },
+  {
+    "id": "wi-emergency-vehicle-statute",
+    "jurisdiction": "us-wi",
+    "question": "What driving privileges does Wis. Stat. § 346.03 give emergency vehicle operators?",
+    "provision": "us-wi:statutes:346.03",
+    "confuser": "us-wi:administrative_code:les_3.07",
+    "source_type": "statute"
+  },
+  {
+    "id": "mn-breath-instrument-rule",
+    "jurisdiction": "us-mn",
+    "question": "Which breath testing instruments are approved by Minn. R. 7502.0425 under the authority in Minn. Stat. § 169A.75?",
+    "provision": "us-mn:administrative_code:7502.0425",
+    "confuser": "us-mn:statutes:169a.75",
+    "source_type": "administrative_rule"
+  },
+  {
+    "id": "mn-rulemaking-statute",
+    "jurisdiction": "us-mn",
+    "question": "Who may adopt impaired driving rules approving breath testing instruments under Minn. Stat. § 169A.75?",
+    "provision": "us-mn:statutes:169a.75",
+    "confuser": "us-mn:administrative_code:7502.0425",
+    "source_type": "statute"
+  }
+]

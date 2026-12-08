@@ -4,7 +4,9 @@ Detects statute and chapter references in chunk text (e.g. "see also
 § 940.01") and fetches the cited chunks. A reference resolves only inside
 the scope of the passage that makes it, so "§ 940.01" in a Wisconsin
 passage never pulls in another state's section 940.01 or a superseded
-edition.
+edition. It never resolves to an administrative rule either: a rule that
+cites the statute reads like the statute's own text, and would be taken for
+it when the statute itself is not indexed.
 """
 
 import logging
@@ -12,6 +14,7 @@ import re
 
 from backend.retrieval.hybrid_search import CorpusSnapshot, get_corpus_snapshot
 from backend.retrieval.scope import RetrievalScope
+from backend.sources.models import Collection
 
 logger = logging.getLogger(__name__)
 
@@ -87,7 +90,10 @@ def fetch_cross_referenced_chunks(
     if snapshot is None:
         snapshot = get_corpus_snapshot()
 
-    in_scope = [i for i, meta in enumerate(snapshot.metadatas) if scope.matches(meta)]
+    in_scope = [
+        i for i, meta in enumerate(snapshot.metadatas)
+        if scope.matches(meta) and meta.get("collection") != Collection.ADMINISTRATIVE_CODE.value
+    ]
     results: list[dict] = []
     seen_ids: set[str] = set()
 

@@ -14,7 +14,10 @@ nothing keeps the active release.
 
 When a file at a known URL or path changes, the earlier copy stays in the
 release as a non-current document, so its revisions remain available for
-as-of queries. Its chunks are marked ``superseded``.
+as-of queries. Its chunks are marked ``superseded``. When a later
+revision's history states the date it replaced an earlier one (see
+``replacement_date``), the earlier revision records that end date, so
+historical queries can still use it.
 """
 
 import argparse
@@ -25,7 +28,7 @@ import logging
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from backend.config import settings
@@ -47,13 +50,16 @@ from backend.ingestion.embeddings import (
 from backend.ingestion.extract import Extraction, IndexedChunk
 from backend.ingestion.fetch import CachedResponse, Fetcher
 from backend.ingestion.state import SyncState
+from backend.retrieval.scope import date_key
 from backend.sources.models import (
     ProvisionRevision,
+    RevisionStatus,
     SourceDocument,
     SourceLocation,
     SourceRegistry,
     SourceRegistryEntry,
     hash_text,
+    replacement_date,
 )
 from backend.sources.registry import REPO_ROOT, load_registry
 
@@ -97,6 +103,38 @@ def _current_first(documents: Mapping[str, Sequence[ReleaseDocument]]) -> list[t
         for source_id, items in documents.items()
         for item in items
         if item.current is current
+    ]
+
+
+def _record_replacements(
+    revisions: dict[str, ProvisionRevision],
+    chunks: list[IndexedChunk],
+) -> list[IndexedChunk]:
+    """Give each revision that a later one's history says it replaced that end date.
+
+    ``revisions`` is updated in place; the chunks are returned with the same
+    end in their metadata. When several later revisions date the
+    replacement, the earliest date is the one the text stopped being in force.
+    """
+    by_provision: dict[str, list[ProvisionRevision]] = {}
+    for revision in revisions.values():
+        by_provision.setdefault(revision.provision_id, []).append(revision)
+    ended: dict[str, date] = {}
+    for group in by_provision.values():
+        for earlier in group:
+            if earlier.effective_end is not None or earlier.status is not RevisionStatus.ACTIVE:
+                continue
+            dates = [end for later in group if later is not earlier and (end := replacement_date(earlier, later))]
+            if dates:
+                ended[earlier.revision_id] = min(dates)
+    for revision_id, end in ended.items():
+        revisions[revision_id] = ProvisionRevision.model_validate(
+            {**revisions[revision_id].model_dump(), "effective_end": end}
+        )
+    return [
+        chunk.model_copy(update={"metadata": {**chunk.metadata, "effective_end": date_key(ended[chunk.revision_id])}})
+        if chunk.revision_id in ended else chunk
+        for chunk in chunks
     ]
 
 
@@ -306,6 +344,7 @@ class Syncer:
                 for chunk in extraction.chunks
                 if chunk.revision_id in new
             ]
+        chunks = _record_replacements(revisions, chunks)
         summary.revisions = len(revisions)
         summary.chunks = len(chunks)
         kept = {
