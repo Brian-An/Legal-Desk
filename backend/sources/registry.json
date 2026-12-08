@@ -59,6 +59,75 @@
       ]
     },
     {
+      "source_id": "wi-admin-code",
+      "kind": "official",
+      "publisher": "Wisconsin Legislative Reference Bureau",
+      "jurisdiction": "us-wi",
+      "collection": "administrative_code",
+      "discovery_url": "https://docs.legis.wisconsin.gov/code/admin_code",
+      "formats": ["html", "pdf"],
+      "coverage": {
+        "description": "Wisconsin Administrative Code pilot chapters: Trans 311 (breath alcohol testing, approval and permit program) and LES 3 (law enforcement training standards). The code is updated on the first day of each month; each section's history states when each change took effect.",
+        "units": ["Trans 311", "LES 3"],
+        "edition": "Register, November 2026, No. 851"
+      },
+      "update_signals": [
+        {
+          "kind": "edition_notice",
+          "url": "https://docs.legis.wisconsin.gov/code/admin_code",
+          "notes": "The table of contents names the Register the code is current through, e.g. Register, November 2026, No. 851."
+        },
+        {
+          "kind": "change_list",
+          "url": "https://docs.legis.wisconsin.gov/feed/code/admin_code/trans/311",
+          "notes": "RSS feed whose item names the date chapter Trans 311 last changed."
+        },
+        {
+          "kind": "change_list",
+          "url": "https://docs.legis.wisconsin.gov/feed/code/admin_code/les/3",
+          "notes": "RSS feed whose item names the date chapter LES 3 last changed."
+        },
+        {
+          "kind": "http_validators",
+          "notes": "Chapter PDFs send an ETag. Chapter HTML pages send a Last-Modified of the request time, so an unchanged page is recognized by its content hash."
+        }
+      ]
+    },
+    {
+      "source_id": "mn-rules",
+      "kind": "official",
+      "publisher": "Minnesota Office of the Revisor of Statutes",
+      "jurisdiction": "us-mn",
+      "collection": "administrative_code",
+      "discovery_url": "https://www.revisor.mn.gov/rules/",
+      "formats": ["html", "pdf"],
+      "coverage": {
+        "description": "Minnesota Rules pilot chapters: 7502 (intoxication testing; training) and 6700 (peace officer training and licensing). The Revisor updates a whole chapter after an adopted rule's notice appears in the State Register, and posts each part with the date it was published electronically; rule histories cite State Register issues but no effective dates.",
+        "units": ["7502", "6700"]
+      },
+      "update_signals": [
+        {
+          "kind": "change_list",
+          "url": "https://www.revisor.mn.gov/rules/status/",
+          "notes": "Minnesota Rule Status: rules adopted, amended, or repealed, by the State Register issue that published them."
+        },
+        {
+          "kind": "change_list",
+          "url": "https://www.revisor.mn.gov/rules/7502/versions",
+          "notes": "Every posting of chapter 7502, by the date it was published electronically."
+        },
+        {
+          "kind": "change_list",
+          "url": "https://www.revisor.mn.gov/rules/6700/versions",
+          "notes": "Every posting of chapter 6700, by the date it was published electronically."
+        },
+        {
+          "kind": "http_validators",
+          "notes": "Pages send no ETag or Last-Modified, so an unchanged chapter is recognized by its content hash. The chapter PDF's address names its posting time, so a new posting is a new PDF."
+        }
+      ]
+    },
+    {
       "source_id": "local-wi-statutes",
       "kind": "local",
       "publisher": "Locally supplied",
