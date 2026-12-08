@@ -9,6 +9,8 @@
   has at least one provision.
 - No silent loss: every source and provision in the active release is
   still present, so an empty or partial publisher response cannot publish.
+  For a source with an approval manifest, every edition is still present,
+  so replacing a manual keeps the prior edition's history.
 """
 
 from collections.abc import Iterable
@@ -164,6 +166,28 @@ def _check_no_loss(
     return problems
 
 
+def _check_editions_kept(
+    manifest: ReleaseManifest,
+    previous: ReleaseManifest,
+    registry: SourceRegistry,
+    allow_removals: bool,
+) -> list[str]:
+    if allow_removals:
+        return []
+    problems: list[str] = []
+    for source_id, items in previous.documents.items():
+        if source_id not in registry.source_ids() or registry.get(source_id).manifest is None:
+            continue
+        kept = {item.document.sha256 for item in manifest.documents.get(source_id, ())}
+        dropped = {item.document.sha256 for item in items} - kept
+        if dropped:
+            problems.append(
+                f"{source_id} editions in the active release are missing: {_examples(dropped)} "
+                "(keep a replaced edition's file and manifest entry, or rerun with --allow-removals)"
+            )
+    return problems
+
+
 def validate_release(
     store: IndexStore,
     manifest: ReleaseManifest,
@@ -182,4 +206,6 @@ def validate_release(
         problems += _check_coverage(manifest, revisions, registry)
     if previous is not None:
         problems += _check_no_loss(store, manifest, revisions, previous, allow_removals)
+        if registry is not None:
+            problems += _check_editions_kept(manifest, previous, registry, allow_removals)
     return problems

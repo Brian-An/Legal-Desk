@@ -32,7 +32,7 @@ from backend.sources.models import (
 )
 
 # Bump when the output of ``extract_document`` changes, so cached extractions are rebuilt.
-EXTRACTION_VERSION = 2
+EXTRACTION_VERSION = 3
 
 MetadataValue = str | int | float | bool
 
@@ -95,8 +95,9 @@ def chunk_metadata(
     """Index metadata for a chunk: ``base`` plus its source, scope, and revision facts.
 
     Scope fields follow ``backend.retrieval.scope``: dates are YYYYMMDD
-    integers with 0 for unknown, and ``superseded`` defaults to False until
-    the sync marks an earlier copy of a changed file.
+    integers with 0 for unknown, ``superseded`` defaults to False until
+    the sync marks an earlier copy of a changed file, and ``access`` comes
+    from the revision, so no chunk is more widely visible than its text.
     """
     return {
         "superseded": False,
@@ -107,6 +108,7 @@ def chunk_metadata(
         "jurisdiction_code": entry.jurisdiction,
         "state_code": state_code(entry.jurisdiction),
         "agency": entry.agency or "",
+        "access": revision.access.value,
         "collection": entry.collection.value,
         "provision_id": revision.provision_id,
         "revision_id": revision.revision_id,
@@ -116,6 +118,7 @@ def chunk_metadata(
         "publication_date": date_key(revision.publication_date),
         "effective_start": date_key(revision.effective_start),
         "effective_end": date_key(revision.effective_end),
+        "edition": revision.edition or "",
     }
 
 

@@ -327,6 +327,7 @@ class Syncer:
         cache_key = hashlib.sha256(json.dumps([
             adapter.version,
             entry.model_dump(mode="json"),
+            adapter.extraction_inputs(entry, document),
             document.sha256,
             _location_key(location),
             settings.CHUNK_TARGET_TOKENS,

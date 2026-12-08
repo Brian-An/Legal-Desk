@@ -59,7 +59,7 @@ from backend.sources.models import (
 logger = logging.getLogger(__name__)
 
 # Bump when the output of either adapter's ``extract`` changes, so cached extractions are rebuilt.
-PUBLISHER_EXTRACTION_VERSION = 1
+PUBLISHER_EXTRACTION_VERSION = 2
 
 
 # ---------------------------------------------------------------------------
@@ -360,6 +360,9 @@ class WisconsinStatutesAdapter:
             raise ValueError(f"{location.url} has no statute sections")
         return build_extraction(entry, document, location, page, self.citation_prefix)
 
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        return ""
+
     def _origin(self, entry: SourceRegistryEntry) -> str:
         url = urlsplit(str(entry.discovery_url))
         return f"{url.scheme}://{url.netloc}"
@@ -513,6 +516,9 @@ class MinnesotaStatutesAdapter:
         if not page.sections:
             raise ValueError(f"{location.url} has no statute sections")
         return build_extraction(entry, document, location, page, self.citation_prefix)
+
+    def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
+        return ""
 
     def _url(self, entry: SourceRegistryEntry, path: str) -> str:
         return urljoin(str(entry.discovery_url).rstrip("/") + "/", path)

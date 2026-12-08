@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "file": "general-order-6-200.html",
+      "sha256": "ee507efa82f2883e273bea8e75e15e15190cada7878b7d2e49e3d9cae866d7de",
+      "designation": "General Order 6-200",
+      "title": "Vehicle Pursuits",
+      "document_type": "general-order",
+      "version": "2022-08",
+      "effective_start": "2022-08-15"
+    }
+  ]
+}
