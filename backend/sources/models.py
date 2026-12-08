@@ -455,7 +455,12 @@ class UpdateKind(StrEnum):
 
 
 class DocumentedUpdate(_Contract):
-    """One change to a provision, as the publisher's history records it."""
+    """One change to a provision, as the publisher's history records it.
+
+    Where the publisher keeps a history for a whole chapter or Part rather
+    than each provision, an entry may be a change that did not touch the
+    provision. Such an entry states no effective date.
+    """
 
     # As the history records it, e.g. "CR 22-048: am. (2) Register July 2023 No. 811, eff. 8-1-23"
     # or "35 SR 2014".
@@ -548,11 +553,16 @@ def replacement_date(earlier: ProvisionRevision, later: ProvisionRevision) -> da
     text took effect, even if more entries followed. Emergency rules never
     change the code text, so they are passed over. When the first such
     entry is a correction, or states no effective date, the end is unknown.
+
+    Entries are matched by citation, since a later copy can know more about
+    an entry than an earlier one: an Illinois rule section's history is its
+    Part's list of notices, dated only where the section's own note shows
+    the notice changed it.
     """
     if earlier.provision_id != later.provision_id or not earlier.updates:
         return None
     count = len(earlier.updates)
-    if later.updates[:count] != earlier.updates:
+    if [u.citation for u in later.updates[:count]] != [u.citation for u in earlier.updates]:
         return None
     for update in later.updates[count:]:
         if update.kind is UpdateKind.EMERGENCY:

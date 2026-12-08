@@ -27,7 +27,7 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
-from backend.ingestion.adapters import DiscoveredFile
+from backend.ingestion.adapters import DiscoveredFile, RelatedFiles
 from backend.ingestion.extract import Extraction
 from backend.ingestion.fetch import Fetcher
 from backend.ingestion.publishers.common import (
@@ -123,12 +123,16 @@ class MinnesotaStatutesAdapter:
             for chapter in entry.coverage.units
         ]
 
+    def requirements(self, entry: SourceRegistryEntry, document: SourceDocument, path: Path) -> list[DiscoveredFile]:
+        return []
+
     def extract(
         self,
         entry: SourceRegistryEntry,
         document: SourceDocument,
         path: Path,
         location: SourceLocation,
+        related: RelatedFiles,
     ) -> Extraction:
         page = self.parse(entry, path.read_bytes())
         check_edition(entry, page.edition, str(location.url))
@@ -396,12 +400,16 @@ class MinnesotaRulesAdapter:
                 files.append(DiscoveredFile(format=FileFormat.PDF, url=urljoin(table_url, pdf["href"])))
         return files
 
+    def requirements(self, entry: SourceRegistryEntry, document: SourceDocument, path: Path) -> list[DiscoveredFile]:
+        return []
+
     def extract(
         self,
         entry: SourceRegistryEntry,
         document: SourceDocument,
         path: Path,
         location: SourceLocation,
+        related: RelatedFiles,
     ) -> Extraction:
         # The PDF is archived as the official copy, not indexed: its text repeats the HTML.
         if document.format is FileFormat.PDF:

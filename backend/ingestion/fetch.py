@@ -4,16 +4,24 @@ Requests to one host are spaced by a minimum interval, transient failures
 are retried with exponential backoff (honoring Retry-After), and files that
 carry an ETag or Last-Modified are re-requested conditionally so unchanged
 files are not downloaded again.
+
+Certificates are checked against certifi's roots. Some publishers send
+their certificate without the intermediate that signed it, which browsers
+fetch on their own but Python does not, so ``certs/intermediates.pem``
+supplies those intermediates. Each still has to chain to a certifi root.
 """
 
 import logging
+import ssl
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 from typing import TypeVar
 
+import certifi
 import httpx
 
 from backend.config import settings
@@ -23,6 +31,10 @@ from backend.sources.models import FileFormat
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
+
+# Intermediates that publishers leave out of their TLS handshake: the Illinois
+# General Assembly's *.ilga.gov hosts send only their own certificate.
+INTERMEDIATE_CERTIFICATES = Path(__file__).parent / "certs" / "intermediates.pem"
 
 # Statuses worth retrying: rate limiting and transient server failures.
 RETRYABLE_STATUSES = frozenset({408, 425, 429, 500, 502, 503, 504})
@@ -71,6 +83,13 @@ class HostRateLimiter:
             if remaining > 0:
                 self._sleep(remaining)
         self._last_request[host] = self._clock()
+
+
+def tls_context() -> ssl.SSLContext:
+    """certifi's roots, plus the intermediates that some publishers do not send."""
+    context = ssl.create_default_context(cafile=certifi.where())
+    context.load_verify_locations(cafile=INTERMEDIATE_CERTIFICATES)
+    return context
 
 
 def parse_retry_after(value: str | None, now: datetime | None = None) -> float | None:
@@ -122,6 +141,7 @@ class Fetcher:
             headers={"User-Agent": settings.SYNC_USER_AGENT},
             timeout=settings.SYNC_TIMEOUT_SECONDS,
             follow_redirects=True,
+            verify=tls_context(),
         )
         return cls(client, archive, **kwargs)
 

@@ -117,6 +117,11 @@ CORPUS = [
            "civil forfeiture of not less than $150.", "us-wi", "346.65", "346", end=20270701),
     _chunk("wi-owi-penalty-2027", "346.65 Penalty for operating while intoxicated. A first offense is a "
            "civil forfeiture of not less than $300.", "us-wi", "346.65", "346", start=20270701),
+    # An edition replaced by one posted before it takes effect: the sync records the replaced one's end.
+    _chunk("wi-refusal-until-2027", "343.305 Implied consent. Refusing a chemical test revokes the operating "
+           "privilege for one year.", "us-wi", "343.305", "343", start=20260101, end=20270301, superseded=True),
+    _chunk("wi-refusal-2027", "343.305 Implied consent. Refusing a chemical test revokes the operating "
+           "privilege for two years.", "us-wi", "343.305", "343", start=20270301),
     _chunk("madison-pursuit", "Vehicle pursuit policy. Officers may pursue only for a violent felony.",
            "us-wi", agency="madison-pd", source_type="policy"),
     _chunk("milwaukee-pursuit", "Vehicle pursuit policy. Officers may pursue for any felony or OWI.",
@@ -233,6 +238,12 @@ class TestEffectiveDates:
         found = _search("battery bodily harm penalty operating while intoxicated", CURRENT_WI)
         assert {"wi-battery-2025", "wi-owi-penalty-now"} <= found
         assert not found & {"wi-battery-2021", "wi-battery-undated", "wi-owi-penalty-2027"}
+
+    def test_replaced_edition_stays_current_until_its_recorded_end(self, collection):
+        query = "implied consent refusing a chemical test revokes the operating privilege"
+        assert {"wi-refusal-until-2027"} == _search(query, CURRENT_WI) & {"wi-refusal-until-2027", "wi-refusal-2027"}
+        later = _search(query, RetrievalScope("us-wi", date(2027, 3, 1)))
+        assert {"wi-refusal-2027"} == later & {"wi-refusal-until-2027", "wi-refusal-2027"}
 
     def test_future_date_includes_text_effective_by_then(self, collection):
         found = _search("penalty for operating while intoxicated", RetrievalScope("us-wi", date(2027, 8, 1)))

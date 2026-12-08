@@ -11,4 +11,5 @@ tiktoken>=0.5.2
 pytest>=7.4.3
 anyio>=4.0.0
 httpx>=0.25.2
+certifi>=2024.2.2
 rank-bm25>=0.2.2

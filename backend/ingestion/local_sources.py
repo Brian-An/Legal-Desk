@@ -48,7 +48,7 @@ from docx.text.paragraph import Paragraph as DocxParagraph
 from pdfplumber.page import Page
 
 from backend.config import settings
-from backend.ingestion.adapters import FORMAT_BY_SUFFIX, DiscoveredFile
+from backend.ingestion.adapters import FORMAT_BY_SUFFIX, DiscoveredFile, RelatedFiles
 from backend.ingestion.chunking import chunk_document
 from backend.ingestion.extract import (
     CHUNKER_FOLDER,
@@ -595,12 +595,16 @@ class ManifestAdapter:
             logger.warning(f"{entry.source_id}: {path} is not in the manifest and is not indexed")
         return files
 
+    def requirements(self, entry: SourceRegistryEntry, document: SourceDocument, path: Path) -> list[DiscoveredFile]:
+        return []
+
     def extract(
         self,
         entry: SourceRegistryEntry,
         document: SourceDocument,
         path: Path,
         location: SourceLocation,
+        related: RelatedFiles,
     ) -> Extraction:
         manifest = load_manifest(entry, self.repo_root)
         approved = manifest.find(document.sha256)

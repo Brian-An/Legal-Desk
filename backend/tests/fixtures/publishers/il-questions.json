@@ -1,0 +1,108 @@
+{
+  "questions": [
+    {
+      "id": "il-dui-fund-before-public-act",
+      "release": "initial",
+      "question": "Does 625 ILCS 5/11-501.01 create the Secretary of State Police DUI Fund?",
+      "jurisdiction": "us-il",
+      "as_of": "2026-12-08",
+      "provision_id": "us-il:statutes:625_ilcs_5/11-501.01",
+      "expect": "Secretary of State Police DUI Fund is created as a special fund",
+      "reject": "(g) (Blank).",
+      "notes": "The page shows the section before and after P.A. 104-695, effective 1-1-27; the Act prints both."
+    },
+    {
+      "id": "il-dui-fund-after-public-act",
+      "release": "initial",
+      "question": "Does 625 ILCS 5/11-501.01 create the Secretary of State Police DUI Fund?",
+      "jurisdiction": "us-il",
+      "as_of": "2027-02-01",
+      "provision_id": "us-il:statutes:625_ilcs_5/11-501.01",
+      "expect": "(g) (Blank).",
+      "reject": "Secretary of State Police DUI Fund is created as a special fund"
+    },
+    {
+      "id": "il-temporary-questioning-before-amendment",
+      "release": "amended",
+      "question": "Under 725 ILCS 5/107-14, what may an officer demand during temporary questioning without arrest?",
+      "jurisdiction": "us-il",
+      "as_of": "2026-12-08",
+      "provision_id": "us-il:statutes:725_ilcs_5/107-14",
+      "expect": "an explanation of his actions",
+      "reject": "shall inform the person of the reason for the stop",
+      "notes": "The page is compiled ahead of a made-up P.A. 104-900, effective 7-1-27; the Act's struck text is the law until then."
+    },
+    {
+      "id": "il-temporary-questioning-after-amendment",
+      "release": "amended",
+      "question": "Under 725 ILCS 5/107-14, what may an officer demand during temporary questioning without arrest?",
+      "jurisdiction": "us-il",
+      "as_of": "2027-08-01",
+      "provision_id": "us-il:statutes:725_ilcs_5/107-14",
+      "expect": "shall inform the person of the reason for the stop",
+      "reject": "an explanation of his actions"
+    },
+    {
+      "id": "il-temporary-questioning-past-date",
+      "release": "amended",
+      "question": "What could an officer demand under 725 ILCS 5/107-14 on June 1, 2026?",
+      "jurisdiction": "us-il",
+      "as_of": "2026-06-01",
+      "historical": true,
+      "provision_id": "us-il:statutes:725_ilcs_5/107-14",
+      "expect": "an explanation of his actions",
+      "notes": "The text rebuilt from the Act took effect with P.A. 99-352 on 1-1-16, so it covers a past date."
+    },
+    {
+      "id": "il-warrant-execution-hours",
+      "release": "initial",
+      "question": "During what hours may a search warrant be executed?",
+      "jurisdiction": "us-il",
+      "as_of": "2026-12-08",
+      "provision_id": "us-il:statutes:725_ilcs_5/108-13",
+      "expect": "The warrant may be executed at any time of any day or night."
+    },
+    {
+      "id": "il-warrant-execution-past-date",
+      "release": "initial",
+      "question": "During what hours could a search warrant be executed on January 1, 2020?",
+      "jurisdiction": "us-il",
+      "as_of": "2020-01-01",
+      "historical": true,
+      "provision_id": "us-il:statutes:725_ilcs_5/108-13",
+      "expect": null,
+      "notes": "The source note cites only Laws 1963, with no effective date, so a past-date query cannot establish the text."
+    },
+    {
+      "id": "il-breath-observation-before-notice",
+      "release": "amended",
+      "question": "How long must the subject be observed before a breath test under 20 Ill. Adm. Code 1286.310?",
+      "jurisdiction": "us-il",
+      "as_of": "2026-12-08",
+      "provision_id": "us-il:administrative_code:20_ill._adm._code_1286.310",
+      "expect": "continuously observe the subject for at least 20 minutes",
+      "reject": "at least 15 minutes",
+      "notes": "A made-up notice at 51 Ill. Reg. 1234 amends the section effective January 15, 2027, and the Part's SOURCE line lists it after every notice the earlier copy saw."
+    },
+    {
+      "id": "il-breath-observation-after-notice",
+      "release": "amended",
+      "question": "How long must the subject be observed before a breath test under 20 Ill. Adm. Code 1286.310?",
+      "jurisdiction": "us-il",
+      "as_of": "2027-02-01",
+      "provision_id": "us-il:administrative_code:20_ill._adm._code_1286.310",
+      "expect": "continuously observe the subject for at least 15 minutes",
+      "reject": "at least 20 minutes"
+    },
+    {
+      "id": "il-breath-observation-past-date",
+      "release": "amended",
+      "question": "How long did 20 Ill. Adm. Code 1286.310 require the subject to be observed before a breath test on June 1, 2026?",
+      "jurisdiction": "us-il",
+      "as_of": "2026-06-01",
+      "historical": true,
+      "provision_id": "us-il:administrative_code:20_ill._adm._code_1286.310",
+      "expect": "continuously observe the subject for at least 20 minutes"
+    }
+  ]
+}
