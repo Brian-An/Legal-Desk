@@ -121,7 +121,7 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   │   ├── abbreviations.py     # 35 law enforcement abbreviation mappings
 │   │   └── legal_terms.py       # 34 colloquial-to-legal term mappings
 │   ├── benchmark/               # Exact-citation retrieval benchmark (corpus, labels, runner)
-│   └── tests/                   # 458 test cases (see TESTS.md)
+│   └── tests/                   # 521 test cases (see TESTS.md)
 ├── data/
 │   ├── statute/                 # Wisconsin statute PDFs
 │   ├── case_law/                # Case law PDFs
@@ -433,6 +433,10 @@ An unknown token gets HTTP 401, and a request without one sees public documents 
 }
 ```
 
+A query that only asks for one cited provision, such as `"Wis. Stat. § 346.63(1)"` or `"What does s. 968.24 say?"`, is answered with the provision's verbatim text, without a query embedding or the answer model.
+The response's `provision` field names the citation, the date it was resolved as in force on, and the publisher's pinpoint link, e.g. `https://docs.legis.wisconsin.gov/document/statutes/346.63(1)`.
+A citation that is not indexed in scope returns `evidence_status: "insufficient"` with the reason.
+
 ### POST `/api/search`
 
 **Request:**
@@ -465,7 +469,7 @@ An unknown token gets HTTP 401, and a request without one sees public documents 
 ## Running Tests
 
 ```bash
-# All tests (458 test cases)
+# All tests (521 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -494,6 +498,15 @@ The first run for a given chunker embeds the corpus with `OPENAI_API_KEY`, and l
 The baseline for the existing chunker is in `backend/benchmark/results/baseline.md`.
 `python -m backend.benchmark.run --chunking` compares window, rule-part, and rule-part-with-section chunking and writes `backend/benchmark/results/chunking.md`.
 
+### Exact Citations and Answer Support
+
+```bash
+python -m backend.benchmark.answers --label answer-support
+```
+
+Requests every labeled statute by citation alone with the embedding and answer model blocked, scores the support check (`JUDGE_MODEL`) against the manually reviewed claims in `backend/benchmark/answer_support.json`, and grades generated answers (`LLM_MODEL`) paragraph by paragraph against the excerpts they cite.
+Results are in `backend/benchmark/results/answer-support.md`.
+
 See [TESTS.md](TESTS.md) for detailed documentation on metrics, thresholds, and the golden query set.
 
 ---
@@ -510,6 +523,8 @@ All settings are managed via environment variables loaded from `.env` through `p
 | `LLM_MAX_COMPLETION_TOKENS` | `1536`                    | Per-answer cap on generated tokens, including reasoning   |
 | `LLM_TEMPERATURE`        | `0.3`                       | Sampling temperature for legacy models that support it |
 | `EMBEDDING_MODEL`        | `text-embedding-3-small`    | Embedding model for document and query vectors             |
+| `JUDGE_MODEL`            | `gpt-5.6-luna`              | Low-cost model that grades answers in evaluations only     |
+| `JUDGE_REASONING_EFFORT` | `none`                      | Reasoning effort for the judge model                       |
 | `API_HOST`               | `0.0.0.0`                   | Backend server bind address                                |
 | `API_PORT`               | `8000`                      | Backend server port                                        |
 | `CORS_ORIGINS`           | `["http://localhost:3000"]` | Allowed CORS origins (JSON array)                          |

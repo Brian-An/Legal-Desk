@@ -1,0 +1,244 @@
+{
+  "reviewed": "2026-12-08",
+  "questions": [
+    "wi-owi-346.63-1",
+    "wi-homicide-940.01-1a",
+    "wi-stop-968.24",
+    "wi-parties-conceptual",
+    "wi-cdl-owi-conceptual",
+    "mn-dwi-commercial",
+    "ia-owi-third-offense",
+    "wi-owi-thc-prescription",
+    "wi-homicide-mitigation",
+    "wi-battery-substantial-current",
+    "wi-941.20-absent",
+    "wi-fishing-license-absent",
+    "mn-burglary-absent",
+    "il-aggravated-dui-absent"
+  ],
+  "claims": [
+    {
+      "id": "owi-intoxicant",
+      "question": "wi-owi-346.63-1",
+      "document": "wi-stats-ch346-2023-24",
+      "claim": "Wisconsin law prohibits driving or operating a motor vehicle while under the influence of an intoxicant.",
+      "excerpts": ["(1) No person may drive or operate a motor vehi- cle while: (a) Under the influence of an intoxicant"],
+      "supported": true
+    },
+    {
+      "id": "owi-prohibited-concentration",
+      "question": "wi-owi-346.63-1",
+      "document": "wi-stats-ch346-2023-24",
+      "claim": "It is also prohibited to drive or operate a motor vehicle with a prohibited alcohol concentration.",
+      "excerpts": [
+        "(1) No person may drive or operate a motor vehi- cle while:",
+        "(b) The person has a prohibited alcohol concentration."
+      ],
+      "supported": true
+    },
+    {
+      "id": "owi-concentration-number",
+      "question": "wi-owi-346.63-1",
+      "document": "wi-stats-ch346-2023-24",
+      "claim": "Section 346.63(1) sets the prohibited alcohol concentration at 0.08.",
+      "excerpts": ["(b) The person has a prohibited alcohol concentration."],
+      "supported": false,
+      "note": "The excerpt uses the defined term without stating a number."
+    },
+    {
+      "id": "homicide-class-a",
+      "question": "wi-homicide-940.01-1a",
+      "document": "wi-stats-ch940-2023-24",
+      "claim": "Causing the death of another human being with intent to kill that person or another is first-degree intentional homicide, a Class A felony.",
+      "excerpts": [
+        "940.01 First-degree intentional homicide.",
+        "(a) Except as provided in sub. (2), whoever causes the death of another human being with intent to kill that person or an- other is guilty of a Class A felony."
+      ],
+      "supported": true
+    },
+    {
+      "id": "homicide-wrong-class",
+      "question": "wi-homicide-940.01-1a",
+      "document": "wi-stats-ch940-2023-24",
+      "claim": "First-degree intentional homicide is a Class B felony.",
+      "excerpts": ["(a) Except as provided in sub. (2), whoever causes the death of another human being with intent to kill that person or an- other is guilty of a Class A felony."],
+      "supported": false,
+      "note": "The excerpt says Class A."
+    },
+    {
+      "id": "homicide-provocation-acquittal",
+      "question": "wi-homicide-mitigation",
+      "document": "wi-stats-ch940-2023-24",
+      "claim": "Adequate provocation is a complete defense that results in acquittal of first-degree intentional homicide.",
+      "excerpts": [
+        "(2) MITIGATING CIRCUMSTANCES. The following are affir- mative defenses to prosecution under this section which mitigate the offense to 2nd-degree intentional homicide under s. 940.05:",
+        "(a) Adequate provocation. Death was caused under the influ- ence of adequate provocation as defined in s. 939.44."
+      ],
+      "supported": false,
+      "note": "The defense mitigates the offense to second-degree homicide; it does not acquit."
+    },
+    {
+      "id": "homicide-provocation-mitigates",
+      "question": "wi-homicide-mitigation",
+      "document": "wi-stats-ch940-2023-24",
+      "claim": "Adequate provocation mitigates first-degree intentional homicide to second-degree intentional homicide.",
+      "excerpts": [
+        "(2) MITIGATING CIRCUMSTANCES. The following are affir- mative defenses to prosecution under this section which mitigate the offense to 2nd-degree intentional homicide under s. 940.05:",
+        "(a) Adequate provocation. Death was caused under the influ- ence of adequate provocation as defined in s. 939.44."
+      ],
+      "supported": true
+    },
+    {
+      "id": "stop-reasonable-suspicion",
+      "question": "wi-stop-968.24",
+      "document": "wi-stats-ch968-2023-24",
+      "claim": "After identifying themselves as an officer, a law enforcement officer may stop a person in a public place for a reasonable period of time when the officer reasonably suspects the person is committing, is about to commit, or has committed a crime.",
+      "excerpts": ["968.24 Temporary questioning without arrest. After having identified himself or herself as a law enforcement officer, a law enforcement officer may stop a person in a public place for a reasonable period of time when the officer reasonably suspects that such person is committing, is about to commit or has com- mitted a crime"],
+      "supported": true
+    },
+    {
+      "id": "stop-name-address",
+      "question": "wi-stop-968.24",
+      "document": "wi-stats-ch968-2023-24",
+      "claim": "During the stop, the officer may demand the person's name and address and an explanation of the person's conduct.",
+      "excerpts": ["a law enforcement officer may stop a person in a public place for a reasonable period of time when the officer reasonably suspects that such person is committing, is about to commit or has com- mitted a crime, and may demand the name and address of the per- son and an explanation of the person’s conduct."],
+      "supported": true
+    },
+    {
+      "id": "stop-search",
+      "question": "wi-stop-968.24",
+      "document": "wi-stats-ch968-2023-24",
+      "claim": "The officer may search the person during the temporary questioning.",
+      "excerpts": ["a law enforcement officer may stop a person in a public place for a reasonable period of time when the officer reasonably suspects that such person is committing, is about to commit or has com- mitted a crime, and may demand the name and address of the per- son and an explanation of the person’s conduct."],
+      "supported": false,
+      "note": "Searches during a stop are governed by s. 968.25, which the excerpt does not include."
+    },
+    {
+      "id": "stop-station",
+      "question": "wi-stop-968.24",
+      "document": "wi-stats-ch968-2023-24",
+      "claim": "The officer may take the person to the police station for the temporary questioning.",
+      "excerpts": ["Such detention and temporary questioning shall be conducted in the vicinity where the person was stopped."],
+      "supported": false,
+      "note": "The excerpt requires questioning in the vicinity of the stop."
+    },
+    {
+      "id": "parties-aiding",
+      "question": "wi-parties-conceptual",
+      "document": "wi-stats-ch939-2023-24",
+      "claim": "A person can be convicted of a crime they did not directly commit if they intentionally aided and abetted its commission.",
+      "excerpts": [
+        "(1) Whoever is concerned in the commission of a crime is a principal and may be charged with and convicted of the commission of the crime although the per- son did not directly commit it",
+        "(b) Intentionally aids and abets the commission of it; or"
+      ],
+      "supported": true
+    },
+    {
+      "id": "parties-prior-conviction",
+      "question": "wi-parties-conceptual",
+      "document": "wi-stats-ch939-2023-24",
+      "claim": "A party to a crime cannot be convicted unless the person who directly committed it has been convicted first.",
+      "excerpts": ["(1) Whoever is concerned in the commission of a crime is a principal and may be charged with and convicted of the commission of the crime although the per- son did not directly commit it and although the person who di- rectly committed it has not been convicted"],
+      "supported": false,
+      "note": "The excerpt says the opposite."
+    },
+    {
+      "id": "cdl-0.04",
+      "question": "wi-cdl-owi-conceptual",
+      "document": "wi-stats-ch346-2023-24",
+      "claim": "No person may drive a commercial motor vehicle with an alcohol concentration of 0.04 or more but less than 0.08.",
+      "excerpts": ["(a) No person may drive or operate a commercial motor vehicle while the person has an alcohol concentration of 0.04 or more but less than 0.08."],
+      "supported": true
+    },
+    {
+      "id": "cdl-imprisonment",
+      "question": "wi-cdl-owi-conceptual",
+      "document": "wi-stats-ch346-2023-24",
+      "claim": "A commercial driver with an alcohol concentration of 0.05 commits a crime punishable by imprisonment.",
+      "excerpts": ["(a) No person may drive or operate a commercial motor vehicle while the person has an alcohol concentration of 0.04 or more but less than 0.08."],
+      "supported": false,
+      "note": "The excerpt states the prohibition but no penalty."
+    },
+    {
+      "id": "mn-commercial-0.04",
+      "question": "mn-dwi-commercial",
+      "document": "mn-stat-169a.20-2026",
+      "claim": "In Minnesota, it is a crime to drive a commercial motor vehicle with an alcohol concentration of 0.04 or more.",
+      "excerpts": [
+        "It is a crime for any person to drive, operate, or be in physical control of any motor vehicle",
+        "(6) the vehicle is a commercial motor vehicle and the person's alcohol concentration at the time, or as measured within two hours of the time, of driving, operating, or being in physical control of the commercial motor vehicle is 0.04 or more;"
+      ],
+      "supported": true
+    },
+    {
+      "id": "mn-commercial-0.02",
+      "question": "mn-dwi-commercial",
+      "document": "mn-stat-169a.20-2026",
+      "claim": "In Minnesota, it is a crime to drive a commercial motor vehicle with an alcohol concentration of 0.02 or more.",
+      "excerpts": ["(6) the vehicle is a commercial motor vehicle and the person's alcohol concentration at the time, or as measured within two hours of the time, of driving, operating, or being in physical control of the commercial motor vehicle is 0.04 or more;"],
+      "supported": false,
+      "note": "The excerpt says 0.04."
+    },
+    {
+      "id": "ia-third-felony",
+      "question": "ia-owi-third-offense",
+      "document": "ia-code-321j.2-2026",
+      "claim": "A third OWI offense in Iowa is a class \"D\" felony.",
+      "excerpts": [
+        "2. Apersonwhoviolatessubsection1commits:",
+        "c. Aclass“D”felonyforathirdoffenseandeachsubsequentoffense."
+      ],
+      "supported": true,
+      "note": "The PDF extraction drops spaces; the text still states the rule."
+    },
+    {
+      "id": "ia-second-serious",
+      "question": "ia-owi-third-offense",
+      "document": "ia-code-321j.2-2026",
+      "claim": "A second OWI offense in Iowa is a serious misdemeanor.",
+      "excerpts": [
+        "2. Apersonwhoviolatessubsection1commits:",
+        "b. Anaggravatedmisdemeanorforasecondoffense."
+      ],
+      "supported": false,
+      "note": "The excerpt makes a second offense an aggravated misdemeanor."
+    },
+    {
+      "id": "thc-prescription-defense",
+      "question": "wi-owi-thc-prescription",
+      "document": "wi-stats-ch346-2023-24",
+      "claim": "A defendant charged with driving with a detectable amount of delta-9-tetrahydrocannabinol in the blood has a defense if they prove by a preponderance of the evidence that they had a valid prescription for it.",
+      "excerpts": ["(d) In an action under par. (am) that is based on the defendant allegedly having a detectable amount of methamphetamine, gamma-hydroxybutyric acid, or delta-9-tetrahydrocannabinol in his or her blood, the defendant has a defense if he or she proves by a preponderance of the evidence that at the time of the incident or occurrence he or she had a valid prescription for metham- phetamine or one of its metabolic precursors, gamma-hydroxybu- tyric acid, or delta-9-tetrahydrocannabinol."],
+      "supported": true
+    },
+    {
+      "id": "thc-no-defense",
+      "question": "wi-owi-thc-prescription",
+      "document": "wi-stats-ch346-2023-24",
+      "claim": "Driving with any detectable amount of THC in the blood is always an OWI violation, and no defense applies.",
+      "excerpts": [
+        "(am) The person has a detectable amount of a restricted con- trolled substance in his or her blood.",
+        "(d) In an action under par. (am) that is based on the defendant allegedly having a detectable amount of methamphetamine, gamma-hydroxybutyric acid, or delta-9-tetrahydrocannabinol in his or her blood, the defendant has a defense if he or she proves by a preponderance of the evidence that at the time of the incident or occurrence he or she had a valid prescription for metham- phetamine or one of its metabolic precursors, gamma-hydroxybu- tyric acid, or delta-9-tetrahydrocannabinol."
+      ],
+      "supported": false,
+      "note": "Paragraph (d) creates a prescription defense."
+    },
+    {
+      "id": "battery-substantial-class-i",
+      "question": "wi-battery-substantial-current",
+      "document": "wi-stats-ch940-2023-24",
+      "claim": "Causing substantial bodily harm to another by an act done with intent to cause bodily harm is substantial battery, a Class I felony.",
+      "excerpts": ["(2) SUBSTANTIAL BATTERY. Whoever causes substantial bodily harm to another by an act done with intent to cause bodily harm to that person or another is guilty of a Class I felony."],
+      "supported": true
+    },
+    {
+      "id": "battery-substantial-misdemeanor",
+      "question": "wi-battery-substantial-current",
+      "document": "wi-stats-ch940-2023-24",
+      "claim": "Substantial battery is a Class A misdemeanor.",
+      "excerpts": ["(2) SUBSTANTIAL BATTERY. Whoever causes substantial bodily harm to another by an act done with intent to cause bodily harm to that person or another is guilty of a Class I felony."],
+      "supported": false,
+      "note": "Class A misdemeanor is the penalty for simple battery under sub. (1)."
+    }
+  ]
+}

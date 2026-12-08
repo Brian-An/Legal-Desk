@@ -236,7 +236,10 @@ def _source_file_matches(result: dict, expected_stems: list[str]) -> bool:
 def _judge_call(prompt: str) -> float:
     """Send a judge prompt via generate_response and parse the JSON score."""
     raw = generate_response(
-        prompt=prompt, model="gpt-5.6-luna", max_tokens=96, reasoning_effort="none",
+        prompt=prompt,
+        model=settings.JUDGE_MODEL,
+        max_tokens=96,
+        reasoning_effort=settings.JUDGE_REASONING_EFFORT,
     )
     try:
         parsed = json.loads(raw.strip())
@@ -962,7 +965,10 @@ def test_generate_report(capsys):
     report_lines.append("- Embeddings generated via OpenAI `text-embedding-3-small`")
     report_lines.append("- LLM generation uses the configured model (`LLM_MODEL` setting)")
     report_lines.append("- First query may be slower due to BM25 index initialization")
-    report_lines.append("- LLM-as-a-Judge uses `gpt-5.6-luna` with reasoning disabled")
+    report_lines.append(
+        f"- LLM-as-a-Judge uses `{settings.JUDGE_MODEL}` (`JUDGE_MODEL`), "
+        f"reasoning effort `{settings.JUDGE_REASONING_EFFORT}`"
+    )
     report_lines.append("- Confidence scores computed from retrieval signals only (no LLM needed)")
     report_lines.append("")
 

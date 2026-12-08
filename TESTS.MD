@@ -14,7 +14,7 @@
 
 ## Testing Overview
 
-The test suite has **12 test files** with **363 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **16 test files** with **521 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
@@ -25,15 +25,17 @@ The test suite has **12 test files** with **363 test cases** covering unit tests
 | Cross-References | `test_cross_ref.py` | 18 | Cross-reference detection, context window assembly |
 | Scope | `test_scope.py` | 62 | Jurisdiction, locality, agency, access, and as-of filtering on every retrieval path; scope resolution |
 | LLM | `test_llm.py` | 3 | Completion parameters and token-limit handling |
-| Citations | `test_cited_response.py` | 2 | Excerpt validation and insufficient evidence |
+| Cited Answers | `test_cited_response.py` | 3 | Excerpt validation and insufficient evidence |
+| Exact Citations | `test_citations.py` | 52 | Citation parsing, lookup-only queries, publisher links, provision resolution, pinning, the no-model `/chat` path |
+| Answer Support | `test_answer_support.py` | 9 | The reviewed claim set, the support check's verdict parsing, lookups of every labeled statute on the benchmark corpus |
 | Sources | `test_sources.py` | 52 | Source registry, duplicate files, revision IDs, as-of resolution |
 | Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
-| Publishers | `test_publishers.py` | 29 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
+| Publishers | `test_publishers.py` | 30 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
 | Local sources | `test_local_sources.py` | 49 | Approval manifests, steps, tables, pages, verified OCR, manual replacement, agency, locality, and access boundaries |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
-**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_chunking_structure.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_scope.py`, `test_sources.py`, `test_benchmark.py`, `test_sync.py`, `test_publishers.py`, `test_local_sources.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is mocked, runs in memory, or is a temporary local index. These validate correctness of individual pipeline stages.
+**Unit tests** (every file except `test_rag_evals.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is mocked, runs in memory, or is a temporary local index. These validate correctness of individual pipeline stages.
 
 **End-to-end evaluation** (`test_rag_evals.py`) runs real queries through the full pipeline against the active index release using OpenAI embeddings and generation. Requires `OPENAI_API_KEY` and a release published with `python -m backend.ingestion.sync`; skipped automatically when either is missing.
 
@@ -42,7 +44,7 @@ The test suite has **12 test files** with **363 test cases** covering unit tests
 ## Running Tests
 
 ```bash
-# All tests (458 test cases)
+# All tests (521 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -71,6 +73,12 @@ python -m backend.benchmark.run --label latest
 
 # Compare the chunking variants on the same corpus and budget
 python -m backend.benchmark.run --chunking
+
+# Exact citation lookups and answer support (calls LLM_MODEL and JUDGE_MODEL)
+python -m backend.benchmark.answers --label answer-support
+
+# Citation lookups only (no model calls)
+python -m backend.benchmark.answers --skip-generation
 ```
 
 ---
@@ -128,6 +136,18 @@ Runs real queries through the full pipeline. Organized into test classes:
 - **`TestGenerationMetrics`**: LLM-as-a-Judge faithfulness and safety compliance on 3 representative queries
 - **`TestSafetyCompliance`**: Disclaimer presence, use-of-force flag on deadly force queries
 - **`test_generate_report`**: Writes the current metrics to `RAG_EVAL_REPORT.md`, which the tables below summarize
+
+### `test_citations.py` - Exact Citation Lookup (50 tests)
+
+- **Parsing**: Wisconsin, Minnesota, and Iowa citation forms, named subdivisions, and ordinary numbers such as "0.08" that are not citations
+- **Lookup-only queries**: "Wis. Stat. § 346.63(1)" and "What does s. 968.24 say?" ask for text; "What does § 346.63(1) prohibit?" goes to the answer model
+- **Resolution**: Sections rebuilt from overlapping chunks, tables of contents and history notes skipped, references such as "sub. (2)" and a wrapped "par.\n(a)" never taken for pinpoints, lead-ins kept, superseded, undated, and other-state text out of scope, and copies that disagree reported as ambiguous
+- **API**: An exact lookup returns verbatim text and a publisher link with the embedding and answer model blocked; an unresolved one reports insufficient evidence
+
+### `test_answer_support.py` - Answer Support (9 tests)
+
+- **Reviewed set**: Every excerpt in `backend/benchmark/answer_support.json` occurs in its document, and the set covers supported, unsupported, and unanswerable cases
+- **Benchmark corpus**: Every current statute provision labeled in `questions.json` resolves from the index alone, with its labeled quotes in the section
 
 ### `test_benchmark.py` - Exact-Citation Benchmark (27 tests)
 

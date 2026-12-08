@@ -534,6 +534,34 @@ button:not(:disabled) { cursor: pointer; }
 
 .evidence-notice { color: var(--color-warning-light); font-size: var(--font-size-sm); }
 
+.provision-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.provision-citation { color: var(--text-primary); font-size: var(--font-size-base); font-weight: 650; }
+.provision-scope { color: var(--text-muted); font-size: var(--font-size-sm); }
+
+.publisher-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 0.1875em;
+}
+
+.provision-header .publisher-link { margin-left: auto; }
+
+.provision-text { white-space: normal; }
+.provision-gap { display: block; color: var(--text-muted); }
+
 .answer-flags { display: grid; gap: 0.3125rem; }
 
 .answer-flags li {

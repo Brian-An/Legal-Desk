@@ -1,0 +1,2517 @@
+{
+  "generated_at": "2026-12-08T06:27:53+00:00",
+  "corpus": "exact-citation-v1",
+  "k": 5,
+  "variant": {
+    "name": "configured",
+    "description": "the configured chunker (window; other types window), parent context on",
+    "strategy": null,
+    "parent_context": true
+  },
+  "config": {
+    "chunk_strategies": {},
+    "chunk_target_tokens": 1000,
+    "chunk_overlap_fraction": 0.15,
+    "chunk_part_target_tokens": 300,
+    "parent_context": true,
+    "parent_context_max_tokens": 1000,
+    "context_token_limit": 4000,
+    "embedding_model": "text-embedding-3-small",
+    "index_fingerprint": "c31069e51d334f75"
+  },
+  "corpus_stats": {
+    "documents": 18,
+    "chunks": 1086,
+    "median_chunk_tokens": 402,
+    "jurisdictions": [
+      "us-ia",
+      "us-mn",
+      "us-wi"
+    ]
+  },
+  "chunker": {
+    "labeled_provisions": 36,
+    "split_provisions": []
+  },
+  "summary": {
+    "questions": 38,
+    "recall_at_k": 0.7878787878787878,
+    "full_recall_rate": 0.7878787878787878,
+    "mrr": 0.6232454414272596,
+    "wrong_jurisdiction_hits": 0,
+    "wrong_jurisdiction_rate": 0.0,
+    "wrong_version_hits": 0,
+    "wrong_version_rate": 0.0,
+    "exception_coverage": 0.8333333333333334,
+    "full_exception_rate": 0.8333333333333334,
+    "low_confidence_rate": 0.07894736842105263,
+    "mean_context_tokens": 3283.342105263158,
+    "max_context_tokens": 3991,
+    "duplicated_token_share": 0.028789663933572178
+  },
+  "by_category": {
+    "exact_lookup": {
+      "questions": 7,
+      "recall_at_k": 0.7142857142857143,
+      "full_recall_rate": 0.7142857142857143,
+      "mrr": 0.7272727272727273,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": null,
+      "full_exception_rate": null,
+      "low_confidence_rate": 0.0,
+      "mean_context_tokens": 3601.5714285714284,
+      "max_context_tokens": 3776,
+      "duplicated_token_share": 0.012137559002022926
+    },
+    "conceptual": {
+      "questions": 6,
+      "recall_at_k": 1.0,
+      "full_recall_rate": 1.0,
+      "mrr": 0.5333333333333333,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": null,
+      "full_exception_rate": null,
+      "low_confidence_rate": 0.0,
+      "mean_context_tokens": 3540.6666666666665,
+      "max_context_tokens": 3908,
+      "duplicated_token_share": 0.0358689512332894
+    },
+    "cross_state": {
+      "questions": 9,
+      "recall_at_k": 0.8888888888888888,
+      "full_recall_rate": 0.8888888888888888,
+      "mrr": 0.7751322751322751,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": null,
+      "full_exception_rate": null,
+      "low_confidence_rate": 0.0,
+      "mean_context_tokens": 3437.8888888888887,
+      "max_context_tokens": 3956,
+      "duplicated_token_share": 0.03254581299893346
+    },
+    "amended": {
+      "questions": 6,
+      "recall_at_k": 0.5,
+      "full_recall_rate": 0.5,
+      "mrr": 0.5166666666666667,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": 1.0,
+      "full_exception_rate": 1.0,
+      "low_confidence_rate": 0.3333333333333333,
+      "mean_context_tokens": 2496.3333333333335,
+      "max_context_tokens": 3909,
+      "duplicated_token_share": 0.0
+    },
+    "exception": {
+      "questions": 5,
+      "recall_at_k": 0.8,
+      "full_recall_rate": 0.8,
+      "mrr": 0.44,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": 0.8,
+      "full_exception_rate": 0.8,
+      "low_confidence_rate": 0.0,
+      "mean_context_tokens": 3476.0,
+      "max_context_tokens": 3675,
+      "duplicated_token_share": 0.05667433831990794
+    },
+    "unanswerable": {
+      "questions": 5,
+      "recall_at_k": null,
+      "full_recall_rate": null,
+      "mrr": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": null,
+      "full_exception_rate": null,
+      "low_confidence_rate": 0.2,
+      "mean_context_tokens": 3002.6,
+      "max_context_tokens": 3991,
+      "duplicated_token_share": 0.0354359555052288
+    }
+  },
+  "by_source_type": {
+    "case_law": {
+      "questions": 2,
+      "recall_at_k": 0.0,
+      "full_recall_rate": 0.0,
+      "mrr": 0.045454545454545456,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": null,
+      "full_exception_rate": null,
+      "low_confidence_rate": 0.0,
+      "mean_context_tokens": 3691.0,
+      "max_context_tokens": 3721,
+      "duplicated_token_share": 0.0
+    },
+    "statute": {
+      "questions": 29,
+      "recall_at_k": 0.8275862068965517,
+      "full_recall_rate": 0.8275862068965517,
+      "mrr": 0.6600985221674877,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": 0.8333333333333334,
+      "full_exception_rate": 0.8333333333333334,
+      "low_confidence_rate": 0.06896551724137931,
+      "mean_context_tokens": 3287.7241379310344,
+      "max_context_tokens": 3956,
+      "duplicated_token_share": 0.029986155395200536
+    },
+    "training": {
+      "questions": 2,
+      "recall_at_k": 1.0,
+      "full_recall_rate": 1.0,
+      "mrr": 0.6666666666666666,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_jurisdiction_rate": 0.0,
+      "wrong_version_hits": 0,
+      "wrong_version_rate": 0.0,
+      "exception_coverage": null,
+      "full_exception_rate": null,
+      "low_confidence_rate": 0.0,
+      "mean_context_tokens": 3514.0,
+      "max_context_tokens": 3813,
+      "duplicated_token_share": 0.028599886169607285
+    }
+  },
+  "questions": [
+    {
+      "id": "wi-owi-346.63-1",
+      "category": "exact_lookup",
+      "question": "What does Wis. Stat. \u00a7 346.63(1) prohibit?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 346.63(1)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.829,
+      "low_confidence": false,
+      "context_tokens": 3713,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "Wis. Stat. \u00a7 346.63(1)",
+          "matches": [
+            "Wis. Stat. \u00a7 346.63(1)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.65 > (5m) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-case-2023ap2319",
+          "header": "JUSTICE ZIEGLER, concurring",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.65 > Sub. (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-case-2023ap2319",
+          "header": "Opinion of the Court",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-homicide-940.01-1a",
+      "category": "exact_lookup",
+      "question": "What is first-degree intentional homicide under Wis. Stat. \u00a7 940.01(1)(a)?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 940.01(1)(a)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.852,
+      "low_confidence": false,
+      "context_tokens": 3478,
+      "duplicated_tokens": 123,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "Wis. Stat. \u00a7 940.01(1)(a)",
+          "matches": [
+            "Wis. Stat. \u00a7 940.01(1)(a)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.05",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.01",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.01 > Sub. (1) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.01 > (3)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-theft-943.20-1a",
+      "category": "exact_lookup",
+      "question": "How does Wis. Stat. \u00a7 943.20(1)(a) define theft?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 943.20(1)(a)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.829,
+      "low_confidence": false,
+      "context_tokens": 3608,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch943-2023-24",
+          "header": "Wis. Stat. \u00a7 943.20(1)(a)",
+          "matches": [
+            "Wis. Stat. \u00a7 943.20(1)(a)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch943-2023-24",
+          "header": "SUBCHAPTER III > 943.20",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-case-2023ap2319",
+          "header": "JUSTICE ZIEGLER, concurring",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch943-2023-24",
+          "header": "SUBCHAPTER III > 943.20 > Sub. (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-case-2023ap2319",
+          "header": "Opinion of the Court",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-stop-968.24",
+      "category": "exact_lookup",
+      "question": "What does Wis. Stat. \u00a7 968.24 allow a law enforcement officer to do?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 968.24"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 1.0,
+      "low_confidence": false,
+      "context_tokens": 3776,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "Wis. Stat. \u00a7 968.24",
+          "matches": [
+            "Wis. Stat. \u00a7 968.24"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.25",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-lesb-manual-2025",
+          "header": "PROCEDURE > (5)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-parties-939.05",
+      "category": "exact_lookup",
+      "question": "What does Wis. Stat. \u00a7 939.05 say about parties to a crime?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 939.05(1)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.859,
+      "low_confidence": false,
+      "context_tokens": 3254,
+      "duplicated_tokens": 183,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "Wis. Stat. \u00a7 939.05",
+          "matches": [
+            "Wis. Stat. \u00a7 939.05(1)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER VI > 939.72",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER I > 939.05 > (2) > (c)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER I > 939.01",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER II > 939.30",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-case-klos-order",
+      "category": "exact_lookup",
+      "question": "What discipline did the Wisconsin Supreme Court order in case No. 2023AP1664-D?",
+      "k": 5,
+      "recall_at_k": 0.0,
+      "provisions_found": [],
+      "provisions_missed": [
+        "In re Disciplinary Proceedings Against Klos, 2026 WI 1, \u00b629"
+      ],
+      "first_relevant_rank": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 1.0,
+      "low_confidence": false,
+      "context_tokens": 3721,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-case-2023ap1664",
+          "header": "2023AP001664",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.26 > (7)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-case-2023ap1664",
+          "header": "2023AP001664",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-case-2023ap1664",
+          "header": "2023AP001664",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-case-2023ap2319",
+          "header": "2023AP002319",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "case_law"
+    },
+    {
+      "id": "wi-case-gasper-holding",
+      "category": "exact_lookup",
+      "question": "What did the Wisconsin Supreme Court hold in State v. Gasper, No. 2023AP2319-CR?",
+      "k": 5,
+      "recall_at_k": 0.0,
+      "provisions_found": [],
+      "provisions_missed": [
+        "State v. Gasper, 2026 WI 3, \u00b66"
+      ],
+      "first_relevant_rank": 11,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.853,
+      "low_confidence": false,
+      "context_tokens": 3661,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-case-2023ap2319",
+          "header": "2023AP002319",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-case-2023ap2319",
+          "header": "JUSTICE CRAWFORD, concurring in part and dissenting in part > II. REASONABLE EXPECTATION OF PRIVACY",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-case-2023ap2319",
+          "header": "JUSTICE CRAWFORD, concurring in part and dissenting in part",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-case-2023ap2319",
+          "header": "JUSTICE DALLET, concurring",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-case-2023ap2319",
+          "header": "Opinion of the Court",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "case_law"
+    },
+    {
+      "id": "wi-stop-conceptual",
+      "category": "conceptual",
+      "question": "Can a Wisconsin police officer briefly stop and question someone they suspect of a crime without arresting them?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 968.24"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.603,
+      "low_confidence": false,
+      "context_tokens": 2960,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.24",
+          "matches": [
+            "Wis. Stat. \u00a7 968.24"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.07",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.073",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-parties-conceptual",
+      "category": "conceptual",
+      "question": "In Wisconsin, can someone be convicted of a crime that another person physically carried out?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 939.05(1)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 3,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.84,
+      "low_confidence": false,
+      "context_tokens": 3908,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER II > 940.31",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.03",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER I > 939.05",
+          "matches": [
+            "Wis. Stat. \u00a7 939.05(1)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.02 > (2) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-lesb-manual-2025",
+          "header": "PROCEDURE > (7)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-underage-owi-conceptual",
+      "category": "conceptual",
+      "question": "What alcohol concentration is allowed for a Wisconsin driver who is under the legal drinking age?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 346.63(2m)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 5,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.601,
+      "low_confidence": false,
+      "context_tokens": 3790,
+      "duplicated_tokens": 185,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > (5) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.65 > Sub. (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > Sub. (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > Sub. (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > (2) > (am)",
+          "matches": [
+            "Wis. Stat. \u00a7 346.63(2m)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-cdl-owi-conceptual",
+      "category": "conceptual",
+      "question": "Is a commercial truck driver in Wisconsin breaking the law with a 0.05 alcohol concentration?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 346.63(5)(a)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 3,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.601,
+      "low_confidence": false,
+      "context_tokens": 3558,
+      "duplicated_tokens": 376,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > (5) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER XIII > 346.94 > (22) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > (2) > (am)",
+          "matches": [
+            "Wis. Stat. \u00a7 346.63(5)(a)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER XIII > 346.935",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > Sub. (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-lesb-annual-training",
+      "category": "conceptual",
+      "question": "How many hours of training must a certified Wisconsin officer complete each year to keep their certification?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "LESB Policy & Procedures Manual, 24-Hours of Training Annually"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 3,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.6,
+      "low_confidence": false,
+      "context_tokens": 3215,
+      "duplicated_tokens": 201,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-lesb-manual-2025",
+          "header": "POLICY & PROCEDURE",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-lesb-manual-2025",
+          "header": "POLICY & PROCEDURES > c",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-lesb-manual-2025",
+          "header": "POLICY & PROCEDURE",
+          "matches": [
+            "LESB Policy & Procedures Manual, 24-Hours of Training Annually"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-lesb-manual-2025",
+          "header": "POLICY & PROCEDURE",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-lesb-manual-2025",
+          "header": "POLICY & PROCEDURE",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "training"
+    },
+    {
+      "id": "wi-handbook-outside-employment",
+      "category": "conceptual",
+      "question": "Can a Wisconsin state employee take a second job outside their state position?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "State Employee Handbook \u00a7 4.6, Outside Employment"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.699,
+      "low_confidence": false,
+      "context_tokens": 3813,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-employee-handbook",
+          "header": "STATE EMPLOYEE HANDBOOK > 4.6",
+          "matches": [
+            "State Employee Handbook \u00a7 4.6, Outside Employment"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-employee-handbook",
+          "header": "STATE EMPLOYEE HANDBOOK > 4.4",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-employee-handbook",
+          "header": "STATE EMPLOYEE HANDBOOK > 8.3",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-employee-handbook",
+          "header": "STATE EMPLOYEE HANDBOOK > 6.1",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-employee-handbook",
+          "header": "STATE EMPLOYEE HANDBOOK > 4.7",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "training"
+    },
+    {
+      "id": "mn-dwi-169a.20",
+      "category": "cross_state",
+      "question": "What conduct makes driving while impaired a crime under Minnesota Statutes section 169A.20?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Minn. Stat. \u00a7 169A.20, subd. 1"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 1.0,
+      "low_confidence": false,
+      "context_tokens": 3280,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "mn-stat-169a.20-2026",
+          "header": "Minn. Stat. \u00a7 169A.20",
+          "matches": [
+            "Minn. Stat. \u00a7 169A.20, subd. 1"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "mn-stat-169a.24-2026",
+          "header": "Chapter 169A > 169A.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "mn-stat-169a.20-2026",
+          "header": "Chapter 169A",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "mn-stat-169a.20-2026",
+          "header": "169A.20",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "mn-stat-609.185-2026",
+          "header": "Chapter 609 > 609.185",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "mn-dwi-commercial",
+      "category": "cross_state",
+      "question": "What alcohol concentration makes it a crime to drive a commercial motor vehicle in Minnesota?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Minn. Stat. \u00a7 169A.20, subd. 1(6)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.803,
+      "low_confidence": false,
+      "context_tokens": 3578,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "mn-stat-169a.20-2026",
+          "header": "Chapter 169A > 169A.20",
+          "matches": [
+            "Minn. Stat. \u00a7 169A.20, subd. 1(6)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (12) > (i)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "mn-stat-169a.24-2026",
+          "header": "Chapter 169A > 169A.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "mn-stat-609.185-2026",
+          "header": "Chapter 609 > 609.185",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (8)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "mn-dwi-first-degree",
+      "category": "cross_state",
+      "question": "When is driving while impaired a first-degree offense in Minnesota?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Minn. Stat. \u00a7 169A.24, subd. 1(1)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.802,
+      "low_confidence": false,
+      "context_tokens": 3301,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "mn-stat-169a.24-2026",
+          "header": "Chapter 169A > 169A.24",
+          "matches": [
+            "Minn. Stat. \u00a7 169A.24, subd. 1(1)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "mn-stat-169a.20-2026",
+          "header": "Chapter 169A > 169A.20",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "mn-stat-609.185-2026",
+          "header": "Chapter 609 > 609.185",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (12) > (i)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "mn-murder-first-degree",
+      "category": "cross_state",
+      "question": "What is murder in the first degree under Minnesota law?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Minn. Stat. \u00a7 609.185(a)(1)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 1.0,
+      "low_confidence": false,
+      "context_tokens": 3301,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "mn-stat-609.185-2026",
+          "header": "Chapter 609 > 609.185",
+          "matches": [
+            "Minn. Stat. \u00a7 609.185(a)(1)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "mn-stat-169a.24-2026",
+          "header": "Chapter 169A > 169A.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "mn-stat-169a.20-2026",
+          "header": "Chapter 169A > 169A.20",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (12) > (i)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (5)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "mn-theft-acts",
+      "category": "cross_state",
+      "question": "What acts constitute theft in Minnesota?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Minn. Stat. \u00a7 609.52, subd. 2(a)(1)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 2,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.601,
+      "low_confidence": false,
+      "context_tokens": 3956,
+      "duplicated_tokens": 320,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (6) > (i)",
+          "matches": [
+            "Minn. Stat. \u00a7 609.52, subd. 2(a)(1)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (12) > (i)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (5)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "ia-owi-321j.2",
+      "category": "cross_state",
+      "question": "When does a person commit operating while intoxicated in Iowa?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Iowa Code \u00a7 321J.2(1)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.601,
+      "low_confidence": false,
+      "context_tokens": 3142,
+      "duplicated_tokens": 169,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2",
+          "matches": [
+            "Iowa Code \u00a7 321J.2(1)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2) > (d)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "ia-owi-third-offense",
+      "category": "cross_state",
+      "question": "What class of offense is a third OWI in Iowa?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Iowa Code \u00a7 321J.2(2)(c)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.851,
+      "low_confidence": false,
+      "context_tokens": 3475,
+      "duplicated_tokens": 169,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2",
+          "matches": [
+            "Iowa Code \u00a7 321J.2(2)(c)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2) > (d)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "ia-murder-first-degree",
+      "category": "cross_state",
+      "question": "How does Iowa define murder in the first degree?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Iowa Code \u00a7 707.2(1)(a)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 3,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.701,
+      "low_confidence": false,
+      "context_tokens": 3684,
+      "duplicated_tokens": 174,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "ia-code-707.2-2026",
+          "header": "707.2",
+          "matches": [
+            "Iowa Code \u00a7 707.2(1)(a)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2) > (d)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "ia-theft-defined",
+      "category": "cross_state",
+      "question": "How does Iowa law define theft?",
+      "k": 5,
+      "recall_at_k": 0.0,
+      "provisions_found": [],
+      "provisions_missed": [
+        "Iowa Code \u00a7 714.1(1)"
+      ],
+      "first_relevant_rank": 7,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.799,
+      "low_confidence": false,
+      "context_tokens": 3224,
+      "duplicated_tokens": 175,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2) > (d)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "ia-code-714.1-2026",
+          "header": "\u00a7714.1",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "ia-code-714.1-2026",
+          "header": "714.1",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-battery-substantial-current",
+      "category": "amended",
+      "question": "Under current Wisconsin law, what crime is it to cause substantial bodily harm to another person on purpose, and what class is it?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 940.60(2)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": 1.0,
+      "exceptions_missed": [],
+      "confidence": 0.702,
+      "low_confidence": false,
+      "context_tokens": 3679,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER III > 940.60",
+          "matches": [
+            "Wis. Stat. \u00a7 940.60(2)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER III > 940.61",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER I > 939.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER III > 940.62",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER II > 940.23",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-battery-simple-2023",
+      "category": "amended",
+      "question": "As of June 2023, which Wisconsin statute defined simple battery, and what was the penalty?",
+      "k": 5,
+      "recall_at_k": 0.0,
+      "provisions_found": [],
+      "provisions_missed": [
+        "Wis. Stat. \u00a7 940.19(1) (2021-22)"
+      ],
+      "first_relevant_rank": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.0,
+      "low_confidence": true,
+      "context_tokens": 0,
+      "duplicated_tokens": 0,
+      "top_k": [],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-battery-renumbered",
+      "category": "amended",
+      "question": "Is Wis. Stat. \u00a7 940.19 still the battery statute in Wisconsin?",
+      "k": 5,
+      "recall_at_k": 0.0,
+      "provisions_found": [],
+      "provisions_missed": [
+        "Wis. Stat. \u00a7 940.60 (history note)"
+      ],
+      "first_relevant_rank": 10,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 1.0,
+      "low_confidence": false,
+      "context_tokens": 3909,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER V > 939.66 > (7)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER VI > 939.71",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER V > 939.66 > (7)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER V > 939.66",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch943-2023-24",
+          "header": "SUBCHAPTER II > 943.10 > (3)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-elder-battery-current",
+      "category": "amended",
+      "question": "Under current Wisconsin law, what is the penalty for intentionally causing bodily harm to an elder person?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 940.66(2)(b)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.701,
+      "low_confidence": false,
+      "context_tokens": 3537,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER III > 940.66",
+          "matches": [
+            "Wis. Stat. \u00a7 940.66(2)(b)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER II > 940.285",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER II > 940.295 > (3) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER III > 940.61",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER IV > 939.623",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-elder-battery-2023",
+      "category": "amended",
+      "question": "As of June 2023, which Wisconsin statute covered physical abuse of an elder person?",
+      "k": 5,
+      "recall_at_k": 0.0,
+      "provisions_found": [],
+      "provisions_missed": [
+        "Wis. Stat. \u00a7 940.198 (2021-22)"
+      ],
+      "first_relevant_rank": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.0,
+      "low_confidence": true,
+      "context_tokens": 0,
+      "duplicated_tokens": 0,
+      "top_k": [],
+      "source_type": "statute"
+    },
+    {
+      "id": "mn-dwi-subd-1a-repealed",
+      "category": "amended",
+      "question": "Is Minnesota Statutes section 169A.20, subdivision 1a, still in effect?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Minn. Stat. \u00a7 169A.20, subd. 1a (repealed)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 1.0,
+      "low_confidence": false,
+      "context_tokens": 3853,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "mn-stat-169a.20-2026",
+          "header": "Minn. Stat. \u00a7 169A.20, subd. 1a",
+          "matches": [
+            "Minn. Stat. \u00a7 169A.20, subd. 1a (repealed)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "mn-stat-169a.20-2026",
+          "header": "Chapter 169A",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "mn-stat-169a.24-2026",
+          "header": "Chapter 169A",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "mn-stat-169a.24-2026",
+          "header": "Chapter 169A > 169A.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-owi-thc-prescription",
+      "category": "exception",
+      "question": "Is it always an OWI violation in Wisconsin to drive with a detectable amount of THC in your blood?",
+      "k": 5,
+      "recall_at_k": 0.0,
+      "provisions_found": [],
+      "provisions_missed": [
+        "Wis. Stat. \u00a7 346.63(1)(am)"
+      ],
+      "first_relevant_rank": 6,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": 0.0,
+      "exceptions_missed": [
+        "Wis. Stat. \u00a7 346.63(1)(d)"
+      ],
+      "confidence": 0.851,
+      "low_confidence": false,
+      "context_tokens": 3128,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > Sub. (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.65 > Sub. (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > Sub. (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.65 > Sub. (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.63 > (2) > (am)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-homicide-mitigation",
+      "category": "exception",
+      "question": "What is first-degree intentional homicide in Wisconsin, and what can reduce it to second-degree?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 940.01(1)(a)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 3,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": 1.0,
+      "exceptions_missed": [],
+      "confidence": 0.701,
+      "low_confidence": false,
+      "context_tokens": 3432,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.05",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.02 > (2) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.01",
+          "matches": [
+            "Wis. Stat. \u00a7 940.01(1)(a)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER V > 939.66 > (7)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.01 > Sub. (1) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-domestic-abuse-arrest",
+      "category": "exception",
+      "question": "When must a Wisconsin officer make an arrest at a domestic abuse incident?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 968.075(2)(a)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 5,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": 1.0,
+      "exceptions_missed": [],
+      "confidence": 0.851,
+      "low_confidence": false,
+      "context_tokens": 3670,
+      "duplicated_tokens": 432,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.075 > (2) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.075 > (7) > (a)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.075 > (3) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.075 > (5) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.075",
+          "matches": [
+            "Wis. Stat. \u00a7 968.075(2)(a)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-self-defense-provocation",
+      "category": "exception",
+      "question": "Can a person who provokes a fight in Wisconsin claim self-defense?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Wis. Stat. \u00a7 939.48(2)(a)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 2,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": 1.0,
+      "exceptions_missed": [],
+      "confidence": 0.794,
+      "low_confidence": false,
+      "context_tokens": 3675,
+      "duplicated_tokens": 384,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER III > 939.48 > (2) > (a)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER III > 939.48",
+          "matches": [
+            "Wis. Stat. \u00a7 939.48(2)(a)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch943-2023-24",
+          "header": "SUBCHAPTER III > 943.30",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER III > 939.48 > Sub. (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER III > 939.48 > Sub. (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "ia-owi-prescription",
+      "category": "exception",
+      "question": "Can a person in Iowa be convicted of OWI for driving under the influence of a prescribed medication?",
+      "k": 5,
+      "recall_at_k": 1.0,
+      "provisions_found": [
+        "Iowa Code \u00a7 321J.2(1)(a)"
+      ],
+      "provisions_missed": [],
+      "first_relevant_rank": 1,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": 1.0,
+      "exceptions_missed": [],
+      "confidence": 0.85,
+      "low_confidence": false,
+      "context_tokens": 3475,
+      "duplicated_tokens": 169,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2",
+          "matches": [
+            "Iowa Code \u00a7 321J.2(1)(a)"
+          ],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "ia-code-321j.2-2026",
+          "header": "321J.2 > (2) > (d)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": "statute"
+    },
+    {
+      "id": "wi-941.20-absent",
+      "category": "unanswerable",
+      "question": "What does Wis. Stat. \u00a7 941.20 say about endangering safety by use of a dangerous weapon?",
+      "k": 5,
+      "recall_at_k": null,
+      "provisions_found": [],
+      "provisions_missed": [],
+      "first_relevant_rank": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 1.0,
+      "low_confidence": false,
+      "context_tokens": 3310,
+      "duplicated_tokens": 112,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER IV > 939.632 > (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER IV > 939.63",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER I > 940.08",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER II > 940.24",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-stats-ch968-2023-24",
+          "header": "968.20 > (3) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": null
+    },
+    {
+      "id": "wi-961.41-absent",
+      "category": "unanswerable",
+      "question": "What is the penalty for possessing methamphetamine under Wis. Stat. \u00a7 961.41(3g)?",
+      "k": 5,
+      "recall_at_k": null,
+      "provisions_found": [],
+      "provisions_missed": [],
+      "first_relevant_rank": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.847,
+      "low_confidence": false,
+      "context_tokens": 3990,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER IV > 939.63",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.65 > (7)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER I > 939.22 > (48) > (c)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch346-2023-24",
+          "header": "SUBCHAPTER X > 346.65 > Sub. (2)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-case-2023ap2319",
+          "header": "JUSTICE ZIEGLER, concurring",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": null
+    },
+    {
+      "id": "wi-fishing-license-absent",
+      "category": "unanswerable",
+      "question": "How much does a Wisconsin resident fishing license cost?",
+      "k": 5,
+      "recall_at_k": null,
+      "provisions_found": [],
+      "provisions_missed": [],
+      "first_relevant_rank": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.874,
+      "low_confidence": false,
+      "context_tokens": 3991,
+      "duplicated_tokens": 0,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "wi-employee-handbook",
+          "header": "STATE EMPLOYEE HANDBOOK > 12.1",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "wi-stats-ch939-2023-24",
+          "header": "SUBCHAPTER I > 939.03",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "wi-stats-ch1-2023-24",
+          "header": "Chapter 961 > 1.035",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "wi-stats-ch940-2023-24",
+          "header": "SUBCHAPTER II > 940.22 > (4) > (b)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "wi-lesb-manual-2025",
+          "header": "POLICY & PROCEDURE > (3)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": null
+    },
+    {
+      "id": "il-aggravated-dui-absent",
+      "category": "unanswerable",
+      "question": "What are the penalties for aggravated DUI under Illinois law, 625 ILCS 5/11-501?",
+      "k": 5,
+      "recall_at_k": null,
+      "provisions_found": [],
+      "provisions_missed": [],
+      "first_relevant_rank": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 0.0,
+      "low_confidence": true,
+      "context_tokens": 0,
+      "duplicated_tokens": 0,
+      "top_k": [],
+      "source_type": null
+    },
+    {
+      "id": "mn-burglary-absent",
+      "category": "unanswerable",
+      "question": "What is second-degree burglary under Minnesota Statutes section 609.582?",
+      "k": 5,
+      "recall_at_k": null,
+      "provisions_found": [],
+      "provisions_missed": [],
+      "first_relevant_rank": null,
+      "wrong_jurisdiction_hits": 0,
+      "wrong_version_hits": 0,
+      "exception_coverage": null,
+      "exceptions_missed": [],
+      "confidence": 1.0,
+      "low_confidence": false,
+      "context_tokens": 3722,
+      "duplicated_tokens": 420,
+      "top_k": [
+        {
+          "rank": 1,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (1)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 2,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609 > 609.52 > (12) > (i)",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 3,
+          "document": "mn-stat-609.52-2026",
+          "header": "Chapter 609",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 4,
+          "document": "mn-stat-609.185-2026",
+          "header": "Chapter 609",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        },
+        {
+          "rank": 5,
+          "document": "mn-stat-169a.20-2026",
+          "header": "Chapter 169A",
+          "matches": [],
+          "wrong_jurisdiction": false,
+          "wrong_version": false
+        }
+      ],
+      "source_type": null
+    }
+  ]
+}

@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     LLM_MAX_COMPLETION_TOKENS: int = Field(default=1536, gt=0)
     LLM_TEMPERATURE: float = 0.3
     EMBEDDING_MODEL: str = "text-embedding-3-small"
+    # The low-cost model that grades answers in evaluations, never in the app.
+    JUDGE_MODEL: str = "gpt-5.6-luna"
+    JUDGE_REASONING_EFFORT: ReasoningEffort = "none"
 
     # Data Source
     RAW_DATA_DIR: str = "./data"

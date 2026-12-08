@@ -46,10 +46,14 @@ class SourceInfo(BaseModel):
     case_citations: str = ""
     start_page: int = 0
     end_page: int = 0
+    # The provision's citation and publisher link, when the query cites it.
+    citation: str = ""
+    publisher_url: str = ""
 
     @field_validator(
         "context_header", "relevance", "source_file", "source_type",
         "document", "chunk_id", "statute_numbers", "case_citations",
+        "citation", "publisher_url",
         mode="before",
     )
     @classmethod
@@ -94,6 +98,22 @@ class ScopeInfo(BaseModel):
     jurisdiction_options: list[str] = []
 
 
+class ProvisionInfo(BaseModel):
+    """A provision an exact citation resolved to."""
+
+    # As the publisher cites it, e.g. "Wis. Stat. § 346.63(1)".
+    citation: str
+    # The stable ID from the provision contract, e.g. "us-wi:statutes:346.63".
+    provision_id: str
+    # The section's caption, e.g. "346.63 Operating under influence of intoxicant or other drug."
+    heading: str
+    jurisdiction: str
+    # The date the text was resolved as in force on.
+    as_of: date
+    # A deep link to the pinpoint on the publisher's site, when it has one.
+    publisher_url: Optional[str] = None
+
+
 class ChatResponse(BaseModel):
     """Response body for the /chat endpoint."""
 
@@ -105,6 +125,9 @@ class ChatResponse(BaseModel):
     flags: ResponseFlags = ResponseFlags()
     disclaimer: str
     scope: Optional[ScopeInfo] = None
+    # Set when the answer is a cited provision's verbatim text, looked up
+    # without a query embedding or an answer model.
+    provision: Optional[ProvisionInfo] = None
 
 
 class SearchRequest(ScopeFields):

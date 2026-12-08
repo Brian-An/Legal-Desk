@@ -9,7 +9,7 @@ export function CitationCard({ source, query, number }: { source: SourceInfo; qu
   const openSourcePanel = useUIStore((s) => s.openSourcePanel);
   const isOpen = useUIStore((s) => s.activeSource === source && !s.activeQuote);
   const { icon: Icon, label } = getSourceType(source.source_type);
-  const detail = source.context_header || source.statute_numbers || source.case_citations;
+  const detail = source.citation || source.context_header || source.statute_numbers || source.case_citations;
 
   return (
     <button type="button" className="source-card" aria-expanded={isOpen} onClick={() => openSourcePanel(source, query)}>
