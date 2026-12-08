@@ -4,63 +4,66 @@ Results are merged using Reciprocal Rank Fusion (RRF) with k=60.
 """
 
 import logging
+from dataclasses import dataclass
 from typing import Optional
 
 from rank_bm25 import BM25Okapi
 
-from backend.config import settings
-from backend.ingestion.ingest import (
-    get_chroma_client,
-    get_or_create_collection,
-    generate_embeddings,
-)
+from backend.index.releases import get_index_store, open_active_index
+from backend.ingestion.embeddings import generate_embeddings
 
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# BM25 index cache (built lazily on first query)
+# BM25 index cache (built lazily from the active release's keyword corpus)
 # ---------------------------------------------------------------------------
 
-_bm25_index: Optional[BM25Okapi] = None
-_bm25_doc_ids: list[str] = []
-_bm25_metadatas: list[dict] = []
-_bm25_documents: list[str] = []
+
+@dataclass
+class _KeywordIndex:
+    release_id: str
+    index: Optional[BM25Okapi]
+    doc_ids: list[str]
+    documents: list[str]
+    metadatas: list[dict]
 
 
-def _get_bm25_index(collection) -> tuple[Optional[BM25Okapi], list[str], list[str], list[dict]]:
-    """Build or return the cached BM25 index from ChromaDB documents."""
-    global _bm25_index, _bm25_doc_ids, _bm25_documents, _bm25_metadatas
+_bm25_cache: Optional[_KeywordIndex] = None
 
-    if _bm25_index is not None:
-        return _bm25_index, _bm25_doc_ids, _bm25_documents, _bm25_metadatas
 
-    logger.info("Building BM25 index from ChromaDB collection...")
-    all_data = collection.get(include=["documents", "metadatas"])
+def _get_bm25_index(release_id: str) -> tuple[Optional[BM25Okapi], list[str], list[str], list[dict]]:
+    """Build or return the cached BM25 index for a release.
 
-    _bm25_doc_ids = all_data["ids"]
-    _bm25_documents = all_data["documents"]
-    _bm25_metadatas = all_data["metadatas"]
+    The cache follows the active release, so publishing or rolling back
+    swaps the keyword index together with the vector index.
+    """
+    global _bm25_cache
 
-    # Guard: empty collection — BM25Okapi divides by corpus_size internally
-    if not _bm25_documents:
-        logger.warning("BM25 index: empty corpus, no documents in collection")
-        return None, [], [], []
+    if _bm25_cache is None or _bm25_cache.release_id != release_id:
+        logger.info(f"Building BM25 index for release {release_id}...")
+        rows = get_index_store().keyword_rows(release_id)
+        documents = [row.document for row in rows]
+        # Guard: empty corpus — BM25Okapi divides by corpus_size internally
+        if not documents:
+            logger.warning("BM25 index: empty corpus, no documents in release")
+        index = BM25Okapi([doc.lower().split() for doc in documents]) if documents else None
+        _bm25_cache = _KeywordIndex(
+            release_id=release_id,
+            index=index,
+            doc_ids=[row.id for row in rows],
+            documents=documents,
+            metadatas=[row.metadata for row in rows],
+        )
+        logger.info(f"BM25 index built with {len(rows)} documents")
 
-    # Tokenize: lowercase + whitespace split
-    corpus = [doc.lower().split() for doc in _bm25_documents]
-    _bm25_index = BM25Okapi(corpus)
-
-    logger.info(f"BM25 index built with {len(_bm25_doc_ids)} documents")
-    return _bm25_index, _bm25_doc_ids, _bm25_documents, _bm25_metadatas
+    cache = _bm25_cache
+    return cache.index, cache.doc_ids, cache.documents, cache.metadatas
 
 
 def invalidate_bm25_cache() -> None:
-    """Clear the BM25 cache. Call after re-ingestion."""
-    global _bm25_index, _bm25_doc_ids, _bm25_documents, _bm25_metadatas
-    _bm25_index = None
-    _bm25_doc_ids = []
-    _bm25_documents = []
-    _bm25_metadatas = []
+    """Clear the BM25 cache."""
+    global _bm25_cache
+    _bm25_cache = None
     logger.info("BM25 cache invalidated")
 
 
@@ -100,8 +103,8 @@ def execute_hybrid_search(
         List of dicts with keys: id, document, metadata, rrf_score.
         Sorted by rrf_score descending.
     """
-    client = get_chroma_client()
-    collection = get_or_create_collection(client)
+    active = open_active_index()
+    collection = active.collection
 
     # --- Semantic search ---
     query_embedding = generate_embeddings([enhanced_query["semantic_query"]])[0]
@@ -125,7 +128,7 @@ def execute_hybrid_search(
         }
 
     # --- BM25 search ---
-    bm25_index, bm25_ids, bm25_docs, bm25_metas = _get_bm25_index(collection)
+    bm25_index, bm25_ids, bm25_docs, bm25_metas = _get_bm25_index(active.release_id)
 
     bm25_ranking_ids: list[str] = []
     if bm25_index is not None:

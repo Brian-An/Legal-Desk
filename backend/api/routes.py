@@ -21,7 +21,7 @@ from backend.api.models import (
 from backend.generation.formatter import DISCLAIMER, NO_EVIDENCE_ANSWER, format_response
 from backend.generation.llm import generate_response
 from backend.generation.prompt import build_prompt, get_system_prompt
-from backend.ingestion.ingest import get_chroma_client, get_or_create_collection
+from backend.index.releases import open_active_index
 from backend.retrieval.context import build_context_window
 from backend.retrieval.hybrid_search import execute_hybrid_search
 from backend.retrieval.query_expand import enhance_query
@@ -110,8 +110,6 @@ async def search(request: SearchRequest):
 async def health():
     """Health check endpoint."""
     try:
-        client = get_chroma_client()
-        collection = get_or_create_collection(client)
-        return HealthResponse(status="ok", collection_count=collection.count())
+        return HealthResponse(status="ok", collection_count=open_active_index().collection.count())
     except Exception:
         return HealthResponse(status="degraded", collection_count=0)

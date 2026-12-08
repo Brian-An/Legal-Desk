@@ -26,14 +26,27 @@ class Settings(BaseSettings):
     # Data Source
     RAW_DATA_DIR: str = "./data"
 
-    # ChromaDB
-    CHROMA_DB_DIR: str = "./chroma_db"
+    # Index: sync state, archived source files, and published releases.
+    INDEX_DIR: str = "./index"
     CHROMA_COLLECTION_NAME: str = "wisconsin_legal_corpus"
+    # The active release and the most recent others stay on disk for rollback.
+    INDEX_RELEASES_TO_KEEP: int = Field(default=3, ge=2)
 
     # Ingestion
     EMBEDDING_BATCH_SIZE: int = 100
     CHUNK_TARGET_TOKENS: int = 1000
     CHUNK_OVERLAP_FRACTION: float = 0.15
+
+    # Sync downloads
+    SYNC_USER_AGENT: str = "LegalDeskSync/1.0"
+    # Minimum seconds between requests to the same host.
+    SYNC_REQUEST_INTERVAL_SECONDS: float = Field(default=1.0, ge=0)
+    SYNC_MAX_ATTEMPTS: int = Field(default=4, ge=1)
+    # First retry delay; each later retry doubles it.
+    SYNC_RETRY_BACKOFF_SECONDS: float = Field(default=2.0, ge=0)
+    # A Retry-After longer than this fails the request instead of waiting.
+    SYNC_MAX_RETRY_AFTER_SECONDS: float = Field(default=300.0, ge=0)
+    SYNC_TIMEOUT_SECONDS: float = Field(default=60.0, gt=0)
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 

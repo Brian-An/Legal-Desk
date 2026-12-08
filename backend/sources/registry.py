@@ -6,6 +6,7 @@ from pathlib import Path
 
 from backend.sources.models import SourceDocument, SourceRegistry
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY_PATH = Path(__file__).with_name("registry.json")
 
 _HASH_CHUNK_BYTES = 1 << 20

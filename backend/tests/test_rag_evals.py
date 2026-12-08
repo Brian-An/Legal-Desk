@@ -24,19 +24,27 @@ from backend.generation.formatter import (
 )
 from backend.generation.llm import generate_response
 from backend.generation.prompt import build_prompt, get_system_prompt
+from backend.index.releases import get_index_store
 from backend.retrieval.context import build_context_window
 from backend.retrieval.hybrid_search import execute_hybrid_search
 from backend.retrieval.query_expand import enhance_query
 from backend.retrieval.relevnace_boost import apply_relevance_boost
 
 # ---------------------------------------------------------------------------
-# Skip entire module if OPENAI_API_KEY is not configured (needed for embeddings)
+# Skip entire module without OPENAI_API_KEY (needed for embeddings) or a
+# published index to search
 # ---------------------------------------------------------------------------
 
-pytestmark = pytest.mark.skipif(
-    not settings.OPENAI_API_KEY,
-    reason="OPENAI_API_KEY required for real-data RAG evaluations",
-)
+pytestmark = [
+    pytest.mark.skipif(
+        not settings.OPENAI_API_KEY,
+        reason="OPENAI_API_KEY required for real-data RAG evaluations",
+    ),
+    pytest.mark.skipif(
+        get_index_store().active_id() is None,
+        reason="no index release is published; run `python -m backend.ingestion.sync`",
+    ),
+]
 
 # ---------------------------------------------------------------------------
 # Golden evaluation dataset — real queries against ingested Wisconsin corpus

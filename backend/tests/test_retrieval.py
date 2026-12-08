@@ -104,18 +104,14 @@ class TestRelevanceBoost:
 # ---------------------------------------------------------------------------
 
 class TestHybridSearch:
-    @patch("backend.retrieval.hybrid_search.get_chroma_client")
-    @patch("backend.retrieval.hybrid_search.get_or_create_collection")
+    @patch("backend.retrieval.hybrid_search.open_active_index")
     @patch("backend.retrieval.hybrid_search.generate_embeddings")
     @patch("backend.retrieval.hybrid_search._get_bm25_index")
-    def test_returns_fused_results(
-        self, mock_bm25, mock_embed, mock_collection_fn, mock_client
-    ):
+    def test_returns_fused_results(self, mock_bm25, mock_embed, mock_open_index):
         from backend.retrieval.hybrid_search import execute_hybrid_search
 
         # Setup mocks
-        mock_collection = MagicMock()
-        mock_collection_fn.return_value = mock_collection
+        mock_collection = mock_open_index.return_value.collection
         mock_embed.return_value = [[0.1] * 1536]
 
         mock_collection.query.return_value = {
@@ -153,17 +149,13 @@ class TestHybridSearch:
         if len(results) >= 2:
             assert results[0]["id"] == "id1"
 
-    @patch("backend.retrieval.hybrid_search.get_chroma_client")
-    @patch("backend.retrieval.hybrid_search.get_or_create_collection")
+    @patch("backend.retrieval.hybrid_search.open_active_index")
     @patch("backend.retrieval.hybrid_search.generate_embeddings")
     @patch("backend.retrieval.hybrid_search._get_bm25_index")
-    def test_rrf_scores_are_positive(
-        self, mock_bm25, mock_embed, mock_collection_fn, mock_client
-    ):
+    def test_rrf_scores_are_positive(self, mock_bm25, mock_embed, mock_open_index):
         from backend.retrieval.hybrid_search import execute_hybrid_search
 
-        mock_collection = MagicMock()
-        mock_collection_fn.return_value = mock_collection
+        mock_collection = mock_open_index.return_value.collection
         mock_embed.return_value = [[0.1] * 1536]
 
         mock_collection.query.return_value = {

@@ -1,14 +1,14 @@
 """Cross-reference detection and citation chain following.
 
 Detects statute and chapter references in chunk text (e.g. "see also
-§ 940.01") and fetches the cited chunks from ChromaDB.
+§ 940.01") and fetches the cited chunks from the active index release.
 """
 
 import logging
 import re
 from typing import Optional
 
-from backend.ingestion.ingest import get_chroma_client, get_or_create_collection
+from backend.index.releases import open_active_index
 
 logger = logging.getLogger(__name__)
 
@@ -66,8 +66,7 @@ def fetch_cross_referenced_chunks(
         return []
 
     if collection is None:
-        client = get_chroma_client()
-        collection = get_or_create_collection(client)
+        collection = open_active_index().collection
 
     results: list[dict] = []
     seen_ids: set[str] = set()

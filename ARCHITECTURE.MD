@@ -18,7 +18,7 @@
 
 This system is a Retrieval-Augmented Generation (RAG) application purpose-built for Wisconsin law enforcement officers. It allows officers to query state statutes, case law, and department policies through a conversational chat interface. The backend is a FastAPI service backed by ChromaDB (vector store) and OpenAI (embeddings + LLM), served to a Next.js frontend.
 
-The architecture follows three clearly separated stages: **Ingestion** (offline, one-time), **Retrieval** (per-query), and **Generation** (per-query).
+The architecture follows three clearly separated stages: **Ingestion** (offline, incremental), **Retrieval** (per-query), and **Generation** (per-query).
 
 ---
 
@@ -30,15 +30,16 @@ The architecture follows three clearly separated stages: **Ingestion** (offline,
 flowchart TB
     subgraph INGESTION ["① Ingestion (Offline)"]
         direction TB
+        SYNC["sync<br/><i>Registered sources · Rate-limited conditional downloads<br/>SHA-256 archive</i>"]
         PDF["PDF / DOCX / HTML<br/>Documents"]
         PARSE["parse_file()<br/><i>pdfplumber · python-docx · BeautifulSoup</i>"]
         NORM["normalize_text()<br/><i>Strip headers/footers · Collapse whitespace</i>"]
         CHUNK["chunk_document()<br/><i>Doc-type-aware hierarchical chunking</i>"]
         META["extract_metadata()<br/><i>Statute numbers · Case citations · Jurisdiction</i>"]
-        EMBED["generate_embeddings()<br/><i>OpenAI text-embedding-3-small</i>"]
-        UPSERT["batch_upsert()<br/><i>ChromaDB persistent store</i>"]
+        EMBED["CachedEmbedder<br/><i>OpenAI text-embedding-3-small<br/>Reused by text hash + model</i>"]
+        UPSERT["Index release<br/><i>Vector + keyword indexes staged together<br/>Validated, then activated</i>"]
 
-        PDF --> PARSE --> NORM --> CHUNK --> META --> EMBED --> UPSERT
+        SYNC --> PDF --> PARSE --> NORM --> CHUNK --> META --> EMBED --> UPSERT
     end
 
     subgraph RETRIEVAL ["② Retrieval (Per-Query)"]
@@ -70,7 +71,7 @@ flowchart TB
         PANEL["SourcePanel<br/><i>Full source detail view</i>"]
     end
 
-    UPSERT -.->|"ChromaDB<br/>Vector Store"| HYBRID
+    UPSERT -.->|"Active release<br/>ChromaDB + BM25 corpus"| HYBRID
     CTX --> PROMPT
     FORMAT -->|"JSON Response"| UI
     UI --> CITE --> PANEL
@@ -144,7 +145,7 @@ flowchart LR
 
 ### Stage 1 — Ingestion (`backend/ingestion/`)
 
-Ingestion is a one-time offline process that transforms raw legal documents into searchable vector embeddings.
+Ingestion is an offline, incremental sync (`python -m backend.ingestion.sync`) that turns registered sources into a validated index release. Downloads are rate-limited per host, retried, and conditional where the publisher sends validators; originals are archived by SHA-256. Files already extracted and text already embedded are reused, so an unchanged run makes no embedding calls. Each run stages the vector and keyword indexes together, checks counts, citation links, covered units, and that no source or provision silently disappeared, and only then replaces the small `ACTIVE.json` pointer the app reads. The previous releases stay on disk for `sync rollback`.
 
 | Step          | Module          | Function             | Description                                                                                                                                                                                                                                                                                                                                                   |
 | ------------- | --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -152,7 +153,9 @@ Ingestion is a one-time offline process that transforms raw legal documents into
 | Normalize     | `normalizer.py` | `normalize_text()`   | Two-stage pipeline: `strip_headers_footers()` removes page numbers, copyright lines, and date headers via regex patterns; `normalize_whitespace()` collapses excessive spacing. Preserves all legal markers (Chapter, §, Section).                                                                                                                            |
 | Chunk         | `chunking.py`   | `chunk_document()`   | **Document-type-aware hierarchical chunking** with three configs (`STATUTE_CONFIG`, `CASE_LAW_CONFIG`, `TRAINING_CONFIG`). Detects hierarchy via regex patterns, builds context breadcrumbs (e.g. `Chapter 943 > § 940.01 > (2) > (a)`), splits at legal boundaries with ~1 000-token targets and 15% overlap. Token counting via **tiktoken** `cl100k_base`. |
 | Metadata      | `metadata.py`   | `extract_metadata()` | Extracts statute numbers (`§ X.XX`), case citations (`2023 WI App X`), chapter numbers; infers source type and jurisdiction; generates **deterministic doc IDs** via SHA-256 for idempotent re-ingestion.                                                                                                                                                     |
-| Embed & Store | `ingest.py`     | `run_ingestion()`    | Generates embeddings via OpenAI (`text-embedding-3-small`), batched upserts to ChromaDB (default batch size 100). Embedding text = `context_header + content` for richer semantic signal.                                                                                                                                                                     |
+| Extract       | `extract.py`    | `extract_document()` | Records each file as a `ProvisionRevision` (one per file until a publisher adapter supplies sections) and carries `provision_id`, `revision_id`, `source_id`, `jurisdiction_code`, and effective dates into every chunk's metadata. |
+| Embed         | `embeddings.py` | `CachedEmbedder`     | Embeds only chunk text whose hash is not cached for the configured model (`text-embedding-3-small`, batch size 100). Embedding text = `context_header + content`. Each batch is saved as it finishes, so a failed run resumes. |
+| Publish       | `sync.py`, `index/releases.py`, `index/validate.py` | `Syncer.run()` | Stages ChromaDB and the BM25 corpus as one release, validates it against the active release and the registry, and activates it atomically. A changed file keeps its earlier copy as a superseded document. |
 
 ### Stage 2 — Retrieval (`backend/retrieval/`)
 
@@ -203,7 +206,7 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 
 **Decision**: Use ChromaDB with persistent local storage and cosine distance metric.
 
-**Rationale**: ChromaDB requires zero external infrastructure, no separate database server, no cloud service dependency. For an internal law enforcement tool that may run on-premises in a secure environment, this is critical. The persistent client stores data to disk at `chroma_db/`, surviving restarts. Cosine distance is the standard similarity metric for normalized embeddings and aligns well with OpenAI's `text-embedding-3-small` output.
+**Rationale**: ChromaDB requires zero external infrastructure, no separate database server, no cloud service dependency. For an internal law enforcement tool that may run on-premises in a secure environment, this is critical. Each index release keeps its own persistent ChromaDB store under `index/releases/`, surviving restarts. Cosine distance is the standard similarity metric for normalized embeddings and aligns well with OpenAI's `text-embedding-3-small` output.
 
 **Trade-off**: ChromaDB scales to ~1M vectors on a single node. For a Wisconsin statute/case law corpus (hundreds to low thousands of chunks), this provides ample headroom. If the corpus grew to millions of documents, we'd migrate to a managed solution (Pinecone, Weaviate, etc.) without changing the retrieval interface.
 
