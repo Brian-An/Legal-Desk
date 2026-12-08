@@ -1,0 +1,22 @@
+backend/tests/test_rag_evals.py
+  s_bc5c78cab85c5b::t_9642ccb3833e70 22
+  s_bc5c78cab85c5b::t_92bcda9f097060 247-251,276-278
+.gitignore
+  s_bc5c78cab85c5b::t_7d9ead0dcd95c6 99-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9bcaf0ff93451ec4aa44130228bdaaf857d5a774",
+  "prompts": {},
+  "sessions": {
+    "s_bc5c78cab85c5b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "54db7b49-7c76-43de-bc66-598e8140067d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
