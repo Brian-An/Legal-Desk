@@ -87,6 +87,8 @@ Thumbs.db
 # Misc
 # ========================
 *.pem
+# Public CA intermediates the sync trusts, never keys.
+!backend/ingestion/certs/*.pem
 *.log
 .vercel
 
