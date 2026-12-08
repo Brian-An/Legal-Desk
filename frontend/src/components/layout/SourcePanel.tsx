@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BookOpen, ExternalLink, FileText, X } from "lucide-react";
+import { BookOpen, FileText, X } from "lucide-react";
 import { useUIStore } from "@/store/uiStore";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { highlightKeywords } from "@/lib/highlight";
 import { getSourceTitle, getSourceType } from "@/lib/sourceTypes";
 import type { SourceInfo } from "@/lib/types";
+import { PublisherLink } from "@/components/chat/PublisherLink";
 import { OverlayDialog } from "./OverlayDialog";
 
 export function SourcePanel() {
@@ -93,12 +94,7 @@ function SourceContent({ source, query, quote, onClose }: SourceContentProps) {
         <div className="source-type"><Icon size={16} aria-hidden="true" /> {label}</div>
         <h3>{getSourceTitle(source)}</h3>
         {source.context_header && <p className="source-section">{source.context_header}</p>}
-        {source.publisher_url && (
-          <a className="publisher-link" href={source.publisher_url} target="_blank" rel="noopener noreferrer">
-            Official text <ExternalLink size={14} aria-hidden="true" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        )}
+        {source.publisher_url && <PublisherLink href={source.publisher_url} />}
         {pageRange && <p className="source-section">{pageRange}</p>}
         {quote && quoteOffset >= 0 ? (
           <section className="source-excerpt">
