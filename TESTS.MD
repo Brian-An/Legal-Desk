@@ -14,22 +14,23 @@
 
 ## Testing Overview
 
-The test suite has **10 test files** with **284 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **11 test files** with **338 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
-| API | `test_api.py` | 9 | Endpoint validation with fully mocked pipeline |
+| API | `test_api.py` | 10 | Endpoint validation with fully mocked pipeline |
 | Ingestion | `test_ingestion.py` | 35 | Normalizer, metadata extraction, chunking |
 | Retrieval | `test_retrieval.py` | 16 | Query expansion, relevance boost, hybrid search |
-| Cross-References | `test_cross_ref.py` | 16 | Cross-reference detection, context window assembly |
+| Cross-References | `test_cross_ref.py` | 18 | Cross-reference detection, context window assembly |
+| Scope | `test_scope.py` | 49 | Jurisdiction, agency, and as-of filtering on every retrieval path; scope resolution |
 | LLM | `test_llm.py` | 3 | Completion parameters and token-limit handling |
 | Citations | `test_cited_response.py` | 2 | Excerpt validation and insufficient evidence |
-| Sources | `test_sources.py` | 46 | Source registry, duplicate files, revision IDs, as-of resolution |
+| Sources | `test_sources.py` | 48 | Source registry, duplicate files, revision IDs, as-of resolution |
 | Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
-**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_sources.py`, `test_benchmark.py`, `test_sync.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is either mocked or a temporary local index. These validate correctness of individual pipeline stages.
+**Unit tests** (`test_api.py`, `test_ingestion.py`, `test_retrieval.py`, `test_cross_ref.py`, `test_scope.py`, `test_sources.py`, `test_benchmark.py`, `test_sync.py`) run without external dependencies — OpenAI is mocked, and ChromaDB is mocked, runs in memory, or is a temporary local index. These validate correctness of individual pipeline stages.
 
 **End-to-end evaluation** (`test_rag_evals.py`) runs real queries through the full pipeline against the active index release using OpenAI embeddings and generation. Requires `OPENAI_API_KEY` and a release published with `python -m backend.ingestion.sync`; skipped automatically when either is missing.
 
@@ -38,7 +39,7 @@ The test suite has **10 test files** with **284 test cases** covering unit tests
 ## Running Tests
 
 ```bash
-# All tests (284 test cases)
+# All tests (338 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -318,8 +319,9 @@ The benchmark in `backend/benchmark/` instead requires the exact provision, from
   Each label names the citation, its provision ID from the source contract, the pinpoint, the exact corpus document, and verbatim quotes of the pinpoint passage.
   Questions about past law carry an `as_of` date and cite the edition in force then.
 - **Metrics**: exact-provision recall@5, MRR, wrong-jurisdiction and wrong-version hits in the top 5, the share of required exceptions in the assembled context window, and the share of labeled provisions the chunker keeps intact in a single chunk.
-- **Isolation**: The run uses the production parser, chunker, hybrid search, relevance boost, and context assembly, but indexes into `.benchmark_cache/` instead of the app's collection.
-  The index is keyed by chunk contents and embedding model, so a chunker change re-embeds and an unchanged one reuses its embeddings.
+- **Isolation**: The run uses the production parser, chunker, scope resolution, hybrid search, relevance boost, and context assembly, but indexes into `.benchmark_cache/` instead of the app's collection.
+  The index is keyed by chunk contents, chunk metadata, and embedding model, so a chunker or scope change re-embeds and an unchanged one reuses its embeddings.
+- **Scope**: Each question's jurisdiction and date are resolved from its text, as the API does, and `test_scope.py` checks that the resolver agrees with every question's `jurisdiction` and `as_of` labels.
 
 ### Baseline (existing chunker)
 
@@ -336,6 +338,24 @@ Every labeled provision survives chunking intact, so the misses come from rankin
 Exact lookups (42.9% recall) and amended provisions (33.3%) are weakest.
 Same-topic questions about Minnesota and Iowa fill most of their top 5 with Wisconsin chunks.
 See `backend/benchmark/results/baseline.md` for per-question results and the top 5 for each miss.
+
+### Jurisdiction and effective-date scoping
+
+| Metric | Baseline | Scoped |
+| --- | --- | --- |
+| Exact-provision recall@5 | 60.6% | 69.7% |
+| MRR (first exact provision, top 20) | 0.414 | 0.464 |
+| Wrong-jurisdiction hits in top 5 | 45 (23.7% of slots) | 0 |
+| Wrong-version hits in top 5 | 15 (7.9% of slots) | 0 |
+| Required exceptions in context | 66.7% | 66.7% |
+| LOW_CONFIDENCE rate | 2.6% | 10.5% |
+
+Retrieval filters every search to the question's state and date before ranking, so Minnesota and Iowa questions reach 100% recall and no superseded edition reaches a current answer.
+The two "As of June 2023" questions retrieve nothing.
+The corpus manifest records no effective dates for the 2021-22 edition of ch. 940, so the index cannot establish that it was in force on that date, and the API says so instead of answering from an undated edition.
+Recording reviewed effective dates for that edition would let both questions retrieve it.
+The higher LOW_CONFIDENCE rate comes from those abstentions and from unanswerable questions that now retrieve nothing.
+See `backend/benchmark/results/jurisdiction-scope.md` for per-question results.
 
 ## Interpretation Guide
 

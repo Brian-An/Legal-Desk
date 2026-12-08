@@ -9,6 +9,7 @@ whose text is unchanged reuse their cached embeddings either way.
 """
 
 import hashlib
+import json
 import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -22,11 +23,11 @@ from backend.index.validate import ReleaseValidationError, validate_release
 from backend.ingestion.chunking import Chunk, chunk_document
 from backend.ingestion.embeddings import CachedEmbedder
 from backend.ingestion.extract import embedding_text
-from backend.ingestion.metadata import extract_metadata
+from backend.ingestion.metadata import DocumentScope, extract_metadata
 from backend.ingestion.normalizer import normalize_text
 from backend.ingestion.parser import parse_file
 from backend.ingestion.state import SyncState
-from backend.retrieval.hybrid_search import invalidate_bm25_cache
+from backend.retrieval.hybrid_search import invalidate_corpus_cache
 from backend.sources.models import hash_text
 
 logger = logging.getLogger(__name__)
@@ -53,11 +54,14 @@ def chunk_corpus(corpus: Corpus) -> list[ChunkedDocument]:
         parsed.subfolder = doc.source_type
         normalized = normalize_text(parsed.full_text)
         chunks = chunk_document(parsed, normalized)
+        # The manifest records no effective dates, so they stay unknown and
+        # an as-of question about a superseded edition cannot be established.
+        scope = DocumentScope(jurisdiction=doc.jurisdiction, superseded=doc.superseded_by is not None)
         chunked.append(ChunkedDocument(
             document=doc,
             normalized_text=normalized,
             chunks=chunks,
-            metadata=[extract_metadata(c, parsed) for c in chunks],
+            metadata=[extract_metadata(c, parsed, scope) for c in chunks],
         ))
         logger.info(f"{doc.id}: {len(chunks)} chunks")
     return chunked
@@ -67,7 +71,8 @@ def index_fingerprint(chunked: list[ChunkedDocument]) -> str:
     digest = hashlib.sha256(settings.EMBEDDING_MODEL.encode())
     for item in chunked:
         for chunk, meta in zip(item.chunks, item.metadata):
-            digest.update(meta["doc_id"].encode())
+            # Metadata is part of the key, so a scope change re-indexes.
+            digest.update(json.dumps(meta, sort_keys=True).encode())
             digest.update(embedding_text(chunk).encode())
     return digest.hexdigest()[:16]
 
@@ -109,7 +114,7 @@ def benchmark_index(
     """Point the retrieval stack at an isolated, published benchmark index.
 
     Publishes the corpus on first use for a given fingerprint, then restores
-    the app's index directory and BM25 cache on exit.
+    the app's index directory and corpus snapshot on exit.
     """
     index_dir = cache_dir / index_fingerprint(chunked)
     store = IndexStore(index_dir)
@@ -120,9 +125,9 @@ def benchmark_index(
 
     saved = settings.INDEX_DIR
     settings.INDEX_DIR = str(index_dir)
-    invalidate_bm25_cache()
+    invalidate_corpus_cache()
     try:
         yield index_dir
     finally:
         settings.INDEX_DIR = saved
-        invalidate_bm25_cache()
+        invalidate_corpus_cache()

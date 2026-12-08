@@ -119,7 +119,7 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   │   ├── abbreviations.py     # 35 law enforcement abbreviation mappings
 │   │   └── legal_terms.py       # 34 colloquial-to-legal term mappings
 │   ├── benchmark/               # Exact-citation retrieval benchmark (corpus, labels, runner)
-│   └── tests/                   # 284 test cases (see TESTS.md)
+│   └── tests/                   # 338 test cases (see TESTS.md)
 ├── data/
 │   ├── statute/                 # Wisconsin statute PDFs
 │   ├── case_law/                # Case law PDFs
@@ -368,7 +368,7 @@ Open **http://localhost:3000** in your browser.
 ## Running Tests
 
 ```bash
-# All tests (284 test cases)
+# All tests (338 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)

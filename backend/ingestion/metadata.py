@@ -7,8 +7,12 @@ case citations, and chapter references.
 
 import hashlib
 import re
+from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+from backend.retrieval.scope import date_key, state_code
 
 if TYPE_CHECKING:
     from backend.ingestion.chunking import Chunk
@@ -56,6 +60,28 @@ CASE_CITATION_PATTERN = re.compile(
 
 # Matches: Chapter 943, Chapter 346A
 CHAPTER_PATTERN = re.compile(r"Chapter\s+(\d+[A-Z]?)", re.IGNORECASE)
+
+
+# ---------------------------------------------------------------------------
+# Legal scope of a document
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class DocumentScope:
+    """Where and when a document applies, from its registry entry or manifest.
+
+    Dates the source does not state stay None, as in ``backend.sources.models``.
+    """
+
+    # ISO-style code from the source registry, e.g. "us-wi" or "us-wi-madison".
+    jurisdiction: str
+    # The agency whose own policy the document is; empty for law that binds everyone.
+    agency: str = ""
+    effective_start: date | None = None
+    effective_end: date | None = None
+    # A later indexed edition replaces this document.
+    superseded: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -109,14 +135,20 @@ def extract_chapter_numbers(text: str) -> list[str]:
     return list(dict.fromkeys(matches))
 
 
-def extract_metadata(chunk: "Chunk", parsed_doc: "ParsedDocument") -> dict:
+def extract_metadata(chunk: "Chunk", parsed_doc: "ParsedDocument", scope: DocumentScope) -> dict:
     """Build the complete metadata dictionary for a chunk.
 
     All values are str, int, float, or bool to satisfy ChromaDB constraints.
-    Lists are stored as comma-separated strings.
+    Lists are stored as comma-separated strings, and dates as YYYYMMDD
+    integers with 0 for unknown (see ``backend.retrieval.scope``).
+
+    ``jurisdiction`` is the legacy state/local_department label that the
+    relevance boost and safety flags read; retrieval scoping uses
+    ``jurisdiction_code`` and ``state_code``.
 
     Returns:
-        dict with keys: doc_id, source_type, jurisdiction, superseded,
+        dict with keys: doc_id, source_type, jurisdiction, jurisdiction_code,
+        state_code, agency, effective_start, effective_end, superseded,
         title, source_file, chunk_index, start_page, end_page,
         context_header, statute_numbers, case_citations, chapter_numbers,
         token_count.
@@ -132,7 +164,12 @@ def extract_metadata(chunk: "Chunk", parsed_doc: "ParsedDocument") -> dict:
         "doc_id": generate_doc_id(chunk.text, parsed_doc.file_path, chunk.chunk_index),
         "source_type": infer_source_type(parsed_doc.subfolder),
         "jurisdiction": infer_jurisdiction(chunk.text, parsed_doc.file_name),
-        "superseded": False,
+        "jurisdiction_code": scope.jurisdiction,
+        "state_code": state_code(scope.jurisdiction),
+        "agency": scope.agency,
+        "effective_start": date_key(scope.effective_start),
+        "effective_end": date_key(scope.effective_end),
+        "superseded": scope.superseded,
         "title": title,
         "source_file": parsed_doc.file_path,
         "chunk_index": chunk.chunk_index,

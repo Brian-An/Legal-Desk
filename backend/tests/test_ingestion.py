@@ -1,6 +1,5 @@
 """Tests for the ingestion pipeline modules."""
 
-import pytest
 
 from backend.ingestion.normalizer import normalize_text, strip_headers_footers
 from backend.ingestion.metadata import (

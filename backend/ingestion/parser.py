@@ -7,7 +7,6 @@ in the data directory hierarchy.
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 import pdfplumber
 from bs4 import BeautifulSoup

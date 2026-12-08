@@ -152,7 +152,7 @@ Ingestion is an offline, incremental sync (`python -m backend.ingestion.sync`) t
 | Parse         | `parser.py`     | `parse_file()`       | Dispatches by file extension: **pdfplumber** for PDFs (page-by-page), **python-docx** for DOCX, **BeautifulSoup** for HTML. Produces `ParsedDocument` dataclass with pages, full text, and subfolder classification.                                                                                                                                          |
 | Normalize     | `normalizer.py` | `normalize_text()`   | Two-stage pipeline: `strip_headers_footers()` removes page numbers, copyright lines, and date headers via regex patterns; `normalize_whitespace()` collapses excessive spacing. Preserves all legal markers (Chapter, §, Section).                                                                                                                            |
 | Chunk         | `chunking.py`   | `chunk_document()`   | **Document-type-aware hierarchical chunking** with three configs (`STATUTE_CONFIG`, `CASE_LAW_CONFIG`, `TRAINING_CONFIG`). Detects hierarchy via regex patterns, builds context breadcrumbs (e.g. `Chapter 943 > § 940.01 > (2) > (a)`), splits at legal boundaries with ~1 000-token targets and 15% overlap. Token counting via **tiktoken** `cl100k_base`. |
-| Metadata      | `metadata.py`   | `extract_metadata()` | Extracts statute numbers (`§ X.XX`), case citations (`2023 WI App X`), chapter numbers; infers source type and jurisdiction; generates **deterministic doc IDs** via SHA-256 for idempotent re-ingestion.                                                                                                                                                     |
+| Metadata      | `metadata.py`   | `extract_metadata()` | Extracts statute numbers (`§ X.XX`), case citations (`2023 WI App X`), chapter numbers; infers source type and jurisdiction; writes the jurisdiction, agency, and effective-date scope fields retrieval filters on.                                                                                                                                                     |
 | Extract       | `extract.py`    | `extract_document()` | Records each file as a `ProvisionRevision` (one per file until a publisher adapter supplies sections) and carries `provision_id`, `revision_id`, `source_id`, `jurisdiction_code`, and effective dates into every chunk's metadata. |
 | Embed         | `embeddings.py` | `CachedEmbedder`     | Embeds only chunk text whose hash is not cached for the configured model (`text-embedding-3-small`, batch size 100). Embedding text = `context_header + content`. Each batch is saved as it finishes, so a failed run resumes. |
 | Publish       | `sync.py`, `index/releases.py`, `index/validate.py` | `Syncer.run()` | Stages ChromaDB and the BM25 corpus as one release, validates it against the active release and the registry, and activates it atomically. A changed file keeps its earlier copy as a superseded document. |
@@ -163,9 +163,10 @@ Retrieval runs on every user query and produces a ranked, token-budgeted context
 
 | Step             | Module               | Function                    | Description                                                                                                                                                                                                                              |
 | ---------------- | -------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope Resolution | `scope.py`           | `resolve_scope()`           | Resolves the states (from state names, citation forms such as "Wis. Stat.", or the request's `jurisdiction`), the as-of date (from the request's `as_of` or dates in the query), and the agency. With no state and a multi-state index, the API asks which state applies. Each named state becomes its own scope, so comparisons retrieve each state separately with an equal share of the context budget. |
 | Query Expansion  | `query_expand.py`    | `enhance_query()`           | Expands law enforcement abbreviations (35 mappings in `abbreviations.py`), maps colloquialisms to legal terms (34 mappings in `legal_terms.py`), extracts exact statute numbers and case citations, resolves chapter hints.              |
-| Hybrid Search    | `hybrid_search.py`   | `execute_hybrid_search()`   | Runs **two parallel searches**: semantic (ChromaDB cosine similarity on query embedding) and keyword (**BM25Okapi** on tokenized corpus). Results merged via **Reciprocal Rank Fusion** (k=60).                                          |
-| Relevance Boost  | `relevnace_boost.py` | `apply_relevance_boost()`   | Applies multiplicative score adjustments: superseded documents dropped (×0.0), policy queries with local department sources boosted (×1.5), state jurisdiction (×1.2), exact statute match (×1.3), chapter hint match (×1.15).           |
+| Hybrid Search    | `hybrid_search.py`   | `execute_hybrid_search()`   | Runs **two parallel searches** within one scope: semantic (ChromaDB cosine similarity with the scope's `where` filter) and keyword (**BM25Okapi** ranked over in-scope chunks only). Results merged via **Reciprocal Rank Fusion** (k=60). |
+| Relevance Boost  | `relevnace_boost.py` | `apply_relevance_boost()`   | Applies multiplicative score adjustments: policy queries with local department sources boosted (×1.5), state jurisdiction (×1.2), exact statute match (×1.3), chapter hint match (×1.15).           |
 | Cross-References | `cross_ref.py`       | `detect_cross_references()` | Parses cross-reference language ("see also §", "pursuant to §", "§ X applies", "Chapter X") to extract cited statute/chapter numbers.                                                                                                    |
 | Context Assembly | `context.py`         | `build_context_window()`    | Iterates ranked chunks within a **4 000-token budget**, appending each chunk and following its cross-references if budget permits. Deduplicates chunks by ID. Returns assembled context text, source list, and cross-reference tracking. |
 
@@ -226,11 +227,11 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 
 **Context breadcrumbs** (e.g. `Chapter 943 > § 943.20 > (1) > (a)`) are prepended to each chunk's embedding text, giving the vector a richer semantic signal that captures hierarchy position.
 
-### 4. Deterministic Document IDs via SHA-256
+### 4. Content-Addressed IDs
 
-**Decision**: Generate chunk IDs as `SHA-256(source_file + chunk_index + first_200_chars)`, truncated to 32 hex characters.
+**Decision**: Identify archived files by the SHA-256 of their bytes, revisions by their provision ID plus the hash of their normalized text, and chunks as `<revision_id>#<n>`.
 
-**Rationale**: Makes re-ingestion **idempotent**. Running the ingestion pipeline twice on the same documents produces the same IDs, so ChromaDB upserts overwrite rather than duplicate. This is essential for a system where statutes may be periodically re-parsed after PDF updates.
+**Rationale**: Makes syncing **idempotent**. The same file or text always produces the same IDs, so an unchanged sync reproduces the active release exactly and is skipped, and identical text from two editions is indexed once. This is essential for a system where statutes are periodically re-downloaded after publisher updates.
 
 ### 5. Token-Budgeted Context Window with Cross-Reference Following
 
@@ -316,11 +317,11 @@ All API endpoints are `async def`. CPU-bound pipeline stages (query expansion, r
 
 #### BM25 Index Caching
 
-The BM25 index is created one time from all the documents in ChromaDB and then reused. When documents are added or updated, `invalidate_bm25_cache()` clears the old index so it can be rebuilt. This saves a lot of work because rebuilding the BM25 index means processing every document, which gets slower as the dataset grows.
+The BM25 index is built once from the active release's keyword corpus and then reused. The cache is keyed by release ID, so publishing or rolling back a release rebuilds it on the next query. This saves a lot of work because rebuilding the BM25 index means processing every document, which gets slower as the dataset grows.
 
-#### Batch Embedding Upserts
+#### Cached, Batched Embeddings
 
-Ingestion batches embedding requests and ChromaDB upserts in groups of `EMBEDDING_BATCH_SIZE` (default 100). This minimizes OpenAI API round-trips and ChromaDB write transactions.
+Sync embeds only chunk text missing from its embedding cache, in groups of `EMBEDDING_BATCH_SIZE` (default 100), and saves each batch as it finishes. An unchanged sync makes no embedding calls, and a failed one resumes without repeating finished batches.
 
 #### Token Budget Controls
 
@@ -473,13 +474,28 @@ confidence = base + topic_relevance + rrf_strength + score_variance + source_div
 
 Final score clamped to [0.0, 1.0], rounded to 3 decimal places. `LOW_CONFIDENCE` flag triggers when confidence < 0.6.
 
+### Jurisdiction and Effective-Date Scope
+
+Every chunk carries `state_code`, `jurisdiction_code`, `agency`, `effective_start`, `effective_end` (YYYYMMDD integers, 0 for unknown), and `superseded`, taken from its source registry entry at ingestion.
+Ingestion refuses a file outside every registered `local_path`, since an unscoped chunk would surface in every state's answers.
+`RetrievalScope.matches()` and `RetrievalScope.chroma_where()` express one rule for vector search, BM25, and cross-references:
+
+| Query | Kept |
+| --- | --- |
+| Current (default) | The scoped state; not superseded; effective start unknown or on or before today; no recorded end on or before today |
+| Future date | As current, with the future date in place of today, so text taking effect by then is included |
+| Past date | The scoped state; recorded start on or before the date; recorded end after it, or no end and not superseded |
+| Any | Agency documents only for the request's `agency` |
+
+A past-date query keeps only chunks whose recorded dates cover the date.
+When none do, the API reports that the indexed sources cannot establish the version in force, rather than answering from an undated edition.
+
 ### Relevance Boost Multipliers
 
 After RRF fusion, `relevnace_boost.py` applies multiplicative score adjustments. Multipliers stack:
 
 | Condition                                      | Multiplier | Rationale                                                           |
 | ---------------------------------------------- | ---------- | ------------------------------------------------------------------- |
-| `superseded == True`                           | ×0.0       | Hard drop — outdated statute versions are removed entirely          |
 | Policy query + `local_department` jurisdiction | ×1.5       | Department-specific policies are most relevant for policy questions |
 | `state` jurisdiction                           | ×1.2       | State-level sources are generally authoritative                     |
 | Exact statute number match                     | ×1.3       | Precise statute reference in query matches chunk metadata           |
@@ -493,7 +509,7 @@ The context window builder (`context.py`) automatically follows citation chains 
 
 1. For each chunk added to the context (in rank order):
    - Scan text for cross-reference patterns: `"see also § X"`, `"pursuant to § X"`, `"§ X applies"`, `"Chapter N"`
-   - For each detected reference, query ChromaDB for chunks matching the cited statute/chapter
+   - For each detected reference, find in-scope chunks carrying the cited statute/chapter in the in-memory corpus snapshot, preferring chunks whose header names the section, so a reference never resolves to another state's section with the same number or to a superseded edition
    - Add cited chunks to the context if they fit within the remaining token budget
 2. Deduplication by chunk ID prevents the same chunk from appearing twice
 3. The algorithm is greedy — if one cited chunk exceeds the budget, it skips to the next rather than terminating
@@ -504,9 +520,9 @@ This enriches context with related statutes that the user didn't explicitly ask 
 
 The BM25 keyword index in `hybrid_search.py` follows a lazy-initialization pattern:
 
-1. **First query**: `_build_bm25_index()` fetches all documents from ChromaDB, tokenizes them with whitespace splitting, and builds a `BM25Okapi` instance. Cached in module-level globals.
+1. **First query**: `get_corpus_snapshot()` reads the active release's `keyword.jsonl`, tokenizes it with whitespace splitting, and builds a `BM25Okapi` instance. Cached in a module-level global with the release ID.
 2. **Subsequent queries**: Reuse the cached index (O(1) lookup vs O(n) rebuild).
-3. **After re-ingestion**: Call `invalidate_bm25_cache()` to clear the globals, forcing a rebuild on the next query.
+3. **After a publish or rollback**: The active release ID changes, so the next query rebuilds the snapshot from the new release.
 4. **Thread safety**: The GIL protects the global variable writes. Read-after-write is safe for concurrent async handlers.
 
 ---

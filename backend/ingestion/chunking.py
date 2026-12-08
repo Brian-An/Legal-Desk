@@ -12,7 +12,7 @@ hierarchical context breadcrumbs to each chunk.
 import bisect
 import logging
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 from backend.config import settings

@@ -14,9 +14,14 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict
 
 from backend.ingestion.chunking import Chunk, chunk_document
-from backend.ingestion.metadata import extract_metadata, infer_source_type
+from backend.ingestion.metadata import (
+    DocumentScope,
+    extract_metadata,
+    infer_source_type,
+)
 from backend.ingestion.normalizer import normalize_text
 from backend.ingestion.parser import parse_file
+from backend.retrieval.scope import date_key, state_code
 from backend.sources.models import (
     Collection,
     ProvisionRevision,
@@ -87,23 +92,30 @@ def chunk_metadata(
     chunk_id: str,
     base: dict[str, MetadataValue],
 ) -> dict[str, MetadataValue]:
-    """Index metadata for a chunk: ``base`` plus its source and revision facts."""
+    """Index metadata for a chunk: ``base`` plus its source, scope, and revision facts.
+
+    Scope fields follow ``backend.retrieval.scope``: dates are YYYYMMDD
+    integers with 0 for unknown, and ``superseded`` defaults to False until
+    the sync marks an earlier copy of a changed file.
+    """
     return {
+        "superseded": False,
         **base,
         "doc_id": chunk_id,
         "source_file": display_location(location),
         "source_id": entry.source_id,
         "jurisdiction_code": entry.jurisdiction,
+        "state_code": state_code(entry.jurisdiction),
+        "agency": entry.agency or "",
         "collection": entry.collection.value,
         "provision_id": revision.provision_id,
         "revision_id": revision.revision_id,
         "canonical_citation": revision.canonical_citation,
         "publisher_url": str(revision.publisher_url) if revision.publisher_url else "",
         "source_sha256": revision.source_sha256,
-        # Index metadata cannot hold None, so unknown dates are empty strings.
-        "publication_date": revision.publication_date.isoformat() if revision.publication_date else "",
-        "effective_start": revision.effective_start.isoformat() if revision.effective_start else "",
-        "effective_end": revision.effective_end.isoformat() if revision.effective_end else "",
+        "publication_date": date_key(revision.publication_date),
+        "effective_start": date_key(revision.effective_start),
+        "effective_end": date_key(revision.effective_end),
     }
 
 
@@ -130,11 +142,12 @@ def extract_document(
         publisher_url=location.url,
         source_sha256=document.sha256,
     )
+    scope = DocumentScope(jurisdiction=entry.jurisdiction, agency=entry.agency or "")
     source_type = infer_source_type(parsed.subfolder)
     indexed = []
     for ordinal, chunk in enumerate(chunks):
         chunk_id = f"{revision.revision_id}#{ordinal}"
-        base = extract_metadata(chunk, parsed)
+        base = extract_metadata(chunk, parsed, scope)
         base["source_type"] = source_type
         indexed.append(IndexedChunk(
             id=chunk_id,

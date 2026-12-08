@@ -1,7 +1,8 @@
 """Domain-specific relevance boosting for search results.
 
 Applies metadata-driven score multipliers after RRF fusion to promote
-relevant results and drop superseded documents.
+relevant results. Which editions are eligible is decided earlier, by the
+retrieval scope, so a historical query can still rank a superseded edition.
 """
 
 import logging
@@ -16,7 +17,6 @@ def apply_relevance_boost(
     """Apply domain-specific relevance multipliers to fused search results.
 
     Multipliers (applied multiplicatively):
-        - superseded == True  -> score * 0.0  (dropped entirely)
         - query contains "policy" AND jurisdiction == "local_department" -> 1.5x
         - jurisdiction == "state" -> 1.2x
         - exact statute number match in exact_keywords -> 1.3x
@@ -27,8 +27,8 @@ def apply_relevance_boost(
         enhanced_query: Output of enhance_query().
 
     Returns:
-        List re-sorted by boosted_score descending, with superseded
-        results removed. Each dict gains a ``boosted_score`` key.
+        List re-sorted by boosted_score descending. Each dict gains a
+        ``boosted_score`` key.
     """
     query_lower = enhanced_query["original"].lower()
     exact_keywords = set(enhanced_query.get("exact_keywords", []))
@@ -40,12 +40,6 @@ def apply_relevance_boost(
     for result in ranked_results:
         meta = result.get("metadata", {})
         score = result.get("rrf_score", 0.0)
-
-        # Drop superseded documents
-        superseded = meta.get("superseded", False)
-        if superseded is True or superseded == "True":
-            logger.debug(f"Dropping superseded document: {result['id']}")
-            continue
 
         multiplier = 1.0
 

@@ -14,7 +14,7 @@ import json
 import logging
 import sys
 from dataclasses import asdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from backend.benchmark.corpus import (
@@ -46,10 +46,8 @@ from backend.benchmark.metrics import (
 )
 from backend.config import settings
 from backend.generation.formatter import compute_response_metadata
-from backend.retrieval.context import build_context_window
-from backend.retrieval.hybrid_search import execute_hybrid_search
-from backend.retrieval.query_expand import enhance_query
-from backend.retrieval.relevnace_boost import apply_relevance_boost
+from backend.retrieval.pipeline import retrieve
+from backend.retrieval.scope import resolve_scope
 
 logger = logging.getLogger(__name__)
 
@@ -71,11 +69,18 @@ def _run_question(
     corpus: Corpus,
     source_ids: dict[str, str],
     k: int,
+    today: date,
 ) -> QuestionResult:
-    enhanced = enhance_query(question.question)
-    boosted = apply_relevance_boost(execute_hybrid_search(enhanced), enhanced)
-    context = build_context_window(boosted)
-    metadata = compute_response_metadata(boosted, "", enhanced)
+    # Scope comes from the question text, as in the API; the resolver is
+    # tested to agree with each question's jurisdiction and as_of labels.
+    resolution = resolve_scope(
+        question.question,
+        indexed_jurisdictions={doc.jurisdiction for doc in corpus.documents},
+        today=today,
+    )
+    retrieval = retrieve(question.question, resolution.scopes)
+    boosted = retrieval.ranked
+    metadata = compute_response_metadata(boosted, "", retrieval.enhanced)
 
     ranked = [
         RetrievedChunk(
@@ -91,7 +96,7 @@ def _run_question(
             text=s["document"],
             header=s["context_header"],
         )
-        for s in context["sources"]
+        for s in retrieval.passages
     ]
     return evaluate_question(
         question,
@@ -127,7 +132,8 @@ def run_benchmark(
 
     source_ids = source_file_to_document_id(corpus)
     with benchmark_index(chunked, cache_dir):
-        results = [_run_question(q, corpus, source_ids, k) for q in questions]
+        today = date.today()
+        results = [_run_question(q, corpus, source_ids, k, today) for q in questions]
 
     return {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),

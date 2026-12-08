@@ -170,12 +170,16 @@ class IndexStore:
         client = _chroma_client(self.release_dir(release_id) / CHROMA_DIR)
         return client.get_collection(manifest.collection_name)
 
-    def open_active(self) -> ActiveIndex:
+    def require_active_id(self) -> str:
         release_id = self.active_id()
         if release_id is None:
             raise IndexNotPublishedError(
                 f"no index release is active in {self.root}; run `python -m backend.ingestion.sync`"
             )
+        return release_id
+
+    def open_active(self) -> ActiveIndex:
+        release_id = self.require_active_id()
         return ActiveIndex(release_id=release_id, collection=self.open_collection(release_id))
 
     def history(self) -> list[dict[str, str]]:

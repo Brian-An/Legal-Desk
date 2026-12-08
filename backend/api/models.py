@@ -1,11 +1,24 @@
 """Pydantic request/response models for the API layer."""
 
+from datetime import date
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from backend.sources.models import JurisdictionCode, Slug
 
-class ChatRequest(BaseModel):
+
+class ScopeFields(BaseModel):
+    """The legal scope a client can set. A state named in the query wins over ``jurisdiction``."""
+
+    jurisdiction: Optional[JurisdictionCode] = Field(
+        None, description='Default jurisdiction code, e.g. "us-wi", when the query names no state',
+    )
+    as_of: Optional[date] = Field(None, description="Answer with the law in force on this date")
+    agency: Optional[Slug] = Field(None, description="The agency whose own policies apply")
+
+
+class ChatRequest(ScopeFields):
     """Request body for the /chat endpoint."""
 
     query: str = Field(..., min_length=1, max_length=2000, description="The user's question")
@@ -58,6 +71,19 @@ class AnswerParagraph(BaseModel):
     citations: list[PassageCitation]
 
 
+class ScopeInfo(BaseModel):
+    """The scope an answer was retrieved in, or the choice the user must make."""
+
+    jurisdictions: list[str] = []
+    as_of: Optional[date] = None
+    # True when the answer describes the law on a past date.
+    historical: bool = False
+    agency: Optional[str] = None
+    notes: list[str] = []
+    # Indexed states to choose from when the query and request name none.
+    jurisdiction_options: list[str] = []
+
+
 class ChatResponse(BaseModel):
     """Response body for the /chat endpoint."""
 
@@ -68,9 +94,10 @@ class ChatResponse(BaseModel):
     confidence_score: float = Field(..., ge=0.0, le=1.0)
     flags: ResponseFlags = ResponseFlags()
     disclaimer: str
+    scope: Optional[ScopeInfo] = None
 
 
-class SearchRequest(BaseModel):
+class SearchRequest(ScopeFields):
     """Request body for the /search endpoint (retrieval only, no LLM)."""
 
     query: str = Field(..., min_length=1, max_length=2000)
@@ -91,6 +118,7 @@ class SearchResponse(BaseModel):
 
     results: list[SearchResult]
     enhanced_query: dict
+    scope: ScopeInfo
 
 
 class HealthResponse(BaseModel):

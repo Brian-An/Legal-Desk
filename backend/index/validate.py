@@ -16,7 +16,12 @@ from urllib.parse import urlsplit
 
 from backend.index.releases import IndexStore, KeywordRow, ReleaseManifest
 from backend.ingestion.archive import Archive, ArchiveError
-from backend.sources.models import ProvisionRevision, SourceDocument, SourceRegistry, normalize_designation
+from backend.sources.models import (
+    ProvisionRevision,
+    SourceDocument,
+    SourceRegistry,
+    normalize_designation,
+)
 
 
 class ReleaseValidationError(Exception):

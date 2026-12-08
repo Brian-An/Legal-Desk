@@ -35,7 +35,7 @@ from backend.ingestion.fetch import (
 )
 from backend.ingestion.state import SyncState
 from backend.ingestion.sync import Syncer, SyncError
-from backend.retrieval.hybrid_search import _get_bm25_index, invalidate_bm25_cache
+from backend.retrieval.hybrid_search import get_corpus_snapshot, invalidate_corpus_cache
 from backend.sources.models import (
     FileFormat,
     ProvisionRevision,
@@ -392,13 +392,13 @@ class TestSync:
 
         chunks = harness.active_chunks()
         speed = next(m for m in chunks.values() if m["provision_id"] == "us-wi:statutes:900.10")
-        assert speed["effective_start"] == "2021-07-01"
+        assert speed["effective_start"] == 20210701 and speed["state_code"] == "us-wi"
         assert speed["publisher_url"] == f"{HOST}/statutes/900.html#900.10"
         assert speed["jurisdiction_code"] == "us-wi" and speed["superseded"] is False
         training = next(m for m in chunks.values() if m["source_id"] == "local-fixture-training")
         assert training["provision_id"] == "us-wi:training:pursuit"
         assert training["source_file"] == "training/pursuit.html"
-        assert training["effective_start"] == ""
+        assert training["effective_start"] == 0 and training["agency"] == ""
 
     def test_unchanged_second_run_creates_no_embeddings(self, harness):
         first = harness.run()
@@ -428,8 +428,8 @@ class TestSync:
             for m in harness.active_chunks().values()
             if m["provision_id"] == "us-wi:statutes:900.10"
         }
-        assert speed["2024-03-01"]["superseded"] is False
-        assert speed["2021-07-01"]["superseded"] is True
+        assert speed[20240301]["superseded"] is False
+        assert speed[20210701]["superseded"] is True
         manifest = harness.store.active_manifest()
         flags = sorted(item.current for item in manifest.documents["wi-fixture-statutes"])
         assert flags == [False, True, True]
@@ -510,15 +510,15 @@ class TestReleases:
         harness.publisher.files["900.html"] = CHAPTER_900_AMENDED
         second = harness.run()
         monkeypatch.setattr(settings, "INDEX_DIR", str(harness.root))
-        invalidate_bm25_cache()
+        invalidate_corpus_cache()
 
         assert open_active_index().release_id == second.release_id
-        assert len(_get_bm25_index(second.release_id)[1]) == 5
+        assert len(get_corpus_snapshot().ids) == 5
 
         assert harness.store.rollback() == first.release_id
         active = open_active_index()
         assert active.release_id == first.release_id and active.collection.count() == 4
-        assert len(_get_bm25_index(active.release_id)[1]) == 4
+        assert len(get_corpus_snapshot().ids) == 4
         assert harness.store.previous_id() == second.release_id
 
     def test_open_active_index_requires_a_published_release(self, tmp_path, monkeypatch):

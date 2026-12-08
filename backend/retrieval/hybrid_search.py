@@ -5,66 +5,84 @@ Results are merged using Reciprocal Rank Fusion (RRF) with k=60.
 
 import logging
 from dataclasses import dataclass
-from typing import Optional
 
 from rank_bm25 import BM25Okapi
 
 from backend.index.releases import get_index_store, open_active_index
 from backend.ingestion.embeddings import generate_embeddings
+from backend.retrieval.scope import STATE_CODE, RetrievalScope
 
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# BM25 index cache (built lazily from the active release's keyword corpus)
+# Corpus snapshot (built lazily on first query)
 # ---------------------------------------------------------------------------
 
 
-@dataclass
-class _KeywordIndex:
-    release_id: str
-    index: Optional[BM25Okapi]
-    doc_ids: list[str]
+@dataclass(frozen=True)
+class CorpusSnapshot:
+    """Every indexed chunk in memory, for BM25 and cross-reference lookup."""
+
+    ids: list[str]
     documents: list[str]
     metadatas: list[dict]
+    # None for an empty corpus, since BM25Okapi divides by the corpus size.
+    bm25: BM25Okapi | None
+
+    @property
+    def jurisdictions(self) -> set[str]:
+        return {meta[STATE_CODE] for meta in self.metadatas if meta.get(STATE_CODE)}
 
 
-_bm25_cache: Optional[_KeywordIndex] = None
+# The snapshot of one release, with that release's ID.
+_snapshot: tuple[str, CorpusSnapshot] | None = None
 
 
-def _get_bm25_index(release_id: str) -> tuple[Optional[BM25Okapi], list[str], list[str], list[dict]]:
-    """Build or return the cached BM25 index for a release.
+def get_corpus_snapshot(release_id: str | None = None) -> CorpusSnapshot:
+    """Build or return the cached snapshot of a release's keyword corpus.
 
-    The cache follows the active release, so publishing or rolling back
-    swaps the keyword index together with the vector index.
+    Defaults to the active release. The cache follows the active release, so
+    publishing or rolling back swaps the keyword index together with the
+    vector index.
     """
-    global _bm25_cache
+    global _snapshot
 
-    if _bm25_cache is None or _bm25_cache.release_id != release_id:
-        logger.info(f"Building BM25 index for release {release_id}...")
-        rows = get_index_store().keyword_rows(release_id)
-        documents = [row.document for row in rows]
-        # Guard: empty corpus — BM25Okapi divides by corpus_size internally
-        if not documents:
-            logger.warning("BM25 index: empty corpus, no documents in release")
-        index = BM25Okapi([doc.lower().split() for doc in documents]) if documents else None
-        _bm25_cache = _KeywordIndex(
-            release_id=release_id,
-            index=index,
-            doc_ids=[row.id for row in rows],
-            documents=documents,
-            metadatas=[row.metadata for row in rows],
-        )
-        logger.info(f"BM25 index built with {len(rows)} documents")
+    if release_id is None:
+        release_id = get_index_store().require_active_id()
+    if _snapshot is not None and _snapshot[0] == release_id:
+        return _snapshot[1]
 
-    cache = _bm25_cache
-    return cache.index, cache.doc_ids, cache.documents, cache.metadatas
+    logger.info(f"Building corpus snapshot and BM25 index for release {release_id}...")
+    rows = get_index_store().keyword_rows(release_id)
+    documents = [row.document for row in rows]
+
+    bm25 = None
+    if documents:
+        # Tokenize: lowercase + whitespace split
+        bm25 = BM25Okapi([doc.lower().split() for doc in documents])
+    else:
+        logger.warning("BM25 index: empty corpus, no documents in release")
+
+    snapshot = CorpusSnapshot([row.id for row in rows], documents, [row.metadata for row in rows], bm25)
+    _snapshot = (release_id, snapshot)
+    logger.info(f"Corpus snapshot built with {len(snapshot.ids)} documents")
+    return snapshot
 
 
-def invalidate_bm25_cache() -> None:
-    """Clear the BM25 cache."""
-    global _bm25_cache
-    _bm25_cache = None
-    logger.info("BM25 cache invalidated")
+def invalidate_corpus_cache() -> None:
+    """Clear the corpus snapshot."""
+    global _snapshot
+    _snapshot = None
+    logger.info("Corpus snapshot invalidated")
+
+
+def indexed_jurisdictions() -> set[str]:
+    """State codes with at least one indexed chunk."""
+    return get_corpus_snapshot().jurisdictions
+
+
+def embed_query(enhanced_query: dict) -> list[float]:
+    return generate_embeddings([enhanced_query["semantic_query"]])[0]
 
 
 def _reciprocal_rank_fusion(
@@ -90,14 +108,22 @@ def _reciprocal_rank_fusion(
 
 def execute_hybrid_search(
     enhanced_query: dict,
+    scope: RetrievalScope,
     n_results: int = 20,
+    query_embedding: list[float] | None = None,
 ) -> list[dict]:
-    """Run semantic + BM25 search and merge with Reciprocal Rank Fusion.
+    """Run semantic + BM25 search within one scope and merge with Reciprocal Rank Fusion.
+
+    Both searches see only chunks inside ``scope``, so an out-of-scope chunk
+    never takes a top slot that an in-scope chunk would otherwise fill.
 
     Args:
         enhanced_query: Output of enhance_query() with keys
             semantic_query, corrected_text, exact_keywords, chapter_hints.
+        scope: The jurisdiction, agency, and date to search within.
         n_results: Number of results to return.
+        query_embedding: The embedded semantic query, when the caller already
+            has it, such as for the second scope of a comparison.
 
     Returns:
         List of dicts with keys: id, document, metadata, rrf_score.
@@ -107,10 +133,12 @@ def execute_hybrid_search(
     collection = active.collection
 
     # --- Semantic search ---
-    query_embedding = generate_embeddings([enhanced_query["semantic_query"]])[0]
+    if query_embedding is None:
+        query_embedding = embed_query(enhanced_query)
     semantic_results = collection.query(
         query_embeddings=[query_embedding],
         n_results=n_results,
+        where=scope.chroma_where(),
         include=["documents", "metadatas", "distances"],
     )
 
@@ -128,29 +156,26 @@ def execute_hybrid_search(
         }
 
     # --- BM25 search ---
-    bm25_index, bm25_ids, bm25_docs, bm25_metas = _get_bm25_index(active.release_id)
+    snapshot = get_corpus_snapshot(active.release_id)
 
     bm25_ranking_ids: list[str] = []
-    if bm25_index is not None:
+    if snapshot.bm25 is not None:
         tokenized_query = enhanced_query["corrected_text"].lower().split()
-        bm25_scores = bm25_index.get_scores(tokenized_query)
+        bm25_scores = snapshot.bm25.get_scores(tokenized_query)
 
-        # Get top n_results by BM25 score
-        scored_indices = sorted(
-            range(len(bm25_scores)),
-            key=lambda i: bm25_scores[i],
-            reverse=True,
-        )[:n_results]
+        # Get top n_results by BM25 score among in-scope chunks
+        in_scope = [i for i, meta in enumerate(snapshot.metadatas) if scope.matches(meta)]
+        scored_indices = sorted(in_scope, key=lambda i: bm25_scores[i], reverse=True)[:n_results]
 
         for idx in scored_indices:
             if bm25_scores[idx] > 0:
-                doc_id = bm25_ids[idx]
+                doc_id = snapshot.ids[idx]
                 bm25_ranking_ids.append(doc_id)
                 if doc_id not in doc_lookup:
                     doc_lookup[doc_id] = {
                         "id": doc_id,
-                        "document": bm25_docs[idx],
-                        "metadata": bm25_metas[idx],
+                        "document": snapshot.documents[idx],
+                        "metadata": snapshot.metadatas[idx],
                     }
 
     # --- RRF merge ---
@@ -167,7 +192,7 @@ def execute_hybrid_search(
     results = results[:n_results]
 
     logger.info(
-        f"Hybrid search: {len(semantic_ids)} semantic + "
+        f"Hybrid search ({scope.jurisdiction}, as of {scope.as_of}): {len(semantic_ids)} semantic + "
         f"{len(bm25_ranking_ids)} BM25 -> {len(results)} fused results"
     )
     return results
