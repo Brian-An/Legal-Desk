@@ -1,0 +1,35 @@
+backend/tests/test_ingestion.py
+  s_bc5c78cab85c5b::t_a52426282a3651 21-22,48-62,64-105
+  s_bc5c78cab85c5b::t_4bdaa96fca15ec 63
+  s_bc5c78cab85c5b::t_921e227e396d8f 106
+backend/ingestion/parser.py
+  s_bc5c78cab85c5b::t_a1492aad84e28f 46,49-53,73-95,113,127,133-135,143
+  s_bc5c78cab85c5b::t_bbeffb8f8aae4f 54,58-59,61-68
+  s_bc5c78cab85c5b::t_484b6d38b57d71 40-42,117-119,122,124-125,130,132
+  s_bc5c78cab85c5b::t_dfb35593fbee91 15
+  s_bc5c78cab85c5b::t_d8b6251d98e84f 107,111,114-116,120-121,123,126,128-129,131
+  s_bc5c78cab85c5b::t_33fd2d8c9e674e 8
+  s_bc5c78cab85c5b::t_3b663b7bd90912 43-45,47,55-57,60,69-72
+  s_bc5c78cab85c5b::t_36f78d1c9bb00f 96-106,108-110,112
+  s_bc5c78cab85c5b::t_577ec3fa16fdcb 48
+  s_bc5c78cab85c5b::t_800254755db731 187-191,194
+backend/ingestion/normalizer.py
+  s_bc5c78cab85c5b::t_e3aa91876381d5 31-43,46
+  s_bc5c78cab85c5b::t_f06f90587089d5 44-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6a3a6d7fabacd6b57eb469c059c4a0885ddd9999",
+  "prompts": {},
+  "sessions": {
+    "s_bc5c78cab85c5b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "54db7b49-7c76-43de-bc66-598e8140067d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
