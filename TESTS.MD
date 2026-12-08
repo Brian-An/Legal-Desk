@@ -31,6 +31,7 @@ The test suite has **16 test files** with **521 test cases** covering unit tests
 | Sources | `test_sources.py` | 52 | Source registry, duplicate files, revision IDs, as-of resolution |
 | Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
+| Court opinions | `test_court_opinions.py` | 30 | Illinois opinion PDFs and feed, slip-to-final versions, the recent-only feed, verified backfill |
 | Publishers | `test_publishers.py` | 30 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
 | Illinois Publishers | `test_illinois_publishers.py` | 40 | ILCS section pages and JCAR rules, Public Act reconciliation, rule notices, unresolved versions, current and historical questions across Wisconsin, Minnesota, and Illinois |
 | Local sources | `test_local_sources.py` | 49 | Approval manifests, steps, tables, pages, verified OCR, manual replacement, agency, locality, and access boundaries |
@@ -45,7 +46,7 @@ The test suite has **16 test files** with **521 test cases** covering unit tests
 ## Running Tests
 
 ```bash
-# All tests (572 test cases)
+# All tests (602 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -59,6 +60,7 @@ pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
 pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
 pytest backend/tests/test_illinois_publishers.py -v # 40 Illinois statute and rule adapter tests
+pytest backend/tests/test_court_opinions.py -v   # 30 Illinois Supreme Court opinion tests
 pytest backend/tests/test_local_sources.py -v # 49 municipal code and agency policy tests
 
 # End-to-end RAG evaluation (requires OPENAI_API_KEY)
@@ -167,6 +169,15 @@ A fake publisher serves a catalog and statute files through `httpx.MockTransport
 - **Incremental runs**: An unchanged second run sends conditional requests and creates zero embeddings, an amendment embeds only the changed section and keeps the earlier revision as superseded, and a failed embedding batch resumes without re-embedding
 - **Publishing safety**: An empty catalog, an incomplete catalog, an empty file, or an unreadable file leaves the active release unchanged
 - **Releases**: Rollback switches both the vector and keyword indexes, pruning keeps the rollback target, and validation reports count mismatches, foreign publisher links, and tampered archives
+
+### `test_court_opinions.py` - Court Opinions (30 tests)
+
+Opinion PDFs for fictional cases are built at test time in the Supreme Court of Illinois's slip and Official Reports layouts (`opinion_fixtures.py`), and a fake court website serves them with the court's RSS feed markup.
+
+- **Parsing**: Slip and final facts, a rehearing modification, majority and separate-opinion boundaries, paragraph pages across page breaks, a wrapped "¶ 57" citation kept as text, and listings that disagree on citation, filing date, docket, or court failing the extraction
+- **Feed**: Only the court's published opinions are listed, each file at its court resource's own address (the court refuses file names holding "&"), with unescaped notes
+- **Sync**: Chunks cite their paragraphs, hold one opinion part each, and open the PDF at their page; the final text replaces the slip opinion in search while the slip stays as an earlier version; opinions that drop off the feed stay current; an opinion relisted at a new address replaces its earlier file; equal current versions are a conflict; `sync status` reports the courts and filing dates covered
+- **Backfill**: Candidates the feed already lists are downloaded once, a candidate whose text disagrees stops the sync, files must be the court's own, duplicate citations or files and unverified archives are rejected, coverage is compared past the feed's oldest day, duplicate archive records merge by citation, and an archive record the court does not serve stops the build
 
 ### `test_local_sources.py` - Municipal Codes and Agency Policies (49 tests)
 

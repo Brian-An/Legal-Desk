@@ -88,7 +88,9 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   ├── ingestion/
 │   │   ├── sync.py              # Sync orchestrator + CLI (run, status, rollback)
 │   │   ├── adapters.py          # Per-source discovery and extraction
-│   │   ├── publishers/          # Wisconsin LRB, Minnesota Revisor, and Illinois General Assembly adapters
+│   │   ├── publishers/          # Wisconsin LRB, Minnesota Revisor, Illinois General Assembly, and Illinois courts adapters
+│   │   ├── opinions.py          # Court opinion versions, parts, and paragraph chunks
+│   │   ├── backfill.py          # Verified opinion backfill from CourtListener (CLI)
 │   │   ├── certs/               # TLS intermediates that some publishers leave out of their handshake
 │   │   ├── local_sources.py     # Approved municipal codes and agency policies + check CLI
 │   │   ├── fetch.py             # Rate-limited, retrying, conditional downloads
@@ -106,7 +108,8 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   ├── sources/
 │   │   ├── models.py            # Source registry and versioned provision contract
 │   │   ├── registry.py          # Registry loading, file hashing, duplicate merging
-│   │   └── registry.json        # Official and local source registry
+│   │   ├── registry.json        # Official and local source registry
+│   │   └── backfill/            # Verified backfill candidates for court opinion sources
 │   ├── retrieval/
 │   │   ├── hybrid_search.py     # BM25 + semantic search with RRF fusion
 │   │   ├── query_expand.py      # Abbreviation expansion, synonym mapping
@@ -267,6 +270,33 @@ The General Assembly compiles amendments before they take effect, so a section l
 A rule section's source note names its Illinois Register notice, which must appear in the Part's SOURCE line; a section without a note dates from the Part's adoption.
 Versions that do not reconcile, emergency rules, and notices the Part does not list are kept without dates or chunks, so they never answer as current law.
 The Act or Part a section is read with is archived in the release beside it.
+
+#### Illinois Supreme Court opinions
+
+The `il-supreme-court` source reads published opinions of the Supreme Court of Illinois from the court's RSS feed, which lists its latest 100 opinions with each one's citation, filing date, Slip or Final status, and PDF.
+Appellate Court opinions and Rule 23 orders are not covered.
+
+```bash
+python -m backend.ingestion.sync run --source il-supreme-court
+python -m backend.ingestion.sync status    # opinion_coverage: courts, opinion count, first and last filing dates
+```
+
+Each opinion is one provision, keyed by its public domain citation (`us-il:court_opinions:2026_il_132018`), and each version of its text is a revision.
+The court replaces an opinion's PDF in place when the final text is published in the Illinois Official Reports, so the next sync keeps the slip opinion as an earlier version and indexes the final text as current; a modification upon denial of rehearing is recorded the same way.
+The citation, docket, filing date, status, and modification date are read from the PDF and checked against the feed, so a mislabeled file fails the sync.
+Chunks hold whole numbered paragraphs of either the majority or one separate opinion, never both, and cite them with a link that opens the PDF at the paragraph's page: "People v. Smith, 2026 IL 132018, ¶¶ 3-7".
+Because the feed lists only recent opinions, an opinion that drops off it stays current (`"discovery": "recent"` in the registry).
+
+Older opinions can be added from a CourtListener backfill, which the source reads from its `backfill` path in the registry.
+CourtListener only finds them: its listing must include every opinion the court's feed lists over the dates both cover, and each candidate is still downloaded from the court and checked against its listing before it is published.
+To build the backfill (it needs a [CourtListener API token](https://www.courtlistener.com/profile/api/)):
+
+```bash
+COURTLISTENER_API_TOKEN=... python -m backend.ingestion.backfill il-supreme-court --start 2024-01-01 --end 2024-12-31
+```
+
+`--end` must reach into the dates the court's feed lists, so the archive can be compared with it; the command writes nothing if the archive misses an opinion there, disagrees on a filing date, or names no court file for a candidate.
+It writes `backend/sources/backfill/il-supreme-court.json`; then set `"backfill"` to that path and `coverage.since` to `--start` in the registry, and sync.
 
 #### Municipal codes and department policies
 
@@ -493,6 +523,7 @@ pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
 pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
 pytest backend/tests/test_illinois_publishers.py -v # 40 Illinois statute and rule adapter tests
+pytest backend/tests/test_court_opinions.py -v   # 30 Illinois Supreme Court opinion tests
 pytest backend/tests/test_local_sources.py -v # 49 municipal code and agency policy tests
 pytest backend/tests/test_rag_evals.py -v    # 98 RAG evaluation tests (needs a published index)
 ```

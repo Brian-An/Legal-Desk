@@ -6,7 +6,8 @@
   revision cites an archived source document whose bytes still match its
   hash, and every publisher link points at a host that document came from.
 - Expected sections: each unit a source's coverage lists (e.g. chapter 346)
-  has at least one provision.
+  has at least one provision, and each court opinion is from a court the
+  source covers, filed no earlier than the date its coverage starts.
 - No silent loss: every source and provision in the active release is
   still present, so an empty or partial publisher response cannot publish.
   For a source with an approval manifest, every edition is still present,
@@ -156,6 +157,31 @@ def _check_coverage(
     return problems
 
 
+def _check_opinion_coverage(
+    manifest: ReleaseManifest,
+    revisions: list[ProvisionRevision],
+    registry: SourceRegistry,
+) -> list[str]:
+    source_of = {
+        item.document.sha256: source_id
+        for source_id, items in manifest.documents.items()
+        for item in items
+    }
+    outside: dict[str, set[str]] = {}
+    for revision in revisions:
+        source_id = source_of.get(revision.source_sha256)
+        if revision.opinion is None or source_id is None:
+            continue
+        coverage = registry.get(source_id).coverage
+        facts = revision.opinion
+        if (coverage.courts and facts.court not in coverage.courts) or (coverage.since and facts.filed < coverage.since):
+            outside.setdefault(source_id, set()).add(f"{facts.citation} ({facts.court}, filed {facts.filed})")
+    return [
+        f"{source_id} has opinions outside its coverage: {_examples(opinions)}"
+        for source_id, opinions in sorted(outside.items())
+    ]
+
+
 def _check_no_loss(
     store: IndexStore,
     manifest: ReleaseManifest,
@@ -217,6 +243,7 @@ def validate_release(
     problems += _check_citations(manifest, rows, revisions, archive)
     if registry is not None:
         problems += _check_coverage(manifest, revisions, registry)
+        problems += _check_opinion_coverage(manifest, revisions, registry)
     if previous is not None:
         problems += _check_no_loss(store, manifest, revisions, previous, allow_removals)
         if registry is not None:

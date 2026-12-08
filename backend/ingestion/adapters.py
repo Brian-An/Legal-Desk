@@ -21,6 +21,7 @@ from backend.ingestion.extract import EXTRACTION_VERSION, Extraction, extract_do
 from backend.ingestion.fetch import Fetcher
 from backend.sources.models import (
     FileFormat,
+    OpinionListing,
     SourceDocument,
     SourceKind,
     SourceLocation,
@@ -46,6 +47,8 @@ class DiscoveredFile:
     format: FileFormat
     url: str | None = None
     path: Path | None = None
+    # What the publisher's listing states about the file, recorded with its location.
+    listing: OpinionListing | None = None
 
     def __post_init__(self) -> None:
         if (self.url is None) == (self.path is None):

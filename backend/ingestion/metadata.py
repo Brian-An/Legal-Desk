@@ -53,9 +53,10 @@ STATUTE_NUMBER_PATTERN = re.compile(
     r"(?:\u00a7\s*)?(\d{2,4}\.\d{2,4}(?:\(\d+\)(?:\([a-z]\))?)?)"
 )
 
-# Matches: 2023 WI App 45, 2023 WI 12, 2023AP001234
+# Matches: 2023 WI App 45, 2023 WI 12, 2023AP001234, and Illinois public
+# domain citations: 2026 IL 132018, 2026 IL App (1st) 250845, 2026 IL App (5th) 250593-U
 CASE_CITATION_PATTERN = re.compile(
-    r"(\d{4}\s*(?:WI\s*(?:App\s*)?\d+|AP\s*\d+))"
+    r"(\d{4}\s*(?:WI\s*(?:App\s*)?\d+|AP\s*\d+|IL\s+(?:App\s+\((?:1st|2d|3d|4th|5th)\)\s+)?\d+(?:-[UB])?))"
 )
 
 # Matches: Chapter 943, Chapter 346A
