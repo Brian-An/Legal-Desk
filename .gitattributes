@@ -1,0 +1,2 @@
+# Approval manifests pin these files by SHA-256, so their bytes must not change on checkout.
+backend/tests/fixtures/local_sources/** -text

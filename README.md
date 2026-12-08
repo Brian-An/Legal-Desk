@@ -89,6 +89,7 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   │   ├── sync.py              # Sync orchestrator + CLI (run, status, rollback)
 │   │   ├── adapters.py          # Per-source discovery and extraction
 │   │   ├── publishers.py        # Wisconsin LRB and Minnesota Revisor statute adapters
+│   │   ├── local_sources.py     # Approved municipal codes and agency policies + check CLI
 │   │   ├── fetch.py             # Rate-limited, retrying, conditional downloads
 │   │   ├── archive.py           # Content-addressed archive of original files
 │   │   ├── state.py             # Resumable sync state and embedding cache (SQLite)
@@ -120,7 +121,7 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   │   ├── abbreviations.py     # 35 law enforcement abbreviation mappings
 │   │   └── legal_terms.py       # 34 colloquial-to-legal term mappings
 │   ├── benchmark/               # Exact-citation retrieval benchmark (corpus, labels, runner)
-│   └── tests/                   # 338 test cases (see TESTS.md)
+│   └── tests/                   # 458 test cases (see TESTS.md)
 ├── data/
 │   ├── statute/                 # Wisconsin statute PDFs
 │   ├── case_law/                # Case law PDFs
@@ -257,6 +258,81 @@ The Wisconsin chapter PDFs are archived beside the HTML, and sections holding st
 Effective dates come only from the publishers' own notes on text that takes effect later; other sections keep an unknown effective date.
 To change the pilot, edit `coverage.units` in the registry, and update `coverage.edition` and `coverage.current_through` when the publisher moves to a new edition (the sync logs a warning when they disagree).
 
+#### Municipal codes and department policies
+
+A local `municipal_code` or `agency_policy` source is read through an approval manifest, so only documents a person has approved are indexed, with the facts that person confirmed.
+Register the source with its jurisdiction, its agency for a department's own policies, its default access, and its manifest:
+
+```json
+{
+  "source_id": "madison-pd-policies",
+  "kind": "local",
+  "publisher": "Madison Police Department",
+  "jurisdiction": "us-wi-madison",
+  "collection": "agency_policy",
+  "agency": "madison-pd",
+  "local_path": "data/policies/madison-pd",
+  "manifest": "manifest.json",
+  "access": "agency",
+  "formats": ["pdf", "html", "docx", "text"],
+  "coverage": { "description": "Madison Police Department general orders and procedures." },
+  "update_signals": [{ "kind": "manual" }]
+}
+```
+
+A city's ordinances use `"collection": "municipal_code"`, the city's jurisdiction code (`us-wi-madison`), and no agency.
+The manifest in the source folder lists each approved edition:
+
+```json
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "file": "general-order-6-200-rev4.pdf",
+      "sha256": "9faa7b4b99b7...",
+      "designation": "General Order 6-200",
+      "title": "Vehicle Pursuits",
+      "document_type": "general-order",
+      "version": "Rev. 4",
+      "publication_date": "2024-02-15",
+      "effective_start": "2024-03-01",
+      "access": "public",
+      "ocr_pages": []
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `file`, `sha256` | The approved file and the SHA-256 of its exact bytes (`shasum -a 256 FILE`). A file whose bytes change fails the sync until a new edition is listed. |
+| `designation` | What the document is cited by, the same in every edition. Editions with the same designation are one provision. |
+| `title`, `document_type`, `version` | How citations name the document, e.g. "Madison Police Department General Order 6-200, Vehicle Pursuits (Rev. 4)". |
+| `citation` | Optional; defaults to the publisher and designation. |
+| `publication_date`, `effective_start`, `effective_end` | Dates the document states. Leave out any it does not state; it stays unknown and is never guessed. |
+| `access` | `public`, or `agency` for documents only the agency's own members may retrieve. Defaults to the source's `access`. |
+| `ocr_pages` | Scanned PDF pages whose OCR text a person verified (see below). |
+
+Files in the folder that the manifest does not list are skipped with a warning.
+
+To replace a manual, add the new edition's file and entry with its `effective_start`, and keep the prior edition's file (for example under `superseded/`) and its entry.
+The prior edition then ends on the date the new one takes effect, so it leaves current-policy answers but still answers questions about earlier dates.
+A sync that would drop an edition from the active release fails validation unless you pass `--allow-removals`.
+
+Extraction keeps numbered and lettered steps with their numbers, writes every table row with its column headers (including rows a PDF table carries onto the next page without repeating its header), and records the PDF pages each chunk came from.
+OCR runs only on PDF pages with no usable text layer, such as scans, and only when the page is listed in `ocr_pages` with the hash of text a person verified.
+The check command finds those pages, runs Tesseract on them, and prints their text with the entry to add after you compare it with the page:
+
+```bash
+python -m backend.ingestion.local_sources check madison-pd-policies
+```
+
+It also reports missing or changed files and files the manifest does not list.
+OCR needs the `tesseract` command (`brew install tesseract` or `apt install tesseract-ocr`).
+
+At query time a municipal code applies only when the request's `jurisdiction` names its city, and an agency's documents apply only when the request's `agency` names that agency.
+Documents with `agency` access also need a bearer token for that agency (see [Configuration Reference](#configuration-reference)).
+
 ### 6. Start the Backend Server
 
 From the **repository root** (not inside `backend/`):
@@ -326,6 +402,11 @@ Open **http://localhost:3000** in your browser.
 }
 ```
 
+Optional scope fields: `jurisdiction` (`us-wi`, or `us-wi-madison` to include that city's municipal code), `as_of` (a date), and `agency` (whose own policies apply).
+Send `Authorization: Bearer <token>` to authenticate as a member of an agency.
+The token's agency becomes the default `agency` and admits that agency's limited-access documents.
+An unknown token gets HTTP 401, and a request without one sees public documents only.
+
 **Response:**
 
 ```json
@@ -384,7 +465,7 @@ Open **http://localhost:3000** in your browser.
 ## Running Tests
 
 ```bash
-# All tests (392 test cases)
+# All tests (458 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -397,6 +478,7 @@ pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
 pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
 pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
+pytest backend/tests/test_local_sources.py -v # 49 municipal code and agency policy tests
 pytest backend/tests/test_rag_evals.py -v    # 98 RAG evaluation tests (needs a published index)
 ```
 
@@ -448,6 +530,16 @@ All settings are managed via environment variables loaded from `.env` through `p
 | `SYNC_MAX_RETRY_AFTER_SECONDS` | `300`                 | Longest `Retry-After` the sync waits before failing        |
 | `SYNC_TIMEOUT_SECONDS`   | `60`                        | Timeout for each download request                          |
 | `SYNC_USER_AGENT`        | `LegalDeskSync/1.0`         | User-Agent sent to publishers                              |
+| `OCR_COMMAND`            | `tesseract`                 | OCR command for verified scanned pages of approved local PDFs |
+| `OCR_RESOLUTION`         | `300`                       | Pixels per inch of the page image sent to OCR              |
+| `ACCESS_TOKENS`          | `{}`                        | Agency bearer tokens as a JSON object of `{"<sha256 of token>": "<agency>"}` |
+
+To issue a token, generate a random value, give it to the agency, and configure only its hash:
+
+```bash
+TOKEN=$(openssl rand -hex 32)
+echo "{\"$(printf %s "$TOKEN" | shasum -a 256 | cut -d' ' -f1)\": \"madison-pd\"}"
+```
 
 ---
 
@@ -480,6 +572,7 @@ The system is designed for deployment on internal law enforcement networks. Key 
 - **Mandatory disclaimer** — Every response includes: _"This system provides legal information, not formal legal advice. Always verify with current statutes."_
 - **Local data storage** — All documents and vector embeddings stay on the local filesystem. Only query text and context chunks are sent to the OpenAI API.
 - **API key protection** — `OPENAI_API_KEY` loaded from `.env` (git-ignored), never hardcoded or logged.
+- **Agency access boundaries** — An agency's documents are retrieved only for requests scoped to that agency, and limited-access documents only for callers with a bearer token for it. Tokens are configured as SHA-256 hashes, so the settings never hold a usable token.
 
 For full security architecture, see [ARCHITECTURE.md](ARCHITECTURE.MD#security-and-privacy-measures).
 

@@ -58,17 +58,21 @@ def _chunk(
     superseded: bool = False,
     agency: str = "",
     source_type: str = "statute",
+    access: str = "public",
+    locality: str = "",
 ) -> dict:
+    local = bool(agency or locality)
     return {
         "id": doc_id,
         "document": text,
         "metadata": {
             "doc_id": doc_id,
             "source_type": source_type,
-            "jurisdiction": "local_department" if agency else "state",
-            "jurisdiction_code": f"{state}-{agency.split('-')[0]}" if agency else state,
+            "jurisdiction": "local_department" if local else "state",
+            "jurisdiction_code": locality or (f"{state}-{agency.split('-')[0]}" if agency else state),
             "state_code": state,
             "agency": agency,
+            "access": access,
             "effective_start": start,
             "effective_end": end,
             "superseded": superseded,
@@ -88,8 +92,9 @@ def _chunk(
 
 # Same-topic provisions in two states, a renumbered Wisconsin section with
 # dated editions, an undated superseded edition, future-effective text, a
-# Minnesota section that shares a Wisconsin section number, and two agencies'
-# policies on one topic.
+# Minnesota section that shares a Wisconsin section number, two agencies'
+# policies on one topic, an agency's limited-access procedure, and two
+# cities' ordinances on one topic.
 CORPUS = [
     _chunk("wi-owi", "346.63 Operating under influence of intoxicant. No person may drive or operate "
            "a motor vehicle while under the influence of an intoxicant. For homicide by vehicle see § 940.01.",
@@ -116,6 +121,13 @@ CORPUS = [
            "us-wi", agency="madison-pd", source_type="policy"),
     _chunk("milwaukee-pursuit", "Vehicle pursuit policy. Officers may pursue for any felony or OWI.",
            "us-wi", agency="milwaukee-pd", source_type="policy"),
+    _chunk("madison-pursuit-tactics", "Vehicle pursuit tactics. Stop sticks are deployed only by a "
+           "trained officer at a staged location, under Wis. Stat. § 346.03.", "us-wi", "346.03",
+           agency="madison-pd", source_type="policy", access="agency"),
+    _chunk("madison-noise", "Noise ordinance. No person may operate a sound amplifier audible at 50 feet "
+           "between 10 p.m. and 7 a.m.", "us-wi", locality="us-wi-madison", source_type="ordinance"),
+    _chunk("milwaukee-noise", "Noise ordinance. No person may operate a sound amplifier audible at 100 feet "
+           "between 11 p.m. and 7 a.m.", "us-wi", locality="us-wi-milwaukee", source_type="ordinance"),
 ]
 
 
@@ -160,6 +172,10 @@ CURRENT_MN = RetrievalScope("us-mn", TODAY)
     RetrievalScope("us-wi", date(2025, 8, 10), historical=True),
     RetrievalScope("us-wi", date(2027, 8, 1)),
     RetrievalScope("us-wi", TODAY, agency="madison-pd"),
+    RetrievalScope("us-wi", TODAY, agency="madison-pd", authorized_agency="madison-pd"),
+    RetrievalScope("us-wi", TODAY, agency="madison-pd", authorized_agency="milwaukee-pd"),
+    RetrievalScope("us-wi", TODAY, locality="us-wi-madison"),
+    RetrievalScope("us-wi", date(2023, 6, 1), historical=True, locality="us-wi-milwaukee", agency="milwaukee-pd"),
     RetrievalScope("us-il", TODAY),
 ], ids=str)
 def test_chroma_where_matches_the_python_predicate(collection, scope):
@@ -271,6 +287,50 @@ class TestAgency:
         found = _search("vehicle pursuit policy", RetrievalScope("us-wi", TODAY, agency="madison-pd"))
         assert "madison-pursuit" in found and "milwaukee-pursuit" not in found
 
+    def test_limited_access_needs_an_authenticated_member(self, collection):
+        query = "vehicle pursuit tactics stop sticks"
+        assert "madison-pursuit-tactics" not in _search(query, RetrievalScope("us-wi", TODAY, agency="madison-pd"))
+        other = RetrievalScope("us-wi", TODAY, agency="madison-pd", authorized_agency="milwaukee-pd")
+        assert "madison-pursuit-tactics" not in _search(query, other)
+        member = RetrievalScope("us-wi", TODAY, agency="madison-pd", authorized_agency="madison-pd")
+        assert "madison-pursuit-tactics" in _search(query, member)
+
+    def test_membership_does_not_widen_the_agency_scope(self, collection):
+        # A Madison member asking without an agency scope sees no agency documents.
+        scope = RetrievalScope("us-wi", TODAY, authorized_agency="madison-pd")
+        found = _search("vehicle pursuit tactics stop sticks", scope)
+        assert not found & {"madison-pursuit", "madison-pursuit-tactics", "milwaukee-pursuit"}
+
+    def test_cross_references_respect_access(self, collection):
+        public = RetrievalScope("us-wi", TODAY, agency="madison-pd")
+        assert not fetch_cross_referenced_chunks(["346.03"], public)
+        member = RetrievalScope("us-wi", TODAY, agency="madison-pd", authorized_agency="madison-pd")
+        assert [c["id"] for c in fetch_cross_referenced_chunks(["346.03"], member)] == ["madison-pursuit-tactics"]
+
+
+# ---------------------------------------------------------------------------
+# Municipal codes
+# ---------------------------------------------------------------------------
+
+
+class TestLocality:
+    QUERY = "noise ordinance sound amplifier"
+
+    def test_state_scope_excludes_every_city_code(self, collection):
+        assert not _search(self.QUERY, CURRENT_WI) & {"madison-noise", "milwaukee-noise"}
+
+    def test_locality_sees_only_its_own_code(self, collection):
+        found = _search(self.QUERY, RetrievalScope("us-wi", TODAY, locality="us-wi-madison"))
+        assert "madison-noise" in found and "milwaukee-noise" not in found
+
+    def test_locality_keeps_state_law(self, collection):
+        found = _search("drive or operate a motor vehicle", RetrievalScope("us-wi", TODAY, locality="us-wi-madison"))
+        assert "wi-owi" in found
+
+    def test_locality_must_be_within_the_state(self):
+        with pytest.raises(ValueError, match="not within"):
+            RetrievalScope("us-mn", TODAY, locality="us-wi-madison")
+
 
 # ---------------------------------------------------------------------------
 # Resolving the scope of a query
@@ -309,6 +369,21 @@ class TestResolveScope:
     def test_local_request_jurisdiction_scopes_its_state(self):
         resolution = self._resolve("What is OWI?", jurisdiction="us-wi-madison")
         assert [s.jurisdiction for s in resolution.scopes] == ["us-wi"]
+        assert resolution.scopes[0].locality == "us-wi-madison"
+
+    def test_locality_applies_only_to_its_own_state(self):
+        resolution = self._resolve("Compare Wisconsin and Minnesota", jurisdiction="us-wi-madison")
+        assert [(s.jurisdiction, s.locality) for s in resolution.scopes] == [
+            ("us-wi", "us-wi-madison"), ("us-mn", None),
+        ]
+        resolution = self._resolve("And in Iowa?", jurisdiction="us-wi-madison")
+        assert [(s.jurisdiction, s.locality) for s in resolution.scopes] == [("us-ia", None)]
+
+    def test_authorized_agency_is_carried_to_every_scope(self):
+        resolution = self._resolve(
+            "Compare Wisconsin and Minnesota", agency="madison-pd", authorized_agency="madison-pd",
+        )
+        assert {s.authorized_agency for s in resolution.scopes} == {"madison-pd"}
 
     def test_single_state_index_needs_no_state(self):
         resolution = self._resolve("What is OWI?", indexed_jurisdictions={"us-wi"})

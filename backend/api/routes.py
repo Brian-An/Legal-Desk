@@ -7,9 +7,11 @@ The /chat route orchestrates the full RAG pipeline:
 """
 
 import asyncio
+import hashlib
 import logging
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 
 from backend.api.models import (
     ChatRequest,
@@ -21,6 +23,7 @@ from backend.api.models import (
     SearchRequest,
     SearchResponse,
 )
+from backend.config import settings
 from backend.generation.formatter import DISCLAIMER, NO_EVIDENCE_ANSWER, format_response
 from backend.generation.llm import generate_response
 from backend.generation.prompt import build_prompt, get_system_prompt
@@ -39,13 +42,36 @@ async def _run_sync(func, *args):
     return await loop.run_in_executor(None, func, *args)
 
 
-def _resolve(query: str, fields: ScopeFields) -> ScopeResolution:
+def authorized_agency(authorization: Annotated[str | None, Header()] = None) -> str | None:
+    """The agency a bearer token authenticates the caller as; None without a token.
+
+    Tokens are configured as SHA-256 hashes in ``settings.ACCESS_TOKENS``.
+    """
+    if authorization is None:
+        return None
+    scheme, _, token = authorization.partition(" ")
+    agency = (
+        settings.ACCESS_TOKENS.get(hashlib.sha256(token.strip().encode()).hexdigest())
+        if scheme.lower() == "bearer" and token.strip() else None
+    )
+    if agency is None:
+        raise HTTPException(
+            status_code=401, detail="invalid access token", headers={"WWW-Authenticate": "Bearer"},
+        )
+    return agency
+
+
+Caller = Annotated[str | None, Depends(authorized_agency)]
+
+
+def _resolve(query: str, fields: ScopeFields, caller: str | None) -> ScopeResolution:
     return resolve_scope(
         query,
         indexed_jurisdictions=indexed_jurisdictions(),
         jurisdiction=fields.jurisdiction,
         as_of=fields.as_of,
-        agency=fields.agency,
+        agency=fields.agency or caller,
+        authorized_agency=caller,
     )
 
 
@@ -56,6 +82,8 @@ def _scope_info(resolution: ScopeResolution) -> ScopeInfo:
         as_of=first.as_of if first else None,
         historical=first.historical if first else False,
         agency=first.agency if first else None,
+        locality=first.locality if first else None,
+        authorized_agency=first.authorized_agency if first else None,
         notes=list(resolution.notes),
         jurisdiction_options=list(resolution.jurisdiction_options),
     )
@@ -82,11 +110,11 @@ def _no_evidence_answer(resolution: ScopeResolution) -> str:
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, caller: Caller):
     """Process a user query through the full RAG pipeline."""
     try:
-        # 1. Resolve the jurisdiction, agency, and date before any retrieval
-        resolution = await _run_sync(_resolve, request.query, request)
+        # 1. Resolve the jurisdiction, agency, access, and date before any retrieval
+        resolution = await _run_sync(_resolve, request.query, request, caller)
         scope_info = _scope_info(resolution)
         if resolution.needs_jurisdiction:
             return ChatResponse(
@@ -131,10 +159,10 @@ async def chat(request: ChatRequest):
 
 
 @router.post("/search", response_model=SearchResponse)
-async def search(request: SearchRequest):
+async def search(request: SearchRequest, caller: Caller):
     """Run retrieval only (no LLM generation). Useful for debugging."""
     try:
-        resolution = await _run_sync(_resolve, request.query, request)
+        resolution = await _run_sync(_resolve, request.query, request, caller)
         if resolution.needs_jurisdiction:
             return SearchResponse(results=[], enhanced_query={}, scope=_scope_info(resolution))
 

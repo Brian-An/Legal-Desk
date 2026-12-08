@@ -5,6 +5,16 @@ applies the same ``RetrievalScope``. ``RetrievalScope.matches`` and
 ``RetrievalScope.chroma_where`` express one rule, so a chunk ChromaDB
 returns is always a chunk the in-memory paths would also accept.
 
+Two boundaries keep local material where it belongs:
+
+- A municipal code applies only to queries scoped to its locality
+  (``us-wi-madison``), never to the rest of the state.
+- An agency's documents apply only to queries scoped to that agency, and
+  a document whose access is limited to the agency is retrieved only for a
+  caller authenticated as a member of it. Agency chunks without an
+  ``access`` value, from an index built before access was recorded, are
+  treated as limited until the next sync.
+
 Dates follow ``backend.sources.models``: an effective date the source does
 not state is unknown. Current queries keep chunks whose start is unknown,
 because the newest indexed edition is the best evidence of current law.
@@ -16,9 +26,13 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-# Chunk metadata keys written by ``backend.ingestion.metadata.extract_metadata``.
+from backend.sources.models import AccessScope
+
+# Chunk metadata keys written by ``backend.ingestion.extract.chunk_metadata``.
 STATE_CODE = "state_code"
+JURISDICTION_CODE = "jurisdiction_code"
 AGENCY = "agency"
+ACCESS = "access"
 EFFECTIVE_START = "effective_start"
 EFFECTIVE_END = "effective_end"
 SUPERSEDED = "superseded"
@@ -47,20 +61,42 @@ class RetrievalScope:
     """One state and date to retrieve evidence for.
 
     ``historical`` is set when the user asked about a date before today.
-    ``agency`` admits that agency's own documents; documents of every other
-    agency are excluded, and with no agency only non-agency sources apply.
+    ``locality`` admits that locality's municipal code. ``agency`` admits
+    that agency's own documents; documents of every other agency are
+    excluded, and with no agency only non-agency sources apply.
+    ``authorized_agency`` is the agency the caller is authenticated as a
+    member of, which admits the agency's limited-access documents.
     """
 
     jurisdiction: str
     as_of: date
     historical: bool = False
     agency: str | None = None
+    locality: str | None = None
+    authorized_agency: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.locality is not None and not self.locality.startswith(f"{self.jurisdiction}-"):
+            raise ValueError(f"locality {self.locality!r} is not within {self.jurisdiction!r}")
+
+    @property
+    def _jurisdiction_codes(self) -> list[str]:
+        return [self.jurisdiction, *([self.locality] if self.locality else [])]
+
+    @property
+    def _sees_limited_documents(self) -> bool:
+        return self.agency is not None and self.agency == self.authorized_agency
 
     def matches(self, meta: dict) -> bool:
         if meta.get(STATE_CODE) != self.jurisdiction:
             return False
         agency = meta.get(AGENCY, "")
-        if agency and agency != self.agency:
+        if agency:
+            if agency != self.agency:
+                return False
+            if not self._sees_limited_documents and meta.get(ACCESS) != AccessScope.PUBLIC:
+                return False
+        elif meta.get(JURISDICTION_CODE) not in self._jurisdiction_codes:
             return False
 
         day = date_key(self.as_of)
@@ -74,13 +110,20 @@ class RetrievalScope:
             return bool(start) and start <= day and (bool(end) or not _is_superseded(meta))
         return not _is_superseded(meta) and start <= day
 
+    def _boundary_where(self) -> dict:
+        law = {"$and": [{AGENCY: ""}, {JURISDICTION_CODE: {"$in": self._jurisdiction_codes}}]}
+        if self.agency is None:
+            return law
+        own: dict = (
+            {AGENCY: self.agency} if self._sees_limited_documents
+            else {"$and": [{AGENCY: self.agency}, {ACCESS: AccessScope.PUBLIC.value}]}
+        )
+        return {"$or": [law, own]}
+
     def chroma_where(self) -> dict:
         """The ChromaDB ``where`` filter equivalent to ``matches``."""
         day = date_key(self.as_of)
-        clauses: list[dict] = [
-            {STATE_CODE: self.jurisdiction},
-            {AGENCY: {"$in": ["", self.agency]}} if self.agency else {AGENCY: ""},
-        ]
+        clauses: list[dict] = [{STATE_CODE: self.jurisdiction}, self._boundary_where()]
         if self.historical:
             clauses += [
                 {EFFECTIVE_START: {"$gt": UNKNOWN_DATE}},
@@ -101,8 +144,9 @@ class RetrievalScope:
     def describe(self) -> str:
         name = STATE_NAMES.get(self.jurisdiction, self.jurisdiction)
         when = f"as of {self.as_of.isoformat()}" if self.historical else f"in force on {self.as_of.isoformat()}"
+        local = f", {self.locality} ordinances" if self.locality else ""
         agency = f", {self.agency} policies" if self.agency else ""
-        return f"{name} ({self.jurisdiction}) law {when}{agency}"
+        return f"{name} ({self.jurisdiction}) law {when}{local}{agency}"
 
 
 # ---------------------------------------------------------------------------
@@ -260,6 +304,7 @@ def resolve_scope(
     jurisdiction: str | None = None,
     as_of: date | None = None,
     agency: str | None = None,
+    authorized_agency: str | None = None,
     today: date | None = None,
 ) -> ScopeResolution:
     """Resolve the states and date a query asks about.
@@ -267,7 +312,9 @@ def resolve_scope(
     States named in the query take precedence over the ``jurisdiction`` the
     client sends, so "and in Minnesota?" overrides a Wisconsin default. With
     no state from either, a single-state index answers for that state and a
-    multi-state index asks which one applies.
+    multi-state index asks which one applies. A ``jurisdiction`` below state
+    level, such as "us-wi-madison", also admits that locality's municipal
+    code to its own state's scope.
     """
     today = today or date.today()
     notes: list[str] = []
@@ -295,9 +342,17 @@ def resolve_scope(
         if code not in indexed_jurisdictions:
             notes.append(f"No {STATE_NAMES.get(code, code)} ({code}) sources are indexed.")
 
+    locality = jurisdiction if jurisdiction and jurisdiction != state_code(jurisdiction) else None
     return ScopeResolution(
         scopes=tuple(
-            RetrievalScope(jurisdiction=code, as_of=effective_as_of, historical=historical, agency=agency)
+            RetrievalScope(
+                jurisdiction=code,
+                as_of=effective_as_of,
+                historical=historical,
+                agency=agency,
+                locality=locality if locality and state_code(locality) == code else None,
+                authorized_agency=authorized_agency,
+            )
             for code in states
         ),
         notes=tuple(notes),

@@ -4,11 +4,10 @@ import hashlib
 from collections.abc import Iterable
 from pathlib import Path
 
-from backend.sources.models import SourceDocument, SourceRegistry, SourceRegistryEntry
+from backend.sources.models import LocalManifest, SourceDocument, SourceRegistry, SourceRegistryEntry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY_PATH = Path(__file__).with_name("registry.json")
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 _HASH_CHUNK_BYTES = 1 << 20
 
@@ -16,6 +15,17 @@ _HASH_CHUNK_BYTES = 1 << 20
 def load_registry(path: Path = DEFAULT_REGISTRY_PATH) -> SourceRegistry:
     """Read and validate a registry file."""
     return SourceRegistry.model_validate_json(path.read_bytes())
+
+
+def load_manifest(entry: SourceRegistryEntry, repo_root: Path = REPO_ROOT) -> LocalManifest:
+    """Read and validate a local source's approval manifest."""
+    if entry.local_path is None or entry.manifest is None:
+        raise ValueError(f"{entry.source_id} has no manifest")
+    path = repo_root / entry.local_path / entry.manifest
+    try:
+        return LocalManifest.model_validate_json(path.read_bytes())
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{entry.source_id}: invalid manifest {path}: {exc}") from exc
 
 
 def find_local_source(registry: SourceRegistry, file_path: Path) -> SourceRegistryEntry | None:
