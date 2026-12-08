@@ -1,0 +1,410 @@
+"""Sync registered sources into a validated, versioned index release.
+
+    python -m backend.ingestion.sync [run] [--source ID ...] [--allow-removals]
+    python -m backend.ingestion.sync status
+    python -m backend.ingestion.sync rollback [--to RELEASE_ID]
+
+A run discovers each source's files, downloads or copies them into the
+archive (conditionally, when the publisher sends validators), extracts
+revisions and chunks from files it has not seen before, embeds only text
+it has not embedded before, then stages a complete release and activates
+it only if it passes validation. Rerunning after a failure resumes from
+the archive, extraction cache, and embedding cache, and a run that changes
+nothing keeps the active release.
+
+When a file at a known URL or path changes, the earlier copy stays in the
+release as a non-current document, so its revisions remain available for
+as-of queries. Its chunks are marked ``superseded``.
+"""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import logging
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+from backend.config import settings
+from backend.index.releases import (
+    IndexRecord,
+    IndexStore,
+    ReleaseDocument,
+    ReleaseManifest,
+    release_fingerprint,
+)
+from backend.index.validate import ReleaseValidationError, validate_release
+from backend.ingestion.adapters import DiscoveredFile, SourceAdapter, default_adapters
+from backend.ingestion.archive import Archive
+from backend.ingestion.embeddings import (
+    CachedEmbedder,
+    EmbedFunction,
+    generate_embeddings,
+)
+from backend.ingestion.extract import Extraction, IndexedChunk
+from backend.ingestion.fetch import CachedResponse, Fetcher
+from backend.ingestion.state import SyncState
+from backend.sources.models import (
+    ProvisionRevision,
+    SourceDocument,
+    SourceLocation,
+    SourceRegistry,
+    SourceRegistryEntry,
+    hash_text,
+)
+from backend.sources.registry import REPO_ROOT, load_registry
+
+logger = logging.getLogger(__name__)
+
+
+class SyncError(Exception):
+    """The sync stopped before publishing; the active release is unchanged."""
+
+
+@dataclass
+class SyncSummary:
+    release_id: str | None = None
+    published: bool = False
+    sources: tuple[str, ...] = ()
+    files_downloaded: int = 0
+    files_not_modified: int = 0
+    files_local: int = 0
+    extractions_built: int = 0
+    extractions_reused: int = 0
+    documents: int = 0
+    revisions: int = 0
+    chunks: int = 0
+    embeddings_created: int = 0
+    embeddings_reused: int = 0
+
+
+def _location_key(location: SourceLocation) -> str:
+    return str(location.url) if location.url is not None else f"file:{location.local_path}"
+
+
+def _latest_location(document: SourceDocument) -> SourceLocation:
+    return max(document.locations, key=lambda loc: loc.retrieved_at)
+
+
+@contextmanager
+def _sync_lock(root: Path) -> Iterator[None]:
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / "sync.lock").open("w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise SyncError(f"another sync is running against {root}") from exc
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+class Syncer:
+    def __init__(
+        self,
+        registry: SourceRegistry,
+        root: Path,
+        fetcher: Fetcher,
+        state: SyncState,
+        *,
+        adapters: Mapping[str, SourceAdapter] | None = None,
+        embed: EmbedFunction = generate_embeddings,
+        repo_root: Path = REPO_ROOT,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ):
+        self.registry = registry
+        self.root = root
+        self.store = IndexStore(root)
+        self.archive = fetcher.archive
+        self.fetcher = fetcher
+        self.state = state
+        self.adapters = dict(adapters) if adapters is not None else default_adapters(registry)
+        self.embed = embed
+        self.repo_root = repo_root
+        self.clock = clock
+
+    def run(self, source_ids: Sequence[str] | None = None, *, allow_removals: bool = False) -> SyncSummary:
+        with _sync_lock(self.root):
+            return self._run(source_ids, allow_removals)
+
+    def _run(self, source_ids: Sequence[str] | None, allow_removals: bool) -> SyncSummary:
+        previous = self.store.active_manifest()
+        selected = self._select(source_ids)
+        summary = SyncSummary(sources=tuple(selected))
+
+        documents: dict[str, tuple[ReleaseDocument, ...]] = {}
+        for entry in self.registry.sources:
+            if entry.source_id in selected:
+                documents[entry.source_id] = self._collect(entry, previous, summary)
+            elif previous is not None and entry.source_id in previous.documents:
+                documents[entry.source_id] = previous.documents[entry.source_id]
+        summary.documents = sum(len(items) for items in documents.values())
+
+        revisions, chunks = self._build(documents, summary)
+        if not chunks:
+            raise SyncError("no chunks were extracted; the active release is unchanged")
+
+        embedder = CachedEmbedder(self.state, self.embed)
+        vectors = embedder.embed_texts({hash_text(c.document): c.document for c in chunks})
+        summary.embeddings_created = embedder.stats.created
+        summary.embeddings_reused = embedder.stats.reused
+        records = [
+            IndexRecord(id=c.id, document=c.document, metadata=c.metadata, embedding=vectors[hash_text(c.document)])
+            for c in chunks
+        ]
+
+        fingerprint = release_fingerprint(
+            records, revisions, documents, embedder.model, settings.CHROMA_COLLECTION_NAME
+        )
+        if previous is not None and previous.fingerprint == fingerprint:
+            logger.info(f"Sources unchanged; release {previous.release_id} stays active")
+            summary.release_id = previous.release_id
+            return summary
+
+        manifest = self.store.stage(records, revisions, documents, embedder.model, fingerprint=fingerprint)
+        problems = validate_release(
+            self.store,
+            manifest,
+            previous=previous,
+            registry=self.registry,
+            archive=self.archive,
+            allow_removals=allow_removals,
+        )
+        if problems:
+            self.store.discard(manifest.release_id)
+            raise ReleaseValidationError(manifest.release_id, problems)
+        self.store.activate(manifest.release_id)
+        self.store.prune()
+        summary.release_id = manifest.release_id
+        summary.published = True
+        return summary
+
+    def _select(self, source_ids: Sequence[str] | None) -> list[str]:
+        if source_ids is None:
+            skipped = [s.source_id for s in self.registry.sources if s.source_id not in self.adapters]
+            if skipped:
+                logger.warning(f"No adapter for {', '.join(skipped)}; keeping their indexed documents as they are")
+            return [s.source_id for s in self.registry.sources if s.source_id in self.adapters]
+        for source_id in source_ids:
+            self.registry.get(source_id)
+            if source_id not in self.adapters:
+                raise SyncError(f"no adapter is registered for {source_id}")
+        return list(dict.fromkeys(source_ids))
+
+    # -- Discovery and download --------------------------------------------
+
+    def _collect(
+        self,
+        entry: SourceRegistryEntry,
+        previous: ReleaseManifest | None,
+        summary: SyncSummary,
+    ) -> tuple[ReleaseDocument, ...]:
+        """The source's current documents, plus earlier copies of files that changed."""
+        files = self.adapters[entry.source_id].discover(entry, self.fetcher)
+        if not files:
+            raise SyncError(f"{entry.source_id}: discovery found no files; the active release is unchanged")
+        logger.info(f"{entry.source_id}: {len(files)} files")
+
+        current: dict[str, SourceDocument] = {}
+        seen_locations: set[str] = set()
+        for file in files:
+            document = self._obtain(entry, file, summary)
+            current[document.sha256] = document
+            seen_locations.add(_location_key(self._location_for(file, document)))
+
+        kept: dict[str, ReleaseDocument] = {
+            sha256: ReleaseDocument(document=document, current=True) for sha256, document in current.items()
+        }
+        earlier = previous.documents.get(entry.source_id, ()) if previous is not None else ()
+        for item in earlier:
+            sha256 = item.document.sha256
+            if sha256 in kept:
+                continue
+            if any(_location_key(loc) in seen_locations for loc in item.document.locations):
+                kept[sha256] = ReleaseDocument(document=item.document, current=False)
+        return tuple(kept.values())
+
+    def _obtain(self, entry: SourceRegistryEntry, file: DiscoveredFile, summary: SyncSummary) -> SourceDocument:
+        now = self.clock()
+        if file.url is not None:
+            cached = self.state.cached_response(file.url)
+            download = self.fetcher.download(file.url, file.format, cached)
+            self.state.record_response(
+                file.url, CachedResponse(download.sha256, download.etag, download.last_modified)
+            )
+            if download.downloaded:
+                summary.files_downloaded += 1
+            else:
+                summary.files_not_modified += 1
+            sha256 = download.sha256
+            location = SourceLocation(url=file.url, retrieved_at=now)
+        else:
+            assert file.path is not None
+            sha256 = self.archive.store_file(file.path, file.format)
+            summary.files_local += 1
+            location = SourceLocation(local_path=self._relative(file.path), retrieved_at=now)
+        return self.state.record_document(SourceDocument(
+            sha256=sha256,
+            source_id=entry.source_id,
+            format=file.format,
+            locations=(location,),
+        ))
+
+    def _relative(self, path: Path) -> str:
+        try:
+            return path.resolve().relative_to(self.repo_root.resolve()).as_posix()
+        except ValueError:
+            return path.resolve().as_posix()
+
+    def _location_for(self, file: DiscoveredFile, document: SourceDocument) -> SourceLocation:
+        """The recorded location of ``document`` that ``file`` was obtained from."""
+        key = file.url if file.url is not None else f"file:{self._relative(file.path)}"
+        return next(loc for loc in document.locations if _location_key(loc) == key)
+
+    # -- Extraction ---------------------------------------------------------
+
+    def _build(
+        self,
+        documents: dict[str, tuple[ReleaseDocument, ...]],
+        summary: SyncSummary,
+    ) -> tuple[list[ProvisionRevision], list[IndexedChunk]]:
+        """Revisions and chunks for the release, one copy per revision.
+
+        Current documents come first, so a revision found in both a current
+        and an earlier copy is indexed as current.
+        """
+        ordered = [
+            (source_id, item)
+            for current in (True, False)
+            for source_id, items in documents.items()
+            for item in items
+            if item.current is current
+        ]
+        revisions: dict[str, ProvisionRevision] = {}
+        chunks: list[IndexedChunk] = []
+        for source_id, item in ordered:
+            extraction = self._extraction(self.registry.get(source_id), item.document, summary)
+            new = [r for r in extraction.revisions if r.revision_id not in revisions]
+            new_ids = {r.revision_id for r in new}
+            for revision in new:
+                revisions[revision.revision_id] = revision
+            for chunk in extraction.chunks:
+                if chunk.revision_id in new_ids:
+                    chunks.append(chunk.model_copy(
+                        update={"metadata": {**chunk.metadata, "superseded": not item.current}}
+                    ))
+        summary.revisions = len(revisions)
+        summary.chunks = len(chunks)
+        return list(revisions.values()), chunks
+
+    def _extraction(
+        self,
+        entry: SourceRegistryEntry,
+        document: SourceDocument,
+        summary: SyncSummary,
+    ) -> Extraction:
+        adapter = self.adapters.get(entry.source_id)
+        if adapter is None:
+            raise SyncError(f"{entry.source_id} has indexed documents but no adapter to read them")
+        location = _latest_location(document)
+        cache_key = hashlib.sha256(json.dumps([
+            adapter.version,
+            entry.model_dump(mode="json"),
+            document.sha256,
+            _location_key(location),
+            settings.CHUNK_TARGET_TOKENS,
+            settings.CHUNK_OVERLAP_FRACTION,
+        ], sort_keys=True).encode()).hexdigest()
+        cached = self.state.cached_extraction(cache_key)
+        if cached is not None:
+            summary.extractions_reused += 1
+            return Extraction.model_validate_json(cached)
+
+        path = self.archive.verified_path(document.sha256, document.format)
+        try:
+            extraction = adapter.extract(entry, document, path, location)
+        except Exception as exc:
+            raise SyncError(f"{entry.source_id}: could not extract {_location_key(location)}: {exc}") from exc
+        self.state.record_extraction(cache_key, extraction.model_dump_json())
+        summary.extractions_built += 1
+        return extraction
+
+
+@contextmanager
+def open_syncer(registry: SourceRegistry | None = None, root: Path | None = None, **kwargs) -> Iterator[Syncer]:
+    root = root or Path(settings.INDEX_DIR)
+    state = SyncState(root / "state.sqlite3")
+    fetcher = Fetcher.create(Archive(root / "archive"))
+    try:
+        yield Syncer(registry or load_registry(), root, fetcher, state, **kwargs)
+    finally:
+        fetcher.close()
+        state.close()
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def _status(store: IndexStore) -> dict:
+    manifest = store.active_manifest()
+    if manifest is None:
+        return {"active_release": None, "index_dir": str(store.root)}
+    return {
+        "active_release": manifest.release_id,
+        "created_at": manifest.created_at.isoformat(),
+        "chunks": manifest.record_count,
+        "revisions": manifest.revision_count,
+        "sources": {
+            source_id: {
+                "current_documents": sum(item.current for item in items),
+                "earlier_documents": sum(not item.current for item in items),
+            }
+            for source_id, items in manifest.documents.items()
+        },
+        "rollback_target": store.previous_id(),
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m backend.ingestion.sync", description=__doc__.split("\n\n")[0])
+    commands = parser.add_subparsers(dest="command")
+    run = commands.add_parser("run", help="sync sources and publish a release (default)")
+    run.add_argument("--source", action="append", dest="sources", metavar="SOURCE_ID",
+                     help="sync only this source; repeat for several (default: every source with an adapter)")
+    run.add_argument("--allow-removals", action="store_true",
+                     help="publish even if provisions in the active release are gone")
+    commands.add_parser("status", help="show the active release")
+    rollback = commands.add_parser("rollback", help="reactivate the previous release")
+    rollback.add_argument("--to", metavar="RELEASE_ID", help="reactivate this release instead")
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+    store = IndexStore(Path(settings.INDEX_DIR))
+    if args.command == "status":
+        print(json.dumps(_status(store), indent=2))
+        return 0
+    if args.command == "rollback":
+        with _sync_lock(store.root):
+            print(f"Active release: {store.rollback(args.to)}")
+        return 0
+
+    try:
+        with open_syncer() as syncer:
+            summary = syncer.run(
+                getattr(args, "sources", None),
+                allow_removals=getattr(args, "allow_removals", False),
+            )
+    except (SyncError, ReleaseValidationError) as exc:
+        logger.error(str(exc))
+        return 1
+    print(json.dumps(asdict(summary), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -86,11 +86,20 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   │   ├── models.py            # Pydantic request/response models
 │   │   └── middleware.py        # CORS, request logging
 │   ├── ingestion/
-│   │   ├── ingest.py            # Ingestion orchestrator + CLI
+│   │   ├── sync.py              # Sync orchestrator + CLI (run, status, rollback)
+│   │   ├── adapters.py          # Per-source discovery and extraction
+│   │   ├── fetch.py             # Rate-limited, retrying, conditional downloads
+│   │   ├── archive.py           # Content-addressed archive of original files
+│   │   ├── state.py             # Resumable sync state and embedding cache (SQLite)
+│   │   ├── extract.py           # Files to provision revisions and index chunks
+│   │   ├── embeddings.py        # Embedding generation with reuse by text hash
 │   │   ├── parser.py            # PDF/DOCX/HTML parsing
 │   │   ├── chunking.py          # Document-type-aware hierarchical chunking
 │   │   ├── metadata.py          # Legal metadata extraction (statutes, citations)
 │   │   └── normalizer.py        # Header/footer stripping, whitespace normalization
+│   ├── index/
+│   │   ├── releases.py          # Staged releases, atomic activation, rollback, serving
+│   │   └── validate.py          # Pre-publish checks (counts, citations, coverage)
 │   ├── sources/
 │   │   ├── models.py            # Source registry and versioned provision contract
 │   │   ├── registry.py          # Registry loading, file hashing, duplicate merging
@@ -110,12 +119,12 @@ For the full technical architecture, pipeline diagrams, and design rationale, se
 │   │   ├── abbreviations.py     # 35 law enforcement abbreviation mappings
 │   │   └── legal_terms.py       # 34 colloquial-to-legal term mappings
 │   ├── benchmark/               # Exact-citation retrieval benchmark (corpus, labels, runner)
-│   └── tests/                   # 252 test cases (see TESTS.md)
+│   └── tests/                   # 338 test cases (see TESTS.md)
 ├── data/
 │   ├── statute/                 # Wisconsin statute PDFs
 │   ├── case_law/                # Case law PDFs
 │   └── training/                # Training/policy documents (LESB, handbook)
-├── chroma_db/                   # ChromaDB persistent storage (auto-generated)
+├── index/                      # Sync state, archived sources, and index releases (auto-generated)
 ├── frontend/
 │   └── src/
 │       ├── app/                 # Next.js App Router (layout, page, globals.css)
@@ -203,21 +212,34 @@ Place your legal documents in the appropriate `data/` subdirectories:
 | `data/case_law/` | Case law PDFs             | `2023AP001664.pdf`, etc.                            |
 | `data/training/` | Training/policy documents | `LESB.pdf`, `wisconsin_admin_employee_handbook.pdf` |
 
-Run the ingestion pipeline to parse, chunk, embed, and store documents in ChromaDB:
+Each folder is a local source in `backend/sources/registry.json`, which sets its jurisdiction and collection.
+Sync the registered sources and publish a searchable index:
 
 ```bash
-python -m backend.ingestion.ingest
+python -m backend.ingestion.sync
 ```
 
 This will:
 
-1. Parse all PDF/DOCX/HTML files from `data/`
-2. Normalize text (strip headers/footers, collapse whitespace)
-3. Chunk by document type with hierarchical context headers
-4. Extract metadata (statute numbers, case citations, jurisdiction)
-5. Generate embeddings via OpenAI and upsert to ChromaDB
+1. Discover each registered source's files and archive the originals under `index/archive/`, keyed by SHA-256
+2. Parse, normalize, and chunk files it has not seen before, recording each file as a provision revision
+3. Embed only chunk text it has not embedded before with the configured model
+4. Stage the vector and keyword indexes together as a new release under `index/releases/`
+5. Validate the release (counts, citation links, covered units, nothing silently dropped) and only then make it active
 
-The vector store persists to `chroma_db/` — you only need to run this once unless documents change.
+Rerun it whenever documents change.
+An unchanged run makes no embedding calls and keeps the active release, and a run that fails partway resumes from its cached downloads, extractions, and embeddings.
+If validation fails, the previous release stays active.
+
+```bash
+python -m backend.ingestion.sync run --source local-wi-statutes   # sync one source
+python -m backend.ingestion.sync run --allow-removals             # publish even if provisions disappeared
+python -m backend.ingestion.sync status                           # show the active release
+python -m backend.ingestion.sync rollback                         # reactivate the previous release
+```
+
+Official publisher sources sync once an adapter for that publisher is registered in `backend/ingestion/adapters.py`.
+Until then, `sync` skips them.
 
 ### 6. Start the Backend Server
 
@@ -346,7 +368,7 @@ Open **http://localhost:3000** in your browser.
 ## Running Tests
 
 ```bash
-# All tests (252 test cases)
+# All tests (338 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -357,7 +379,8 @@ pytest backend/tests/test_api.py -v          # 9 API tests
 pytest backend/tests/test_ingestion.py -v    # 35 ingestion tests
 pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
 pytest backend/tests/test_cross_ref.py -v    # 16 cross-reference tests
-pytest backend/tests/test_rag_evals.py -v    # 98 RAG evaluation tests
+pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
+pytest backend/tests/test_rag_evals.py -v    # 98 RAG evaluation tests (needs a published index)
 ```
 
 ### Exact-Citation Retrieval Benchmark
@@ -391,11 +414,18 @@ All settings are managed via environment variables loaded from `.env` through `p
 | `API_PORT`               | `8000`                      | Backend server port                                        |
 | `CORS_ORIGINS`           | `["http://localhost:3000"]` | Allowed CORS origins (JSON array)                          |
 | `RAW_DATA_DIR`           | `./data`                    | Root directory for legal documents                         |
-| `CHROMA_DB_DIR`          | `./chroma_db`               | ChromaDB persistent storage directory                      |
-| `CHROMA_COLLECTION_NAME` | `wisconsin_legal_corpus`    | ChromaDB collection name                                   |
+| `INDEX_DIR`              | `./index`                   | Sync state, archived source files, and index releases      |
+| `INDEX_RELEASES_TO_KEEP` | `3`                         | Releases kept on disk, including the active one, for rollback |
+| `CHROMA_COLLECTION_NAME` | `wisconsin_legal_corpus`    | ChromaDB collection name within each release               |
 | `EMBEDDING_BATCH_SIZE`   | `100`                       | Documents per embedding API batch                          |
 | `CHUNK_TARGET_TOKENS`    | `1000`                      | Target tokens per chunk                                    |
 | `CHUNK_OVERLAP_FRACTION` | `0.15`                      | Overlap between adjacent chunks (0.0–1.0)                  |
+| `SYNC_REQUEST_INTERVAL_SECONDS` | `1.0`                | Minimum delay between requests to the same publisher host  |
+| `SYNC_MAX_ATTEMPTS`      | `4`                         | Attempts per download before the sync fails                |
+| `SYNC_RETRY_BACKOFF_SECONDS` | `2.0`                   | First retry delay, doubled on each later retry             |
+| `SYNC_MAX_RETRY_AFTER_SECONDS` | `300`                 | Longest `Retry-After` the sync waits before failing        |
+| `SYNC_TIMEOUT_SECONDS`   | `60`                        | Timeout for each download request                          |
+| `SYNC_USER_AGENT`        | `LegalDeskSync/1.0`         | User-Agent sent to publishers                              |
 
 ---
 

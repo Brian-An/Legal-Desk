@@ -1,7 +1,7 @@
 """Tests for the API layer (routes, middleware, response format)."""
 
 from datetime import date
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -96,12 +96,9 @@ def _patch_pipeline():
 
 
 class TestHealthEndpoint:
-    @patch("backend.api.routes.get_chroma_client")
-    @patch("backend.api.routes.get_or_create_collection")
-    def test_health_returns_ok(self, mock_collection_fn, mock_client):
-        mock_col = MagicMock()
-        mock_col.count.return_value = 42
-        mock_collection_fn.return_value = mock_col
+    @patch("backend.api.routes.open_active_index")
+    def test_health_returns_ok(self, mock_open_index):
+        mock_open_index.return_value.collection.count.return_value = 42
 
         resp = client.get("/api/health")
         assert resp.status_code == 200
@@ -109,8 +106,8 @@ class TestHealthEndpoint:
         assert data["status"] == "ok"
         assert data["collection_count"] == 42
 
-    @patch("backend.api.routes.get_chroma_client", side_effect=Exception("db down"))
-    def test_health_degraded_on_error(self, mock_client):
+    @patch("backend.api.routes.open_active_index", side_effect=Exception("db down"))
+    def test_health_degraded_on_error(self, mock_open_index):
         resp = client.get("/api/health")
         assert resp.status_code == 200
         assert resp.json()["status"] == "degraded"

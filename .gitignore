@@ -91,6 +91,7 @@ Thumbs.db
 .vercel
 
 chroma_db/
+/index/
 CLAUDE.md
 .claude/
 

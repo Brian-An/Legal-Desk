@@ -8,11 +8,8 @@ from dataclasses import dataclass
 
 from rank_bm25 import BM25Okapi
 
-from backend.ingestion.ingest import (
-    get_chroma_client,
-    get_or_create_collection,
-    generate_embeddings,
-)
+from backend.index.releases import get_index_store, open_active_index
+from backend.ingestion.embeddings import generate_embeddings
 from backend.retrieval.scope import STATE_CODE, RetrievalScope
 
 logger = logging.getLogger(__name__)
@@ -37,36 +34,43 @@ class CorpusSnapshot:
         return {meta[STATE_CODE] for meta in self.metadatas if meta.get(STATE_CODE)}
 
 
-_snapshot: CorpusSnapshot | None = None
+# The snapshot of one release, with that release's ID.
+_snapshot: tuple[str, CorpusSnapshot] | None = None
 
 
-def get_corpus_snapshot(collection=None) -> CorpusSnapshot:
-    """Build or return the cached snapshot of the ChromaDB collection."""
+def get_corpus_snapshot(release_id: str | None = None) -> CorpusSnapshot:
+    """Build or return the cached snapshot of a release's keyword corpus.
+
+    Defaults to the active release. The cache follows the active release, so
+    publishing or rolling back swaps the keyword index together with the
+    vector index.
+    """
     global _snapshot
 
-    if _snapshot is not None:
-        return _snapshot
+    if release_id is None:
+        release_id = get_index_store().require_active_id()
+    if _snapshot is not None and _snapshot[0] == release_id:
+        return _snapshot[1]
 
-    if collection is None:
-        collection = get_or_create_collection(get_chroma_client())
-    logger.info("Building corpus snapshot and BM25 index from ChromaDB collection...")
-    all_data = collection.get(include=["documents", "metadatas"])
-    documents = all_data["documents"]
+    logger.info(f"Building corpus snapshot and BM25 index for release {release_id}...")
+    rows = get_index_store().keyword_rows(release_id)
+    documents = [row.document for row in rows]
 
     bm25 = None
     if documents:
         # Tokenize: lowercase + whitespace split
         bm25 = BM25Okapi([doc.lower().split() for doc in documents])
     else:
-        logger.warning("BM25 index: empty corpus, no documents in collection")
+        logger.warning("BM25 index: empty corpus, no documents in release")
 
-    _snapshot = CorpusSnapshot(all_data["ids"], documents, all_data["metadatas"], bm25)
-    logger.info(f"Corpus snapshot built with {len(_snapshot.ids)} documents")
-    return _snapshot
+    snapshot = CorpusSnapshot([row.id for row in rows], documents, [row.metadata for row in rows], bm25)
+    _snapshot = (release_id, snapshot)
+    logger.info(f"Corpus snapshot built with {len(snapshot.ids)} documents")
+    return snapshot
 
 
 def invalidate_corpus_cache() -> None:
-    """Clear the corpus snapshot. Call after re-ingestion."""
+    """Clear the corpus snapshot."""
     global _snapshot
     _snapshot = None
     logger.info("Corpus snapshot invalidated")
@@ -125,8 +129,8 @@ def execute_hybrid_search(
         List of dicts with keys: id, document, metadata, rrf_score.
         Sorted by rrf_score descending.
     """
-    client = get_chroma_client()
-    collection = get_or_create_collection(client)
+    active = open_active_index()
+    collection = active.collection
 
     # --- Semantic search ---
     if query_embedding is None:
@@ -152,7 +156,7 @@ def execute_hybrid_search(
         }
 
     # --- BM25 search ---
-    snapshot = get_corpus_snapshot(collection)
+    snapshot = get_corpus_snapshot(active.release_id)
 
     bm25_ranking_ids: list[str] = []
     if snapshot.bm25 is not None:

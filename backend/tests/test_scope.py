@@ -1,8 +1,8 @@
 """Tests for jurisdiction, agency, and as-of scoping across every retrieval path.
 
-The regression corpus runs in an in-memory ChromaDB with a deterministic
-bag-of-words embedding, so vector search, BM25, and cross-reference lookup
-all run for real without network access.
+The regression corpus is published as a temporary index release with a
+deterministic bag-of-words embedding, so vector search, BM25, and
+cross-reference lookup all run for real without network access.
 """
 
 import hashlib
@@ -10,15 +10,19 @@ import math
 from datetime import date
 from unittest.mock import patch
 
-import chromadb
 import pytest
 from fastapi.testclient import TestClient
 
 from backend.benchmark.dataset import load_questions
+from backend.config import settings
+from backend.index.releases import IndexRecord, IndexStore
 from backend.main import app
 from backend.retrieval.context import build_context_window
 from backend.retrieval.cross_ref import fetch_cross_referenced_chunks
-from backend.retrieval.hybrid_search import execute_hybrid_search, invalidate_corpus_cache
+from backend.retrieval.hybrid_search import (
+    execute_hybrid_search,
+    invalidate_corpus_cache,
+)
 from backend.retrieval.pipeline import retrieve
 from backend.retrieval.query_expand import enhance_query
 from backend.retrieval.scope import (
@@ -116,27 +120,19 @@ CORPUS = [
 
 
 @pytest.fixture()
-def collection():
-    client = chromadb.EphemeralClient()
-    name = "scope_regression"
-    if name in [c.name for c in client.list_collections()]:
-        client.delete_collection(name)
-    col = client.create_collection(name, metadata={"hnsw:space": "cosine"})
-    col.add(
-        ids=[c["id"] for c in CORPUS],
-        documents=[c["document"] for c in CORPUS],
-        metadatas=[c["metadata"] for c in CORPUS],
-        embeddings=_embed([c["document"] for c in CORPUS]),
-    )
+def collection(tmp_path, monkeypatch):
+    store = IndexStore(tmp_path)
+    records = [
+        IndexRecord(id=c["id"], document=c["document"], metadata=c["metadata"], embedding=vector)
+        for c, vector in zip(CORPUS, _embed([c["document"] for c in CORPUS]), strict=True)
+    ]
+    manifest = store.stage(records, (), {}, "bag-of-words", collection_name="scope_regression")
+    store.activate(manifest.release_id)
+    monkeypatch.setattr(settings, "INDEX_DIR", str(tmp_path))
     invalidate_corpus_cache()
-    with (
-        patch("backend.retrieval.hybrid_search.get_chroma_client", return_value=client),
-        patch("backend.retrieval.hybrid_search.get_or_create_collection", return_value=col),
-        patch("backend.retrieval.hybrid_search.generate_embeddings", side_effect=_embed),
-    ):
-        yield col
+    with patch("backend.retrieval.hybrid_search.generate_embeddings", side_effect=_embed):
+        yield store.open_active().collection
     invalidate_corpus_cache()
-    client.delete_collection(name)
 
 
 def _ids(results: list[dict]) -> set[str]:
