@@ -49,6 +49,14 @@ def _designation(provision_id: str) -> str:
     return provision_id.split(":", 2)[2]
 
 
+def _unit_key(label: str) -> str | None:
+    """A hierarchy label in the form coverage units are compared in; None for one that cannot be a unit."""
+    try:
+        return normalize_designation(label)
+    except ValueError:
+        return None
+
+
 def _check_counts(store: IndexStore, manifest: ReleaseManifest, rows: list[KeywordRow]) -> list[str]:
     problems: list[str] = []
     collection = store.open_collection(manifest.release_id)
@@ -130,11 +138,16 @@ def _check_coverage(
         for source_id, items in manifest.documents.items()
         for item in items
     }
+    # A unit is covered by a provision numbered under it, or by one that the
+    # publisher places under it, such as an Illinois section within "625 ILCS 5/Ch. 11 Art. V".
     designations_by_source: dict[str, set[str]] = {}
     for revision in revisions:
         source_id = source_of.get(revision.source_sha256)
         if source_id is not None:
-            designations_by_source.setdefault(source_id, set()).add(_designation(revision.provision_id))
+            designations_by_source.setdefault(source_id, set()).update({
+                _designation(revision.provision_id),
+                *filter(None, (_unit_key(level.label) for level in revision.hierarchy)),
+            })
     problems: list[str] = []
     for source_id in manifest.documents:
         found = designations_by_source.get(source_id, set())

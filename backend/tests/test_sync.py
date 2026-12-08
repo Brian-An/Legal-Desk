@@ -23,7 +23,7 @@ from backend.index.releases import (
     open_active_index,
 )
 from backend.index.validate import ReleaseValidationError, validate_release
-from backend.ingestion.adapters import DiscoveredFile, LocalFolderAdapter
+from backend.ingestion.adapters import DiscoveredFile, LocalFolderAdapter, RelatedFiles
 from backend.ingestion.archive import Archive, ArchiveError
 from backend.ingestion.extract import Extraction, IndexedChunk, chunk_metadata
 from backend.ingestion.fetch import (
@@ -134,12 +134,16 @@ class FixtureStatuteAdapter:
         soup = BeautifulSoup(fetcher.get_bytes(str(entry.discovery_url)), "html.parser")
         return [DiscoveredFile(format=FileFormat.HTML, url=f"{HOST}{a['href']}") for a in soup.find_all("a")]
 
+    def requirements(self, entry: SourceRegistryEntry, document: SourceDocument, path: Path) -> list[DiscoveredFile]:
+        return []
+
     def extract(
         self,
         entry: SourceRegistryEntry,
         document: SourceDocument,
         path: Path,
         location: SourceLocation,
+        related: RelatedFiles,
     ) -> Extraction:
         soup = BeautifulSoup(path.read_text(), "html.parser")
         revisions, chunks = [], []

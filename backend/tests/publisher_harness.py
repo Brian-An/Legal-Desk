@@ -64,6 +64,44 @@ RULE_PAGES_AMENDED = {
     f"{MN}/rules/7502/": "mn-rules-7502-parts-amended.html",
     f"{MN}/rules/7502/full": "mn-rules-7502-amended.html",
 }
+IL = "https://www.ilga.gov"
+IL_FTP = "https://ftp.ilga.gov"
+IL_SECTIONS = f"{IL}/Documents/legislation/ilcs/documents"
+IL_STATUTE_PAGES = {
+    f"{IL_FTP}/ILCS/aReadMe/Section%20Sequence.txt": "il-section-sequence.txt",
+    f"{IL_SECTIONS}/062500050K11-501.htm": "il-625-5-11-501.htm",
+    f"{IL_SECTIONS}/062500050K11-501.01.htm": "il-625-5-11-501.01.htm",
+    f"{IL_SECTIONS}/062500050K11-504.htm": "il-625-5-11-504.htm",
+    f"{IL_SECTIONS}/072500050K107-14.htm": "il-725-5-107-14.htm",
+    f"{IL_SECTIONS}/072500050K108-13.htm": "il-725-5-108-13.htm",
+    f"{IL_FTP}/Public%20Acts/104/104-0695.htm": "il-pa-104-0695.htm",
+}
+# Section 107-14 as compiled ahead of a made-up Public Act that takes effect later.
+IL_STATUTE_PAGES_AMENDED = {
+    **IL_STATUTE_PAGES,
+    f"{IL_SECTIONS}/072500050K107-14.htm": "il-725-5-107-14-amended.htm",
+    f"{IL_FTP}/Public%20Acts/104/104-0900.htm": "il-pa-104-0900.htm",
+}
+IL_JCAR = f"{IL}/agencies/JCAR"
+IL_RULE_PAGES = {
+    f"{IL_JCAR}/Sections?PartID=02001286": "il-jcar-sections-1286.html",
+    f"{IL_JCAR}/Sections?PartID=02001720": "il-jcar-sections-1720.html",
+    f"{IL_JCAR}/EntirePart?titlepart=02001286": "il-jcar-part-1286.html",
+    f"{IL_JCAR}/EntirePart?titlepart=02001720": "il-jcar-part-1720.html",
+    **{
+        f"{IL}/commission/jcar/admincode/020/{name}.html": f"il-jcar-{name}.html"
+        for name in (
+            "020012860A00300R", "020012860C02100R", "020012860D03100R", "020012860D03400R",
+            "020017200A00100R", "020017200B01000R",
+        )
+    },
+}
+# Section 1286.310 under a made-up later notice, which the Part's SOURCE line lists.
+IL_RULE_PAGES_AMENDED = {
+    **IL_RULE_PAGES,
+    f"{IL_JCAR}/EntirePart?titlepart=02001286": "il-jcar-part-1286-amended.html",
+    f"{IL}/commission/jcar/admincode/020/020012860D03100R.html": "il-jcar-020012860D03100R-amended.html",
+}
 RULE_PDFS = {
     url: f"%PDF-1.7 {url.rsplit('/', 2)[-2:]} fixture".encode()
     for url in (

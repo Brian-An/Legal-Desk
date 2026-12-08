@@ -23,7 +23,7 @@ The test suite has **16 test files** with **521 test cases** covering unit tests
 | Chunking | `test_chunking_structure.py` | 21 | Structural chunks per source type, section context, duplicate accounting |
 | Retrieval | `test_retrieval.py` | 16 | Query expansion, relevance boost, hybrid search |
 | Cross-References | `test_cross_ref.py` | 18 | Cross-reference detection, context window assembly |
-| Scope | `test_scope.py` | 62 | Jurisdiction, locality, agency, access, and as-of filtering on every retrieval path; scope resolution |
+| Scope | `test_scope.py` | 63 | Jurisdiction, locality, agency, access, and as-of filtering on every retrieval path; scope resolution |
 | LLM | `test_llm.py` | 3 | Completion parameters and token-limit handling |
 | Cited Answers | `test_cited_response.py` | 3 | Excerpt validation and insufficient evidence |
 | Exact Citations | `test_citations.py` | 52 | Citation parsing, lookup-only queries, publisher links, provision resolution, pinning, the no-model `/chat` path |
@@ -33,6 +33,7 @@ The test suite has **16 test files** with **521 test cases** covering unit tests
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
 | Court opinions | `test_court_opinions.py` | 30 | Illinois opinion PDFs and feed, slip-to-final versions, the recent-only feed, verified backfill |
 | Publishers | `test_publishers.py` | 30 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
+| Illinois Publishers | `test_illinois_publishers.py` | 40 | ILCS section pages and JCAR rules, Public Act reconciliation, rule notices, unresolved versions, current and historical questions across Wisconsin, Minnesota, and Illinois |
 | Local sources | `test_local_sources.py` | 49 | Approval manifests, steps, tables, pages, verified OCR, manual replacement, agency, locality, and access boundaries |
 | RAG Evaluation | `test_rag_evals.py` | 98 | End-to-end pipeline with real ChromaDB + OpenAI |
 
@@ -45,7 +46,7 @@ The test suite has **16 test files** with **521 test cases** covering unit tests
 ## Running Tests
 
 ```bash
-# All tests (561 test cases)
+# All tests (602 test cases)
 pytest backend/tests/ -v
 
 # Quick run — unit tests only (no API key needed)
@@ -58,6 +59,7 @@ pytest backend/tests/test_retrieval.py -v    # 16 retrieval tests
 pytest backend/tests/test_cross_ref.py -v    # 18 cross-reference tests
 pytest backend/tests/test_sync.py -v         # 32 sync and publishing tests
 pytest backend/tests/test_publishers.py -v   # 29 Wisconsin and Minnesota statute adapter tests
+pytest backend/tests/test_illinois_publishers.py -v # 40 Illinois statute and rule adapter tests
 pytest backend/tests/test_court_opinions.py -v   # 30 Illinois Supreme Court opinion tests
 pytest backend/tests/test_local_sources.py -v # 49 municipal code and agency policy tests
 

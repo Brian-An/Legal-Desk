@@ -5,8 +5,14 @@ manifest, the manifest (``backend.ingestion.local_sources``). An official
 source needs an adapter that knows its publisher's catalog, registered in
 ``backend.ingestion.publishers.PUBLISHER_ADAPTERS`` under the registry
 ``source_id``.
+
+Most files are read on their own. A file whose meaning depends on another
+publication, such as a statute section shown as amended by an act that is
+not yet in force, names that publication in ``requirements``: the sync
+downloads it beside the file and hands it to ``extract`` in ``related``.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -49,6 +55,10 @@ class DiscoveredFile:
             raise ValueError("a discovered file needs exactly one of url or path")
 
 
+# Archived files that an extraction reads besides its own, by the URL each was downloaded from.
+RelatedFiles = Mapping[str, Path]
+
+
 class SourceAdapter(Protocol):
     # Part of the extraction cache key: change it when ``extract`` output changes.
     version: str
@@ -57,14 +67,26 @@ class SourceAdapter(Protocol):
         """Every file the source currently publishes within its coverage."""
         ...
 
+    def requirements(self, entry: SourceRegistryEntry, document: SourceDocument, path: Path) -> list[DiscoveredFile]:
+        """Other published files that ``extract`` reads for the archived file at ``path``.
+
+        Derived from the file's own content, so a sync can recompute them
+        for any archived copy. Empty when the file is read on its own.
+        """
+        ...
+
     def extract(
         self,
         entry: SourceRegistryEntry,
         document: SourceDocument,
         path: Path,
         location: SourceLocation,
+        related: RelatedFiles,
     ) -> Extraction:
-        """Revisions and index chunks from the archived file at ``path``."""
+        """Revisions and index chunks from the archived file at ``path``.
+
+        ``related`` holds the archived copy of each of the file's ``requirements``.
+        """
         ...
 
     def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
@@ -96,12 +118,16 @@ class LocalFolderAdapter:
             if path.is_file() and FORMAT_BY_SUFFIX.get(path.suffix.lower()) in formats
         ]
 
+    def requirements(self, entry: SourceRegistryEntry, document: SourceDocument, path: Path) -> list[DiscoveredFile]:
+        return []
+
     def extract(
         self,
         entry: SourceRegistryEntry,
         document: SourceDocument,
         path: Path,
         location: SourceLocation,
+        related: RelatedFiles,
     ) -> Extraction:
         return extract_document(entry, document, path, location)
 

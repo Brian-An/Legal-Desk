@@ -46,7 +46,7 @@ from urllib.parse import urlsplit
 import httpx
 from bs4 import BeautifulSoup
 
-from backend.ingestion.adapters import DiscoveredFile
+from backend.ingestion.adapters import DiscoveredFile, RelatedFiles
 from backend.ingestion.extract import Extraction
 from backend.ingestion.fetch import Fetcher
 from backend.ingestion.opinions import (
@@ -296,6 +296,9 @@ class IllinoisSupremeCourtAdapter:
     def extraction_inputs(self, entry: SourceRegistryEntry, document: SourceDocument) -> str:
         return ""
 
+    def requirements(self, entry: SourceRegistryEntry, document: SourceDocument, path: Path) -> list[DiscoveredFile]:
+        return []
+
     def discover(self, entry: SourceRegistryEntry, fetcher: Fetcher) -> list[DiscoveredFile]:
         """The feed's opinions, then backfill opinions the feed does not list.
 
@@ -324,6 +327,7 @@ class IllinoisSupremeCourtAdapter:
         document: SourceDocument,
         path: Path,
         location: SourceLocation,
+        related: RelatedFiles,
     ) -> Extraction:
         if location.listing is None or location.url is None:
             raise ValueError(f"{location.url or location.local_path} was not found through the court's listing")

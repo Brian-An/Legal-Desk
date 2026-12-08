@@ -133,7 +133,7 @@ def parse_opinion_revision(pdf: OpinionPdf, path: Path):
     )
     document = SourceDocument(sha256="0" * 64, source_id=SOURCE, format=FileFormat.PDF, locations=(location,))
     adapter = IllinoisSupremeCourtAdapter()
-    (revision,) = adapter.extract(load_registry().get(SOURCE), document, path, location).revisions
+    (revision,) = adapter.extract(load_registry().get(SOURCE), document, path, location, {}).revisions
     return revision
 
 

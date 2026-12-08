@@ -115,6 +115,11 @@ _STATUTE_PATTERNS: list[tuple[int, re.Pattern]] = [
     # "Trans 311.06 Approved techniques", "LES 3.07 Curriculum", "A-E 2.01 ...".
     # Codes are at most two short words, so "Section 3.1" and "Chapter 9.2" never match.
     (1, re.compile(r"^([A-Z][A-Za-z]{0,5}(?:[- ][A-Z][A-Za-z]{0,5})? \d{1,4}\.\d{1,4}) +[A-Z]", re.MULTILINE)),
+    # Level 1 — Illinois Compiled Statutes and Administrative Code sections, cited in full:
+    # "625 ILCS 5/11-501 Driving while ...", "20 Ill. Adm. Code 1286.10 Definitions",
+    # "20 Ill. Adm. Code 1720.Appendix A Physical Fitness Standards".
+    (1, re.compile(r"^(\d{1,4} ILCS \d+(?:\.\d+)?/[\w.-]+) +[A-Z]", re.MULTILINE)),
+    (1, re.compile(r"^(\d{1,3} Ill\. Adm\. Code \d{1,4}\.(?:\d+|[A-Z][a-z]+ [A-Z]+)) +[A-Z]", re.MULTILINE)),
     # Level 1 — "Section X." or "SECTION X."
     (1, re.compile(r"^(Section\s+\d+[A-Za-z]?\.?)\s", re.MULTILINE | re.IGNORECASE)),
     # Level 2 — Numbered subsections: "(1)", "(2m)"

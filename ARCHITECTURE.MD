@@ -157,7 +157,7 @@ Ingestion is an offline, incremental sync (`python -m backend.ingestion.sync`) t
 | Normalize     | `normalizer.py` | `normalize_text()`   | Two-stage pipeline: `strip_headers_footers()` removes page numbers, copyright lines, and date headers via regex patterns; `normalize_whitespace()` collapses excessive spacing. Preserves all legal markers (Chapter, §, Section).                                                                                                                            |
 | Chunk         | `chunking.py`   | `chunk_document()`   | **Document-type-aware hierarchical chunking** with three configs (`STATUTE_CONFIG`, `CASE_LAW_CONFIG`, `TRAINING_CONFIG`). Detects hierarchy via regex patterns, builds context breadcrumbs (e.g. `Chapter 943 > § 940.01 > (2) > (a)`), splits at legal boundaries with ~1 000-token targets and 15% overlap. A `structural` strategy (per document type, `CHUNK_STRATEGIES`) instead packs rule parts into small chunks that tile their section; see `backend/benchmark/results/chunking.md` for why statutes keep windows. Token counting via **tiktoken** `cl100k_base`. |
 | Metadata      | `metadata.py`   | `extract_metadata()` | Extracts statute numbers (`§ X.XX`), case citations (`2023 WI App X`), chapter numbers; infers source type and jurisdiction; writes the jurisdiction, agency, and effective-date scope fields retrieval filters on.                                                                                                                                                     |
-| Extract       | `extract.py`, `publishers.py` | `extract_document()`, `WisconsinStatutesAdapter`, `MinnesotaStatutesAdapter` | Local files become one `ProvisionRevision` each. The Wisconsin LRB and Minnesota Revisor adapters read one chapter page per covered chapter and make one revision per section, with deep links, subsection anchors, history notes, repealed stubs, and effective dates from the publishers' own notes. Court opinions (`publishers/illinois_courts.py`, `opinions.py`) are one PDF per opinion, found through the Supreme Court of Illinois's feed and a verified CourtListener backfill (`backfill.py`): each version (slip, final, modified on rehearing) is a revision of the opinion, the preferred version is current and earlier ones are superseded, and chunks hold whole numbered paragraphs of one opinion part, cited as "People v. Smith, 2026 IL 132018, ¶¶ 3-7". Every chunk carries `provision_id`, `revision_id`, `source_id`, `jurisdiction_code`, and effective dates in its metadata. |
+| Extract       | `extract.py`, `publishers/` | `extract_document()`, `WisconsinStatutesAdapter`, `MinnesotaStatutesAdapter`, `IllinoisStatutesAdapter` | Local files become one `ProvisionRevision` each. The Wisconsin LRB and Minnesota Revisor adapters read one chapter page per covered chapter, and the Illinois adapters read one page per section, making one revision per section with deep links, subsection anchors, history notes, repealed stubs, and effective dates from the publishers' own notes. A section whose meaning depends on another publication, such as the Public Act that amends it, names it in `requirements()`, and the sync archives that file and hands it to the extraction. Court opinions (`publishers/illinois_courts.py`, `opinions.py`) are one PDF per opinion, found through the Supreme Court of Illinois's feed and a verified CourtListener backfill (`backfill.py`): each version (slip, final, modified on rehearing) is a revision of the opinion, the preferred version is current and earlier ones are superseded, and chunks hold whole numbered paragraphs of one opinion part, cited as "People v. Smith, 2026 IL 132018, ¶¶ 3-7". Every chunk carries `provision_id`, `revision_id`, `source_id`, `jurisdiction_code`, and effective dates in its metadata. |
 | Embed         | `embeddings.py` | `CachedEmbedder`     | Embeds only chunk text whose hash is not cached for the configured model (`text-embedding-3-small`, batch size 100). Embedding text = `context_header + content`. Each batch is saved as it finishes, so a failed run resumes. |
 | Publish       | `sync.py`, `index/releases.py`, `index/validate.py` | `Syncer.run()` | Stages ChromaDB and the BM25 corpus as one release, validates it against the active release and the registry, and activates it atomically. A changed file keeps its earlier copy as a superseded document while that copy holds a revision no current copy has. |
 
@@ -274,7 +274,7 @@ Generation transforms the retrieved context into a coherent, safe natural-langua
 
 **Decision**: Every collection is declared in `backend/sources/registry.json`, and indexed law is stored as provisions with immutable, content-addressed revisions.
 
-- A **registry entry** names the publisher, jurisdiction (`us-wi`, `us-mn`), collection, discovery URL or local path, file formats, coverage, and update signals.
+- A **registry entry** names the publisher, jurisdiction (`us-wi`, `us-mn`, `us-il`), collection, discovery URL or local path, file formats, coverage, and update signals.
 - A **source document** is an archived file identified by the SHA-256 of its bytes.
   Byte-identical copies merge into one document with several locations.
 - A **provision ID** depends only on where the provision sits in the law, e.g. `us-wi:statutes:346.63`, so it stays the same across editions.
@@ -292,10 +292,21 @@ A scanned PDF page is read by OCR only when the manifest lists the hash of OCR t
 A missing effective date stays unknown and makes the answer `unknown` rather than being guessed.
 The publication date and the fetch date never decide which revision is current.
 
-Neither pilot publisher prints an effective date on each section, but both mark text that takes effect later.
+Wisconsin and Minnesota do not print an effective date on each section, but both mark text that takes effect later.
 Wisconsin's note ("Sub. (1) is shown as amended eff. 1-4-27 ... Prior to 1-4-27 it reads: ...") gives the date and the prior text, so the adapter records the shown text starting on that date and the rebuilt prior text ending on it.
 Minnesota's note ("The amendment to subdivision 13 ... is effective January 1, 2028") gives the date but not the prior text, so the section is indexed only from that date.
 A note in any other form fails the sync, so text that is not yet in force never passes for current law.
+
+Illinois dates every section.
+A statute's source note ("P.A. 101-363, eff. 8-9-19; 102-982, eff. 7-1-23") lists each Public Act that changed it, and the text took effect when the last of them did.
+The General Assembly compiles an Act before it takes effect and may drop the text still in force, so a section listing an Act effective after the compilation date is reconciled with the Act, which prints the section with removed words struck through and new words underlined.
+The Act's new text must match the section, and its old text becomes the prior revision, ending on the Act's date; where the page shows both versions, the Act must match both.
+A rule section's source note names the Illinois Register notice that last changed it, which must appear in the Part's SOURCE line.
+Its history is the Part's list of notices, dated only for the section's own, so a later copy of the section dates the end of the earlier one when no other notice came between them.
+An earlier copy of a changed file is read with the Act or Part page it was read with while current.
+Versions that do not reconcile are kept without dates or chunks, so they never answer as current law.
+
+Current queries keep a replaced edition while its recorded end is still ahead, so a rule posted before it takes effect does not hide the rule still in force.
 
 **Rationale**: Officers need the law as it stands on the date of an incident, across more than one state.
 Stable provision IDs let amendments replace current text while earlier versions stay available for historical questions, and content hashes make re-downloads and duplicate files idempotent.
