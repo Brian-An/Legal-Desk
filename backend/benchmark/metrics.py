@@ -68,6 +68,8 @@ class QuestionResult:
     provisions_found: list[str]
     provisions_missed: list[str]
     first_relevant_rank: int | None  # within the full ranking, any provision
+    # Fraction of required provisions in the context window; None for unanswerable.
+    context_recall: float | None
     wrong_jurisdiction_hits: int
     wrong_version_hits: int
     # Fraction of required exceptions present in the context window.
@@ -79,6 +81,8 @@ class QuestionResult:
     # repeat source text already in the context (overlapping chunks).
     context_tokens: int = 0
     duplicated_tokens: int = 0
+    # Wall time of retrieval, including the query embedding request.
+    retrieval_ms: float = 0.0
     top_k: list[dict] = field(default_factory=list)
 
 
@@ -92,6 +96,7 @@ def evaluate_question(
     k: int = 5,
     context_tokens: int = 0,
     duplicated_tokens: int = 0,
+    retrieval_ms: float = 0.0,
 ) -> QuestionResult:
     top_k = ranked[:k]
 
@@ -108,6 +113,8 @@ def evaluate_question(
             ranks.append(rank)
 
     recall = len(found) / len(question.provisions) if question.provisions else None
+    in_context = sum(any(provision_matches(c, p) for c in context) for p in question.provisions)
+    context_recall = in_context / len(question.provisions) if question.provisions else None
 
     exceptions_missed = [
         e.citation for e in question.exceptions
@@ -127,6 +134,7 @@ def evaluate_question(
         provisions_found=found,
         provisions_missed=missed,
         first_relevant_rank=min(ranks) if ranks else None,
+        context_recall=context_recall,
         wrong_jurisdiction_hits=sum(is_wrong_jurisdiction(c, question, corpus) for c in top_k),
         wrong_version_hits=sum(is_wrong_version(c, question, corpus) for c in top_k),
         exception_coverage=exception_coverage,
@@ -135,6 +143,7 @@ def evaluate_question(
         low_confidence=low_confidence,
         context_tokens=context_tokens,
         duplicated_tokens=duplicated_tokens,
+        retrieval_ms=retrieval_ms,
         top_k=[
             {
                 "rank": rank,
@@ -159,6 +168,7 @@ class Summary:
     recall_at_k: float | None  # mean over answerable questions
     full_recall_rate: float | None  # share of answerable questions with every provision found
     mrr: float | None  # over answerable questions, 0 when nothing relevant is ranked
+    context_recall: float | None  # mean over answerable questions
     wrong_jurisdiction_hits: int
     wrong_jurisdiction_rate: float | None  # share of all top-k slots
     wrong_version_hits: int
@@ -166,14 +176,20 @@ class Summary:
     exception_coverage: float | None
     full_exception_rate: float | None
     low_confidence_rate: float
+    # LOW_CONFIDENCE rates split by whether the corpus answers the question:
+    # lower is better for answerable questions, higher for unanswerable ones.
+    low_confidence_answerable: float | None
+    low_confidence_unanswerable: float | None
     mean_context_tokens: float | None
     max_context_tokens: int
     # Share of all context tokens that repeat text already in the context.
     duplicated_token_share: float | None
+    median_retrieval_ms: float | None
 
 
 def summarize(results: list[QuestionResult]) -> Summary:
     answerable = [r for r in results if r.recall_at_k is not None]
+    unanswerable = [r for r in results if r.recall_at_k is None]
     with_exceptions = [r for r in results if r.exception_coverage is not None]
     slots = sum(len(r.top_k) for r in results)
     context_tokens = sum(r.context_tokens for r in results)
@@ -182,6 +198,7 @@ def summarize(results: list[QuestionResult]) -> Summary:
         recall_at_k=_mean([r.recall_at_k for r in answerable]),
         full_recall_rate=_mean([float(r.recall_at_k == 1.0) for r in answerable]),
         mrr=_mean([1 / r.first_relevant_rank if r.first_relevant_rank else 0.0 for r in answerable]),
+        context_recall=_mean([r.context_recall for r in answerable]),
         wrong_jurisdiction_hits=sum(r.wrong_jurisdiction_hits for r in results),
         wrong_jurisdiction_rate=(
             sum(r.wrong_jurisdiction_hits for r in results) / slots if slots else None
@@ -193,11 +210,14 @@ def summarize(results: list[QuestionResult]) -> Summary:
         exception_coverage=_mean([r.exception_coverage for r in with_exceptions]),
         full_exception_rate=_mean([float(r.exception_coverage == 1.0) for r in with_exceptions]),
         low_confidence_rate=_mean([float(r.low_confidence) for r in results]) or 0.0,
+        low_confidence_answerable=_mean([float(r.low_confidence) for r in answerable]),
+        low_confidence_unanswerable=_mean([float(r.low_confidence) for r in unanswerable]),
         mean_context_tokens=_mean([float(r.context_tokens) for r in results]),
         max_context_tokens=max((r.context_tokens for r in results), default=0),
         duplicated_token_share=(
             sum(r.duplicated_tokens for r in results) / context_tokens if context_tokens else None
         ),
+        median_retrieval_ms=statistics.median([r.retrieval_ms for r in results]) if results else None,
     )
 
 

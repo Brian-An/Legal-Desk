@@ -14,7 +14,7 @@
 
 ## Testing Overview
 
-The test suite has **16 test files** with **521 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
+The test suite has **20 test files** with **620 test cases** covering unit tests, integration tests, and end-to-end RAG evaluation.
 
 | Layer | Test File | Tests | Scope |
 | --- | --- | --- | --- |
@@ -22,6 +22,7 @@ The test suite has **16 test files** with **521 test cases** covering unit tests
 | Ingestion | `test_ingestion.py` | 39 | Parser, normalizer, metadata extraction, chunking |
 | Chunking | `test_chunking_structure.py` | 21 | Structural chunks per source type, section context, duplicate accounting |
 | Retrieval | `test_retrieval.py` | 16 | Query expansion, relevance boost, hybrid search |
+| Reranking | `test_reranking.py` | 17 | Cross-encoder windows and RRF fusion, MMR ordering, scope merging, confidence scale |
 | Cross-References | `test_cross_ref.py` | 18 | Cross-reference detection, context window assembly |
 | Scope | `test_scope.py` | 63 | Jurisdiction, locality, agency, access, and as-of filtering on every retrieval path; scope resolution |
 | LLM | `test_llm.py` | 3 | Completion parameters and token-limit handling |
@@ -29,7 +30,7 @@ The test suite has **16 test files** with **521 test cases** covering unit tests
 | Exact Citations | `test_citations.py` | 52 | Citation parsing, lookup-only queries, publisher links, provision resolution, pinning, the no-model `/chat` path |
 | Answer Support | `test_answer_support.py` | 9 | The reviewed claim set, the support check's verdict parsing, lookups of every labeled statute on the benchmark corpus |
 | Sources | `test_sources.py` | 52 | Source registry, duplicate files, revision IDs, as-of resolution |
-| Benchmark | `test_benchmark.py` | 27 | Exact-citation labels, pinned corpus hashes, provision scoring |
+| Benchmark | `test_benchmark.py` | 28 | Exact-citation labels, pinned corpus hashes, provision scoring |
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
 | Court opinions | `test_court_opinions.py` | 30 | Illinois opinion PDFs and feed, slip-to-final versions, the recent-only feed, verified backfill |
 | Publishers | `test_publishers.py` | 30 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
@@ -77,6 +78,9 @@ python -m backend.benchmark.run --label latest
 
 # Compare the chunking variants on the same corpus and budget
 python -m backend.benchmark.run --chunking
+
+# Compare reranking and MMR settings on the configured chunker
+python -m backend.benchmark.run --retrieval
 
 # Exact citation lookups and answer support (calls LLM_MODEL and JUDGE_MODEL)
 python -m backend.benchmark.answers --label answer-support
@@ -153,7 +157,7 @@ Runs real queries through the full pipeline. Organized into test classes:
 - **Reviewed set**: Every excerpt in `backend/benchmark/answer_support.json` occurs in its document, and the set covers supported, unsupported, and unanswerable cases
 - **Benchmark corpus**: Every current statute provision labeled in `questions.json` resolves from the index alone, with its labeled quotes in the section
 
-### `test_benchmark.py` - Exact-Citation Benchmark (27 tests)
+### `test_benchmark.py` - Exact-Citation Benchmark (28 tests)
 
 - **Matching**: Quotes match across dropped spaces and typographic punctuation, every quote must appear in one chunk, and identical text in another edition does not count
 - **Editions**: Uncited series expect their current edition, a cited edition replaces it, and `superseded_by` must stay within a series
@@ -453,6 +457,43 @@ Sending a structural hit with its section improves ranking over the bare rule pa
 
 Before this comparison the parser read Wisconsin Statutes pages across both columns, interleaving them line by line, and the normalizer kept running headers that looked like section headings, so all three variants are measured on the corrected text and the earlier baseline numbers are not comparable.
 See `backend/benchmark/results/chunking.md` for the breakdown by source type and category and the questions where the variants differ.
+
+### Reranking and MMR
+
+`python -m backend.benchmark.run --retrieval` runs reranking and MMR settings on the configured chunker (windows, parent context on), with the same corpus, questions, scope resolution, and 4,000-token context budget.
+The first run downloads each cross-encoder through fastembed.
+
+- `rrf`: semantic and BM25 rankings fused by RRF, then boosted (the default).
+- `rerank-minilm`, `rerank-bge`: each search fetches 50 candidates and a local cross-encoder (`Xenova/ms-marco-MiniLM-L-12-v2` or `BAAI/bge-reranker-base`) ranks them; that ranking joins semantic and BM25 as a third RRF list.
+- `mmr-0.85`, `mmr-0.7`, `mmr-0.5`: the boosted results reordered by maximal marginal relevance over the stored chunk embeddings, at three weights of relevance against similarity.
+- `rerank-*+mmr-*`: both.
+
+| Metric | `rrf` | `rerank-minilm` | `rerank-bge` | `mmr-0.85` | `mmr-0.7` | `mmr-0.5` | `rerank-minilm+mmr-0.7` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Exact-provision recall@5 | 78.8% | 78.8% | 78.8% | 78.8% | 78.8% | 69.7% | 81.8% |
+| MRR (top 20) | 0.623 | 0.660 | 0.649 | 0.622 | 0.621 | 0.603 | 0.655 |
+| Exact provisions in context | 75.8% | 78.8% | 78.8% | 75.8% | 69.7% | 57.6% | 78.8% |
+| Required exceptions in context | 83.3% | 83.3% | 83.3% | 83.3% | 83.3% | 66.7% | 83.3% |
+| Context tokens repeating text already sent | 2.9% | 3.2% | 3.2% | 2.5% | 2.0% | 1.4% | 2.5% |
+| LOW_CONFIDENCE (answerable / unanswerable) | 6.1% / 20.0% | 6.1% / 20.0% | 6.1% / 20.0% | 6.1% / 20.0% | 6.1% / 20.0% | 6.1% / 20.0% | 6.1% / 20.0% |
+| Median retrieval time (CPU, with the query embedding request) | 265 ms | 1,904 ms | 4,646 ms | 304 ms | 263 ms | 282 ms | 1,943 ms |
+
+**Defaults: no reranker, no MMR.**
+The fused MiniLM reranker is the only consistent gain: MRR rises from 0.623 to 0.660 and the context gains the provision for one more question (`wi-underage-owi-conceptual`), identically across two runs.
+It moves the first exact provision up for six questions and down for three, and adds about 1.6 seconds per query on CPU.
+`bge-reranker-base` is no better and takes 4.6 seconds.
+MMR removes little because window chunks overlap by only 15% and the context already repeats under 3% of its text; at 0.7 it pushes two provisions out of the context, and at 0.5 it loses recall.
+The extra recall@5 of `rerank-minilm+mmr-0.7` is one question, `wi-owi-thc-prescription`, whose provision lands fourth or fifth on different runs, so it is within run-to-run noise.
+With 33 answerable questions, one question moves recall by 3 points, so a larger question set is needed before turning either on.
+
+Two earlier designs lost recall and were dropped.
+Replacing the RRF order with the reranker's order lowered recall@5 to 60.6% (MiniLM), 66.7% (bge), and 57.6% (`jina-reranker-v1-turbo-en`), mostly on conceptual questions: general-purpose rerankers prefer plain-language passages, such as training manual procedures, over the statute subsection that answers.
+Scoring chunks whole also hid the answer: 44% of window chunks exceed the 512 word pieces MiniLM and bge read, and for `wi-cdl-owi-conceptual` the answering subsection, § 346.63(5)(a), starts at word piece 850.
+The reranker therefore scores each chunk by its best window of whole lines of up to 384 tokens under the chunk's context header.
+
+The confidence score stays on the RRF scale, with a three-list maximum when reranked.
+Reading the cross-encoder's probability instead flagged 60% of unanswerable questions as LOW_CONFIDENCE, against 20%, but also 24% of answerable ones, against 6%, and five unanswerable questions are too few to recalibrate the threshold.
+See `backend/benchmark/results/retrieval.md` for the breakdown by source type and category and the questions where the settings differ.
 
 ## Interpretation Guide
 

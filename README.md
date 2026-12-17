@@ -539,6 +539,7 @@ It scores exact-provision recall@5, wrong-jurisdiction and wrong-version hits, a
 The first run for a given chunker embeds the corpus with `OPENAI_API_KEY`, and later runs reuse `.benchmark_cache/`.
 The baseline for the existing chunker is in `backend/benchmark/results/baseline.md`.
 `python -m backend.benchmark.run --chunking` compares window, rule-part, and rule-part-with-section chunking and writes `backend/benchmark/results/chunking.md`.
+`python -m backend.benchmark.run --retrieval` compares cross-encoder reranking and MMR settings and writes `backend/benchmark/results/retrieval.md`.
 
 ### Exact Citations and Answer Support
 
@@ -581,6 +582,9 @@ All settings are managed via environment variables loaded from `.env` through `p
 | `CHUNK_PART_TARGET_TOKENS` | `300`                     | Target tokens per structural chunk                         |
 | `PARENT_CONTEXT`         | `true`                      | Send a structural hit with its section                     |
 | `PARENT_CONTEXT_MAX_TOKENS` | `1000`                   | Largest section sent whole; longer sections send the lead-in and definitions around the hit |
+| `RERANK_MODEL`           | `""`                        | Local cross-encoder (a fastembed `TextCrossEncoder` name) whose ranking of search candidates joins the RRF fusion; empty for none |
+| `RERANK_CANDIDATES`      | `50`                        | Candidates each search fetches for the reranker                |
+| `MMR_LAMBDA`             | `1.0`                       | Maximal marginal relevance weight of relevance against similarity to higher-ranked chunks; `1.0` turns MMR off |
 | `SYNC_REQUEST_INTERVAL_SECONDS` | `1.0`                | Minimum delay between requests to the same publisher host  |
 | `SYNC_MAX_ATTEMPTS`      | `4`                         | Attempts per download before the sync fails                |
 | `SYNC_RETRY_BACKOFF_SECONDS` | `2.0`                   | First retry delay, doubled on each later retry             |

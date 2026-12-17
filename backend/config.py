@@ -55,6 +55,15 @@ class Settings(BaseSettings):
     # in PARENT_CONTEXT_MAX_TOKENS, otherwise its lead-in and definitions.
     PARENT_CONTEXT: bool = True
     PARENT_CONTEXT_MAX_TOKENS: int = Field(default=1000, gt=0)
+    # A local cross-encoder whose ranking of the hybrid search candidates
+    # joins the RRF fusion, by its fastembed TextCrossEncoder name; "" for none.
+    # Off by default: see TESTS.MD, "Reranking and MMR".
+    RERANK_MODEL: str = ""
+    # Candidates each search fetches for the reranker to rescore.
+    RERANK_CANDIDATES: int = Field(default=50, gt=0)
+    # Maximal marginal relevance: the weight of relevance against similarity
+    # to chunks ranked above. 1.0 ranks by relevance alone.
+    MMR_LAMBDA: float = Field(default=1.0, ge=0.0, le=1.0)
 
     # OCR for approved local PDF pages with no usable text layer
     # (backend.ingestion.local_sources): the Tesseract command and the page

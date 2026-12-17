@@ -15,6 +15,9 @@ from backend.retrieval.scope import STATE_CODE, RetrievalScope
 
 logger = logging.getLogger(__name__)
 
+# The RRF rank offset, which damps the weight of top ranks.
+RRF_K = 60
+
 # ---------------------------------------------------------------------------
 # Corpus snapshot (built lazily on first query)
 # ---------------------------------------------------------------------------
@@ -161,6 +164,14 @@ def embed_query(enhanced_query: dict) -> list[float]:
     return generate_embeddings([enhanced_query["semantic_query"]])[0]
 
 
+def chunk_embeddings(ids: list[str]) -> dict[str, list[float]]:
+    """The stored embedding of each chunk in ``ids`` that the active index holds."""
+    if not ids:
+        return {}
+    rows = open_active_index().collection.get(ids=ids, include=["embeddings"])
+    return {chunk_id: list(vector) for chunk_id, vector in zip(rows["ids"], rows["embeddings"])}
+
+
 def _reciprocal_rank_fusion(
     semantic_ranking: list[str],
     bm25_ranking: list[str],
@@ -255,7 +266,7 @@ def execute_hybrid_search(
                     }
 
     # --- RRF merge ---
-    rrf_scores = _reciprocal_rank_fusion(semantic_ids, bm25_ranking_ids, k=60)
+    rrf_scores = _reciprocal_rank_fusion(semantic_ids, bm25_ranking_ids, k=RRF_K)
 
     # Build final results sorted by RRF score
     results = []

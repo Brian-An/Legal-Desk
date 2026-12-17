@@ -8,15 +8,19 @@ OPENAI_API_KEY must be set the first time a corpus/chunker pair is indexed.
 Usage:
     python -m backend.benchmark.run [--label latest] [--k 5]
     python -m backend.benchmark.run --chunking [--label chunking]
+    python -m backend.benchmark.run --retrieval [--label retrieval]
 
 The second form compares the chunking variants in VARIANTS on the same
-corpus, embedding model, questions, and context budget.
+corpus, embedding model, questions, and context budget. The third compares
+reranking and MMR settings (retrieval_variants()) on the configured chunker.
+Cross-encoder models are downloaded on first use.
 """
 
 import argparse
 import json
 import logging
 import sys
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
@@ -77,6 +81,10 @@ class Variant:
     strategy: ChunkStrategy | None
     # Send each structural hit with its section (settings.PARENT_CONTEXT).
     parent_context: bool
+    # The cross-encoder that reranks candidates (settings.RERANK_MODEL), or "".
+    rerank_model: str = ""
+    # settings.MMR_LAMBDA; 1.0 ranks by relevance alone.
+    mmr_lambda: float = 1.0
 
 
 VARIANTS = (
@@ -98,24 +106,61 @@ VARIANTS = (
 )
 
 
+def _ranking(rerank_model: str, mmr_lambda: float) -> str:
+    rerank = f"reranked by `{rerank_model}`" if rerank_model else "RRF order"
+    return f"{rerank}, {f'MMR at lambda {mmr_lambda}' if mmr_lambda < 1.0 else 'no MMR'}"
+
+
 def configured_variant() -> Variant:
     strategies = ", ".join(f"{t}: {s}" for t, s in sorted(settings.CHUNK_STRATEGIES.items()))
     return Variant(
         "configured",
         f"the configured chunker ({strategies or 'window'}; other types window), "
-        f"parent context {'on' if settings.PARENT_CONTEXT else 'off'}",
-        None, settings.PARENT_CONTEXT,
+        f"parent context {'on' if settings.PARENT_CONTEXT else 'off'}, "
+        f"{_ranking(settings.RERANK_MODEL, settings.MMR_LAMBDA)}",
+        None, settings.PARENT_CONTEXT, settings.RERANK_MODEL, settings.MMR_LAMBDA,
+    )
+
+
+RERANK_MODELS = {
+    "minilm": "Xenova/ms-marco-MiniLM-L-12-v2",
+    "bge": "BAAI/bge-reranker-base",
+}
+MMR_LAMBDAS = (0.85, 0.7, 0.5)
+
+
+def retrieval_variants() -> tuple[Variant, ...]:
+    """Reranking and MMR settings, each on the configured chunker."""
+    base = configured_variant()
+    settings_grid = [
+        ("rrf", "", 1.0),
+        *[(f"rerank-{short}", model, 1.0) for short, model in RERANK_MODELS.items()],
+        *[(f"mmr-{lam}", "", lam) for lam in MMR_LAMBDAS],
+        ("rerank-minilm+mmr-0.85", RERANK_MODELS["minilm"], 0.85),
+        ("rerank-minilm+mmr-0.7", RERANK_MODELS["minilm"], 0.7),
+        ("rerank-bge+mmr-0.85", RERANK_MODELS["bge"], 0.85),
+    ]
+    return tuple(
+        Variant(name, _ranking(model, lam), base.strategy, base.parent_context, model, lam)
+        for name, model, lam in settings_grid
     )
 
 
 @contextmanager
-def _parent_context(enabled: bool) -> Iterator[None]:
-    saved = settings.PARENT_CONTEXT
-    settings.PARENT_CONTEXT = enabled
+def _variant_settings(variant: Variant) -> Iterator[None]:
+    overrides = {
+        "PARENT_CONTEXT": variant.parent_context,
+        "RERANK_MODEL": variant.rerank_model,
+        "MMR_LAMBDA": variant.mmr_lambda,
+    }
+    saved = {name: getattr(settings, name) for name in overrides}
+    for name, value in overrides.items():
+        setattr(settings, name, value)
     try:
         yield
     finally:
-        settings.PARENT_CONTEXT = saved
+        for name, value in saved.items():
+            setattr(settings, name, value)
 
 
 def _check_inputs(corpus: Corpus, questions: tuple[Question, ...]) -> None:
@@ -149,7 +194,9 @@ def _run_question(
         indexed_jurisdictions={doc.jurisdiction for doc in corpus.documents},
         today=today,
     )
+    started = time.perf_counter()
     retrieval = retrieve(question.question, resolution.scopes, token_limit=CONTEXT_TOKEN_LIMIT)
+    retrieval_ms = (time.perf_counter() - started) * 1000
     boosted = retrieval.ranked
     metadata = compute_response_metadata(boosted, "", retrieval.enhanced)
 
@@ -183,6 +230,7 @@ def _run_question(
         k=k,
         context_tokens=context_tokens,
         duplicated_tokens=_duplicated_tokens(retrieval.passages, snapshot, context_tokens),
+        retrieval_ms=retrieval_ms,
     )
 
 
@@ -228,7 +276,7 @@ def run_benchmark(
         raise BenchmarkSetupError("\n".join(missing))
 
     source_ids = source_file_to_document_id(corpus)
-    with benchmark_index(chunked, cache_dir), _parent_context(variant.parent_context):
+    with benchmark_index(chunked, cache_dir), _variant_settings(variant):
         provision_count, split_provisions = provision_chunk_coverage(
             questions, _retrievable_units(chunked, variant.parent_context),
         )
@@ -250,6 +298,9 @@ def run_benchmark(
             "chunk_part_target_tokens": settings.CHUNK_PART_TARGET_TOKENS,
             "parent_context": variant.parent_context,
             "parent_context_max_tokens": settings.PARENT_CONTEXT_MAX_TOKENS,
+            "rerank_model": variant.rerank_model,
+            "rerank_candidates": settings.RERANK_CANDIDATES,
+            "mmr_lambda": variant.mmr_lambda,
             "context_token_limit": CONTEXT_TOKEN_LIMIT,
             "embedding_model": settings.EMBEDDING_MODEL,
             "index_fingerprint": index_fingerprint(chunked),
@@ -315,8 +366,12 @@ def _tokens(value: float | None) -> str:
     return "-" if value is None else f"{value:,.0f}"
 
 
-def _command(label: str, chunking: bool) -> str:
-    return f"python -m backend.benchmark.run {'--chunking ' if chunking else ''}--label {label}"
+def _command(label: str, mode: str | None = None) -> str:
+    return f"python -m backend.benchmark.run {f'--{mode} ' if mode else ''}--label {label}"
+
+
+def _ms(value: float | None) -> str:
+    return "-" if value is None else f"{value:,.0f} ms"
 
 
 def _intact(run: dict) -> str:
@@ -332,7 +387,7 @@ def render_report(run: dict, label: str, command: str | None = None) -> str:
     lines = [
         f"# Exact-Citation Retrieval Benchmark: {label}",
         "",
-        f"Generated {run['generated_at']} from `{command or _command(label, chunking=False)}`.",
+        f"Generated {run['generated_at']} from `{command or _command(label)}`.",
         (
             f"Corpus `{run['corpus']}`: {stats['documents']} documents, {stats['chunks']} chunks "
             f"(median {stats['median_chunk_tokens']} tokens), jurisdictions {', '.join(stats['jurisdictions'])}."
@@ -351,14 +406,20 @@ def render_report(run: dict, label: str, command: str | None = None) -> str:
         f"| Exact-provision recall@{k} | {_pct(s['recall_at_k'])} |",
         f"| Questions with every provision in top {k} | {_pct(s['full_recall_rate'])} |",
         f"| MRR (first exact provision, top 20) | {_num(s['mrr'])} |",
+        f"| Exact provisions in context | {_pct(s['context_recall'])} |",
         f"| Wrong-jurisdiction hits in top {k} | {s['wrong_jurisdiction_hits']} ({_pct(s['wrong_jurisdiction_rate'])} of slots) |",
         f"| Wrong-version hits in top {k} | {s['wrong_version_hits']} ({_pct(s['wrong_version_rate'])} of slots) |",
         f"| Required exceptions in context | {_pct(s['exception_coverage'])} |",
         f"| Questions with every exception in context | {_pct(s['full_exception_rate'])} |",
         f"| LOW_CONFIDENCE rate (all questions) | {_pct(s['low_confidence_rate'])} |",
+        (
+            f"| LOW_CONFIDENCE rate (answerable / unanswerable) | {_pct(s['low_confidence_answerable'])} / "
+            f"{_pct(s['low_confidence_unanswerable'])} |"
+        ),
         f"| Context tokens sent to the model (mean / max) | {_tokens(s['mean_context_tokens'])} / {s['max_context_tokens']:,} |",
         f"| Context tokens repeating text already sent | {_pct(s['duplicated_token_share'])} |",
         f"| Labeled provisions intact in one retrievable unit | {_intact(run)} |",
+        f"| Median retrieval time, with the query embedding request | {_ms(s['median_retrieval_ms'])} |",
         "",
         "## By Category",
         "",
@@ -413,8 +474,8 @@ def render_report(run: dict, label: str, command: str | None = None) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_comparison(runs: list[dict], label: str) -> str:
-    """A side-by-side report of chunking variants run on the same inputs."""
+def render_comparison(runs: list[dict], label: str, mode: str) -> str:
+    """A side-by-side report of ``mode`` ("chunking" or "retrieval") variants run on the same inputs."""
     k = runs[0]["k"]
     names = [run["variant"]["name"] for run in runs]
     header = "| Metric | " + " | ".join(f"`{n}`" for n in names) + " |"
@@ -427,9 +488,9 @@ def render_comparison(runs: list[dict], label: str) -> str:
         return lambda run: fmt(run["summary"][key])
 
     lines = [
-        f"# Chunking Benchmark: {label}",
+        f"# {mode.capitalize()} Benchmark: {label}",
         "",
-        f"Generated {runs[0]['generated_at']} from `{_command(label, chunking=True)}`.",
+        f"Generated {runs[0]['generated_at']} from `{_command(label, mode)}`.",
         (
             f"Every variant uses corpus `{runs[0]['corpus']}` ({runs[0]['corpus_stats']['documents']} documents), "
             f"embeddings `{runs[0]['config']['embedding_model']}`, the same {len(runs[0]['questions'])} questions, "
@@ -449,6 +510,7 @@ def render_comparison(runs: list[dict], label: str) -> str:
         row("Median chunk tokens", lambda run: str(run["corpus_stats"]["median_chunk_tokens"])),
         row(f"Exact-provision recall@{k}", summary("recall_at_k", _pct)),
         row("MRR (top 20)", summary("mrr", _num)),
+        row("Exact provisions in context", summary("context_recall", _pct)),
         row("Required exceptions in context", summary("exception_coverage", _pct)),
         row(f"Wrong-jurisdiction hits in top {k}", summary("wrong_jurisdiction_hits", str)),
         row(f"Wrong-version hits in top {k}", summary("wrong_version_hits", str)),
@@ -456,30 +518,38 @@ def render_comparison(runs: list[dict], label: str) -> str:
         row("Context tokens sent (max)", lambda run: f"{run['summary']['max_context_tokens']:,}"),
         row("Context tokens repeating text already sent", summary("duplicated_token_share", _pct)),
         row("LOW_CONFIDENCE rate", summary("low_confidence_rate", _pct)),
+        row(
+            "LOW_CONFIDENCE rate (answerable / unanswerable)",
+            lambda run: (
+                f"{_pct(run['summary']['low_confidence_answerable'])} / "
+                f"{_pct(run['summary']['low_confidence_unanswerable'])}"
+            ),
+        ),
         row("Labeled provisions intact in one retrievable unit", _intact),
+        row("Median retrieval time", summary("median_retrieval_ms", _ms)),
     ]
     for title, key in (("By Source Type", "by_source_type"), ("By Category", "by_category")):
         groups = list(runs[0][key])
-        lines += ["", f"## {title}: Recall@{k} / Exceptions / Mean Context Tokens", "", header, rule]
+        lines += ["", f"## {title}: Recall@{k} / MRR / Exceptions / Mean Context Tokens", "", header, rule]
         for group in groups:
             lines.append(row(
                 f"{group} ({runs[0][key][group]['questions']})",
                 lambda run, g=group: (
-                    f"{_pct(run[key][g]['recall_at_k'])} / {_pct(run[key][g]['exception_coverage'])} / "
-                    f"{_tokens(run[key][g]['mean_context_tokens'])}"
+                    f"{_pct(run[key][g]['recall_at_k'])} / {_num(run[key][g]['mrr'])} / "
+                    f"{_pct(run[key][g]['exception_coverage'])} / {_tokens(run[key][g]['mean_context_tokens'])}"
                 ),
             ))
 
+    def outcome(q: dict) -> tuple:
+        return q["recall_at_k"], q["exception_coverage"], q["first_relevant_rank"], q["low_confidence"]
+
     by_id = [{q["id"]: q for q in run["questions"]} for run in runs]
-    differing = [
-        q["id"] for q in runs[0]["questions"]
-        if len({(r[q["id"]]["recall_at_k"], r[q["id"]]["exception_coverage"]) for r in by_id}) > 1
-    ]
+    differing = [q["id"] for q in runs[0]["questions"] if len({outcome(r[q["id"]]) for r in by_id}) > 1]
     lines += [
         "",
         "## Questions Where Variants Differ",
         "",
-        "Recall@k / exception coverage / first rank of an exact provision.",
+        "Recall@k / exception coverage / first rank of an exact provision, marked (low) under LOW_CONFIDENCE.",
         "",
         "| Question | Source type | " + " | ".join(f"`{n}`" for n in names) + " |",
         "| --- | --- |" + " --- |" * len(runs),
@@ -487,7 +557,7 @@ def render_comparison(runs: list[dict], label: str) -> str:
     for qid in differing:
         cells = [
             f"{_pct(r[qid]['recall_at_k'])} / {_pct(r[qid]['exception_coverage'])} / "
-            f"{r[qid]['first_relevant_rank'] or '-'}"
+            f"{r[qid]['first_relevant_rank'] or '-'}{' (low)' if r[qid]['low_confidence'] else ''}"
             for r in by_id
         ]
         lines.append(f"| `{qid}` | {by_id[0][qid]['source_type'] or '-'} | " + " | ".join(cells) + " |")
@@ -515,18 +585,25 @@ def _display(path: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--label", help="name for the result files (default: latest, or chunking with --chunking)")
+    parser.add_argument("--label", help="name for the result files (default: latest, or the comparison's name)")
     parser.add_argument("--k", type=int, default=5, help="cutoff for recall and hit counts")
-    parser.add_argument("--chunking", action="store_true", help="compare the chunking variants")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument(
+        "--chunking", action="store_const", const="chunking", dest="mode", help="compare the chunking variants",
+    )
+    comparison.add_argument(
+        "--retrieval", action="store_const", const="retrieval", dest="mode",
+        help="compare reranking and MMR settings",
+    )
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     args = parser.parse_args(argv)
-    label = args.label or ("chunking" if args.chunking else "latest")
+    label = args.label or args.mode or "latest"
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("backend.benchmark").setLevel(logging.INFO)
 
-    variants = VARIANTS if args.chunking else (configured_variant(),)
+    variants = {"chunking": VARIANTS, "retrieval": retrieval_variants()}.get(args.mode, (configured_variant(),))
     runs = []
     try:
         for variant in variants:
@@ -542,16 +619,17 @@ def main(argv: list[str] | None = None) -> int:
             f"{run['variant']['name']}: recall@{args.k} {_pct(s['recall_at_k'])}, "
             f"exceptions {_pct(s['exception_coverage'])}, "
             f"wrong jurisdiction {s['wrong_jurisdiction_hits']}, wrong version {s['wrong_version_hits']}, "
-            f"mean context tokens {_tokens(s['mean_context_tokens'])}"
+            f"mean context tokens {_tokens(s['mean_context_tokens'])}, "
+            f"median retrieval {_ms(s['median_retrieval_ms'])}"
         )
 
-    if args.chunking:
-        command = _command(label, chunking=True)
+    if args.mode:
+        command = _command(label, args.mode)
         for run in runs:
             name = f"{label}-{run['variant']['name']}"
             _write(args.results_dir, name, run, render_report(run, name, command))
         md_path = args.results_dir / f"{label}.md"
-        md_path.write_text(render_comparison(runs, label), encoding="utf-8")
+        md_path.write_text(render_comparison(runs, label, args.mode), encoding="utf-8")
     else:
         md_path = _write(args.results_dir, label, runs[0], render_report(runs[0], label))
     print(f"Wrote {_display(md_path)}")
