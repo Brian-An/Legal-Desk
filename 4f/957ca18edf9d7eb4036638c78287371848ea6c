@@ -1,0 +1,107 @@
+backend/tests/test_reranking.py
+  s_3900464c346ef6::t_6745ce618d0b83 12,35-36,40-43,47-56,61-65,71-73,76-78
+  s_3900464c346ef6::t_c31f0db1a1697b 169-175
+  s_3900464c346ef6::t_0db0f989969f08 1-11,13-34,37-39,44-46,57-60,75,79-86,89,91-97,100,102-168
+  s_3900464c346ef6::t_9079a8ab7dca1c 87-88,90,98-99,101
+  s_3900464c346ef6::t_7c37f23673479b 66-69
+  s_3900464c346ef6::t_487e4f68fd144f 70,74
+ARCHITECTURE.MD
+  s_3900464c346ef6::t_5a359afb3999f4 174
+  s_3900464c346ef6::t_88a954e9f2ae54 176
+backend/generation/formatter.py
+  s_3900464c346ef6::t_c31f0db1a1697b 38,40-41,43-44,111
+  s_3900464c346ef6::t_a68427f71370bb 33-37,39,42,45-46,56,104-105,109-110,112
+backend/benchmark/metrics.py
+  s_3900464c346ef6::t_b7b2a74d180aac 71-72,84-85,99,116-117,137,146,171,179-182,187,192,201,213-214,220
+backend/retrieval/rerank.py
+  s_3900464c346ef6::t_5a91f8376d023c 8
+  s_3900464c346ef6::t_cad1d741c4200d 1-2,9,15-22,26-29,34-47,72-74,76,81-83
+  s_3900464c346ef6::t_5a359afb3999f4 3,5-7,24,75,78-80,90-96,98
+  s_3900464c346ef6::t_c31f0db1a1697b 4
+  s_3900464c346ef6::t_1857d4a604c160 10-14,23,25,30-33,48-49,51-71,77,85-89,97
+  s_3900464c346ef6::t_487e4f68fd144f 50,84
+backend/retrieval/mmr.py
+  s_3900464c346ef6::t_aa12a5f3a52d8c 1-28,31-44
+  s_3900464c346ef6::t_20957520534433 29-30
+backend/config.py
+  s_3900464c346ef6::t_5a91f8376d023c 60
+  s_3900464c346ef6::t_6745ce618d0b83 58-59
+  s_3900464c346ef6::t_9e8f3f70bf2239 61-66
+backend/benchmark/run.py
+  s_3900464c346ef6::t_ca21f0fe6b9c0b 369-374,390,409,415-418,422,477-478,491,493,513,521-527,529
+  s_3900464c346ef6::t_54785693c6a84a 11,14-16,23,84-87,109-113,119-138,142-145,150-158,162-163,197,199,233,279,301-303
+  s_3900464c346ef6::t_7c37f23673479b 139-141,595-596
+  s_3900464c346ef6::t_6d3340d3f66ddf 533,538-539,543-545,547,552,560,588,590-594,597,601,606,622-623,626-627,632
+TESTS.MD
+  s_3900464c346ef6::t_7c37f23673479b 17,25,33,160
+  s_3900464c346ef6::t_5a91f8376d023c 82-84,460-496
+backend/retrieval/pipeline.py
+  s_3900464c346ef6::t_583f08205304d5 12-14,86-87
+  s_3900464c346ef6::t_6745ce618d0b83 11
+  s_3900464c346ef6::t_661f53205e8c1c 10,17,24-25,29,38,58-63,79-82,85,88-89,91,98-107,120,124,126
+requirements.txt
+  s_3900464c346ef6::t_88a954e9f2ae54 16-17
+backend/retrieval/hybrid_search.py
+  s_3900464c346ef6::t_5a359afb3999f4 18-20,269
+  s_3900464c346ef6::t_b8d3ab925a7cbd 167-174
+backend/tests/test_benchmark.py
+  s_3900464c346ef6::t_20283990e45a47 204-213
+README.md
+  s_3900464c346ef6::t_88a954e9f2ae54 586-587
+  s_3900464c346ef6::t_5a91f8376d023c 542
+  s_3900464c346ef6::t_6745ce618d0b83 585
+backend/benchmark/results/retrieval-mmr-0.5.json
+  s_3900464c346ef6::t_17327f08c0448d 1-2634
+backend/benchmark/results/retrieval-mmr-0.5.md
+  s_3900464c346ef6::t_f68ff6069f5282 1-224
+backend/benchmark/results/retrieval-mmr-0.7.json
+  s_3900464c346ef6::t_1b7b96ad950244 1-2638
+backend/benchmark/results/retrieval-mmr-0.7.md
+  s_3900464c346ef6::t_1457d19a49c1a7 1-181
+backend/benchmark/results/retrieval-mmr-0.85.json
+  s_3900464c346ef6::t_42b9c9a44595b0 1-2638
+backend/benchmark/results/retrieval-mmr-0.85.md
+  s_3900464c346ef6::t_4f5068d5555cab 1-181
+backend/benchmark/results/retrieval-rerank-bge+mmr-0.85.json
+  s_3900464c346ef6::t_3796e2ff0548e4 1-2638
+backend/benchmark/results/retrieval-rerank-bge+mmr-0.85.md
+  s_3900464c346ef6::t_1648eff8dc78f2 1-181
+backend/benchmark/results/retrieval-rerank-bge.json
+  s_3900464c346ef6::t_632f0d83e3e17a 1-2638
+backend/benchmark/results/retrieval-rerank-bge.md
+  s_3900464c346ef6::t_4d4a2265c5885b 1-181
+backend/benchmark/results/retrieval-rerank-minilm+mmr-0.7.json
+  s_3900464c346ef6::t_b0efa71c6db3e8 1-2640
+backend/benchmark/results/retrieval-rerank-minilm+mmr-0.7.md
+  s_3900464c346ef6::t_d63017a4da2ead 1-180
+backend/benchmark/results/retrieval-rerank-minilm+mmr-0.85.json
+  s_3900464c346ef6::t_ea98856c86fc61 1-2638
+backend/benchmark/results/retrieval-rerank-minilm+mmr-0.85.md
+  s_3900464c346ef6::t_c47f8158597f77 1-181
+backend/benchmark/results/retrieval-rerank-minilm.json
+  s_3900464c346ef6::t_349f3f4c68baa9 1-2638
+backend/benchmark/results/retrieval-rerank-minilm.md
+  s_3900464c346ef6::t_4caa8c6c05674b 1-181
+backend/benchmark/results/retrieval-rrf.json
+  s_3900464c346ef6::t_616ca1ad0338e3 1-2638
+backend/benchmark/results/retrieval-rrf.md
+  s_3900464c346ef6::t_80b3cc0c24ae1a 1-181
+backend/benchmark/results/retrieval.md
+  s_3900464c346ef6::t_6768c2b039cdfe 1-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4f957ca18edf9d7eb4036638c78287371848ea6c",
+  "prompts": {},
+  "sessions": {
+    "s_3900464c346ef6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "659da7d4-0da5-4517-a433-0bd28d146b57",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
