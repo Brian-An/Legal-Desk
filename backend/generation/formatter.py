@@ -30,6 +30,20 @@ def _section(number: str) -> str:
     return number.split("(")[0].strip()
 
 
+# RRF scores with k=60 max around 0.033 (rank 1 in both lists).
+_RRF_MAX = 0.033
+
+
+def _relevance(result: dict) -> float:
+    """A result's boosted RRF score over the RRF maximum, which boosts can exceed.
+
+    A reranked result was fused from three rankings rather than two (see
+    ``backend.retrieval.rerank``), so its maximum is half as high again.
+    """
+    lists = 3 if "rerank_score" in result else 2
+    return result.get("boosted_score", result.get("rrf_score", 0.0)) / (_RRF_MAX * lists / 2)
+
+
 def compute_response_metadata(
     search_results: list[dict],
     final_answer: str,
@@ -39,7 +53,7 @@ def compute_response_metadata(
 
     Confidence components:
         - topic_relevance: query synonyms found in top-3 result text/metadata (+0.25)
-        - top_rrf_score: normalized top boosted_score (up to +0.30)
+        - top_relevance: the top result's relevance (up to +0.30)
         - score_variance: spread between top-1 and top-5 scores (0.0 to +0.10)
         - distinct_sources: unique source files in top 5 (+0.10 each, cap +0.30)
 
@@ -87,21 +101,15 @@ def compute_response_metadata(
         if matched:
             score += 0.25
 
-    # 2. Top RRF/boosted score (normalized)
-    top_score = search_results[0].get("boosted_score", search_results[0].get("rrf_score", 0.0))
-    # RRF scores with k=60 max around 0.033 (rank 1 in both lists)
-    normalized_top = min(top_score / 0.033, 1.0)
-    score += 0.30 * normalized_top
+    # 2. Top result's relevance
+    score += 0.30 * min(_relevance(search_results[0]), 1.0)
 
     # 3. Score variance between top-1 and top-5 (clamped to non-negative)
     if len(search_results) >= 5:
-        top5_scores = [
-            r.get("boosted_score", r.get("rrf_score", 0.0))
-            for r in search_results[:5]
-        ]
-        variance = statistics.variance(top5_scores)
-        # High variance means top result is clearly dominant (good)
-        variance_factor = min(variance / 0.0001, 1.0)
+        variance = statistics.variance(_relevance(r) for r in search_results[:5])
+        # High variance means top result is clearly dominant (good). The
+        # threshold is a raw two-list RRF variance of 0.0001, rescaled.
+        variance_factor = min(variance / (0.0001 / _RRF_MAX**2), 1.0)
         score += 0.10 * variance_factor  # 0.0 to +0.10 (never subtracts)
 
     # 4. Distinct source files in top 5

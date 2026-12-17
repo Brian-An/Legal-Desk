@@ -201,6 +201,16 @@ class TestSummaries:
         assert summary.recall_at_k == 0.5
         assert summary.mrr == 0.5
         assert summary.low_confidence_rate == pytest.approx(1 / 3)
+        assert summary.low_confidence_answerable == 0.0
+        assert summary.low_confidence_unanswerable == 1.0
+
+    def test_context_recall_scores_the_passages_sent(self, corpus: Corpus):
+        sent = _chunk("wi-940-new", BATTERY_TEXT)
+        in_context = evaluate_question(_question(id="a"), corpus, [], [sent], 0.7, False)
+        ranked_only = evaluate_question(_question(id="b"), corpus, [sent], [], 0.7, False)
+        assert (in_context.recall_at_k, in_context.context_recall) == (0.0, 1.0)
+        assert (ranked_only.recall_at_k, ranked_only.context_recall) == (1.0, 0.0)
+        assert summarize([in_context, ranked_only]).context_recall == 0.5
 
     def test_chunk_coverage_reports_split_provisions(self):
         question = _question(exceptions=(INTRO_EXCEPTION,))
