@@ -1,0 +1,116 @@
+backend/tests/test_benchmark.py
+  s_bf01397906f06c::t_fa99aa8e7e0668 33,288-352
+  s_bf01397906f06c::t_4b7d3c6f33cddc 4,6,8,31-32
+backend/benchmark/results/expanded-chunking-window.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10490
+backend/benchmark/results/expanded-retrieval-rerank-minilm.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-427
+backend/benchmark/corpus/mn/mn-stat-626.8473.html
+  s_bf01397906f06c::t_66dfca28289ac5 1-1345
+backend/benchmark/results/expanded-retrieval-rrf.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-455
+backend/benchmark/answer_support.json
+  s_bf01397906f06c::t_66dfca28289ac5 16
+TESTS.MD
+  s_bf01397906f06c::t_fa99aa8e7e0668 33,160,384-387,393-394,396-407,441,474
+backend/benchmark/questions.json
+  s_bf01397906f06c::t_66dfca28289ac5 687,689-2013,2015-2025,2028-2281,2283-2341,2343-2490
+backend/benchmark/results/expanded-retrieval-mmr-0.7.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10482
+.gitattributes
+  s_bf01397906f06c::t_fa99aa8e7e0668 3-4
+backend/benchmark/dataset.py
+  s_bf01397906f06c::t_4efa5258434430 33,84,86-88,147-148,256,258-259
+  s_bf01397906f06c::t_35a9aa4ac05641 28
+backend/benchmark/corpus.json
+  s_bf01397906f06c::t_66dfca28289ac5 2,191-421
+backend/benchmark/results/expanded-retrieval-rerank-minilm+mmr-0.7.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10494
+backend/tests/test_scope.py
+  s_bf01397906f06c::t_bc4e7cb2a5b703 33,451-453,455
+backend/benchmark/uncertainty.py
+  s_bf01397906f06c::t_7ab3c5f8ef5343 1-33,36-41,45-46,50-56,60-62,64,66-70,74-84
+  s_bf01397906f06c::t_4efa5258434430 34-35,42-44,47-49,57-59,63,65,71-73
+backend/benchmark/results/expanded-chunking-structural-parent.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10574
+backend/benchmark/results/expanded-retrieval-rerank-bge+mmr-0.85.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-427
+backend/benchmark/results/expanded-retrieval-rerank-bge.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10494
+backend/benchmark/results/expanded-retrieval-rerank-bge.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-427
+backend/benchmark/corpus/il/il-stat-107-14.htm
+  s_bf01397906f06c::t_66dfca28289ac5 1-18
+backend/benchmark/results/expanded-chunking-structural.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10468
+backend/benchmark/results/expanded-retrieval-mmr-0.85.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10486
+backend/benchmark/corpus/mn/mn-rules-7502.html
+  s_bf01397906f06c::t_66dfca28289ac5 1-1605
+backend/benchmark/results/expanded-chunking.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-128
+backend/benchmark/corpus/mn/mn-stat-169a.20-2014.html
+  s_bf01397906f06c::t_66dfca28289ac5 1-1441
+backend/benchmark/results/expanded-retrieval-rerank-minilm+mmr-0.85.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10492
+backend/benchmark/results/expanded-retrieval-rerank-minilm.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10494
+backend/benchmark/results/expanded-retrieval-rrf.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10488
+backend/benchmark/results/expanded-retrieval-mmr-0.7.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-483
+backend/benchmark/results/expanded-retrieval-rerank-bge+mmr-0.85.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10494
+backend/benchmark/results/expanded-retrieval-rerank-minilm+mmr-0.85.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-427
+backend/benchmark/corpus/il/il-stat-11-501.01.htm
+  s_bf01397906f06c::t_66dfca28289ac5 1-3
+backend/benchmark/corpus.py
+  s_bf01397906f06c::t_4efa5258434430 31,56-57,60-70,75
+backend/benchmark/results/expanded-chunking-structural.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-610
+backend/benchmark/results/expanded-retrieval.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-129
+backend/benchmark/corpus/il/il-stat-11-501.htm
+  s_bf01397906f06c::t_66dfca28289ac5 1-5
+backend/benchmark/results/expanded-retrieval-mmr-0.5.json
+  s_bf01397906f06c::t_66dfca28289ac5 1-10476
+backend/benchmark/results/expanded-retrieval-mmr-0.5.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-539
+backend/benchmark/results/expanded-retrieval-mmr-0.85.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-469
+backend/benchmark/corpus/README.md
+  s_bf01397906f06c::t_fa99aa8e7e0668 1-20
+backend/benchmark/run.py
+  s_bf01397906f06c::t_4efa5258434430 197-198,202
+  s_bf01397906f06c::t_7ab3c5f8ef5343 22,25,31-33,44-45,63,283-294,303-304,307-314,321,323,325,361-364,411-412,519-525,541,579-605,673-675,685,687,698-707,709-717,720,724-725,730
+  s_bf01397906f06c::t_e01993ab29e81b 72,245-258,295,302,688-691,694-697
+backend/benchmark/results/expanded-chunking-structural-parent.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-568
+backend/benchmark/results/expanded-retrieval-rerank-minilm+mmr-0.7.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-398
+backend/benchmark/results/expanded-chunking-window.md
+  s_bf01397906f06c::t_66dfca28289ac5 1-455
+README.md
+  s_bf01397906f06c::t_fa99aa8e7e0668 537,540-542
+  s_bf01397906f06c::t_bace292b64b3d8 544-549
+  s_bf01397906f06c::t_5149e32e1d45fe 543
+backend/benchmark/metrics.py
+  s_bf01397906f06c::t_fb60408bb490e5 13,46-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bbd6d1ec68f8bb0b38e42252e6d1b284e4957357",
+  "prompts": {},
+  "sessions": {
+    "s_bf01397906f06c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29436-4b91-7001-a6a9-943631e925a1",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
