@@ -684,18 +684,1810 @@
       "jurisdiction": "us-wi"
     },
     {
-      "id": "il-aggravated-dui-absent",
-      "category": "unanswerable",
-      "question": "What are the penalties for aggravated DUI under Illinois law, 625 ILCS 5/11-501?",
-      "jurisdiction": "us-il",
-      "notes": "The corpus has no Illinois documents, so every retrieved chunk is from the wrong jurisdiction."
-    },
-    {
       "id": "mn-burglary-absent",
       "category": "unanswerable",
       "question": "What is second-degree burglary under Minnesota Statutes section 609.582?",
       "jurisdiction": "us-mn",
       "notes": "Section 609.582 is not in the corpus; s. 609.52 only cross-references it."
+    },
+    {
+      "id": "wi-recklessness-awareness",
+      "category": "conceptual",
+      "question": "For ordinary criminal recklessness in Wisconsin, does someone have to realize the serious risk they're creating?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 939.24 (1)",
+          "provision_id": "us-wi:statutes:939.24",
+          "pinpoint": "(1)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "and the actor is aware of that risk"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-provocation-ordinary-person",
+      "category": "conceptual",
+      "question": "For Wisconsin's adequate-provocation defense, whose ability to keep their composure sets the standard?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 939.44 (1)(a)",
+          "provision_id": "us-wi:statutes:939.44",
+          "pinpoint": "(1)(a)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "self-control in an ordinarily constituted person"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-involuntary-intoxication",
+      "category": "conceptual",
+      "question": "Under Wisconsin's general intoxication defense, does it matter whether the intoxication itself was voluntary?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 939.42 (intro.)",
+          "provision_id": "us-wi:statutes:939.42",
+          "pinpoint": "(intro.)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "such condition is involuntarily produced"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-spousal-coercion",
+      "category": "conceptual",
+      "question": "Does Wisconsin presume someone was coerced just because they committed an offense in the presence of their spouse?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 939.46 (2)",
+          "provision_id": "us-wi:statutes:939.46",
+          "pinpoint": "(2)",
+          "document": "wi-stats-ch939-2023-24",
+          "quotes": [
+            "nor is there any presumption of coercion when a crime is committed by a married person in the presence of the spouse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-battery-specific-sections",
+      "category": "amended",
+      "question": "Which four sections does Wisconsin's renumbered general battery provision tell readers to check first?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.60 (intro.)",
+          "provision_id": "us-wi:statutes:940.60",
+          "pinpoint": "(intro.)",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "Except as provided in s. 940.61, 940.62, 940.65, or 940.66"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-battery-reckless-elder",
+      "category": "amended",
+      "question": "In Wisconsin's reorganized elder-battery statute, what kind of disregard for the person's safety counts as recklessness?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Stat. § 940.66 (1)",
+          "provision_id": "us-wi:statutes:940.66",
+          "pinpoint": "(1)",
+          "document": "wi-stats-ch940-2023-24",
+          "quotes": [
+            "demonstrates a conscious disregard for the safety of the elder person"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-trans-qualitative",
+      "category": "conceptual",
+      "question": "In Wisconsin's breath testing rules, what does a qualitative result tell the examiner about alcohol?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Admin. Code Trans 311.03 (12)",
+          "provision_id": "us-wi:administrative_code:trans_311.03",
+          "pinpoint": "(12)",
+          "document": "wi-rules-trans311",
+          "quotes": [
+            "the presence or ab-sence of alcohol"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-trans-quantitative",
+      "category": "exact_lookup",
+      "question": "What measurement units does Wisconsin Admin. Code Trans 311.03(13) use for a quantitative breath test?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Admin. Code Trans 311.03 (13)",
+          "provision_id": "us-wi:administrative_code:trans_311.03",
+          "pinpoint": "(13)",
+          "document": "wi-rules-trans311",
+          "quotes": [
+            "grams of alcohol per 210 liters of breath"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-trans-equipment-approval",
+      "category": "conceptual",
+      "question": "Who signs off on the equipment used for evidentiary breath analysis under Wisconsin's rules?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Admin. Code Trans 311.04 (1)",
+          "provision_id": "us-wi:administrative_code:trans_311.04",
+          "pinpoint": "(1)",
+          "document": "wi-rules-trans311",
+          "quotes": [
+            "proved by the chief of the chemical test section may be used"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-trans-program-applicability",
+      "category": "exact_lookup",
+      "question": "Which agencies and personnel does Wisconsin's Trans 311.02 apply to?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Admin. Code Trans 311.02",
+          "provision_id": "us-wi:administrative_code:trans_311.02",
+          "document": "wi-rules-trans311",
+          "quotes": [
+            "all law enforcement agencies and personnel engaging in breath alcohol analyses in this state"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-trans-permit-scope",
+      "category": "conceptual",
+      "question": "How can a Wisconsin breath test operator tell which instruments their permit covers?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "Wis. Admin. Code Trans 311.03 (11)",
+          "provision_id": "us-wi:administrative_code:trans_311.03",
+          "pinpoint": "(11)",
+          "document": "wi-rules-trans311",
+          "quotes": [
+            "using the instrument or categories of instruments specified thereon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-gasper-review-standard",
+      "category": "conceptual",
+      "question": "In Wisconsin's State v. Gasper, how did the supreme court review the circuit court's factual findings on the motion to suppress?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "State v. Gasper, 2026 WI 3 ¶19",
+          "provision_id": "us-wi:court_opinions:2026_wi_3",
+          "pinpoint": "¶19",
+          "document": "wi-case-2023ap2319",
+          "quotes": [
+            "We accept the circuit court’s factual findings unless they are clearly erroneous"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-gasper-fourth-amendment-private",
+      "category": "conceptual",
+      "question": "What distinction did Wisconsin's State v. Gasper draw between government action and a private party's action under the Fourth Amendment?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "State v. Gasper, 2026 WI 3 ¶22",
+          "provision_id": "us-wi:court_opinions:2026_wi_3",
+          "pinpoint": "¶22",
+          "document": "wi-case-2023ap2319",
+          "quotes": [
+            "provides “rights against the government” not private parties"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-gasper-disposition",
+      "category": "exact_lookup",
+      "question": "Where did the Wisconsin Supreme Court send State v. Gasper for further proceedings after affirming the court of appeals?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "State v. Gasper, 2026 WI 3 ¶6",
+          "provision_id": "us-wi:court_opinions:2026_wi_3",
+          "pinpoint": "¶6",
+          "document": "wi-case-2023ap2319",
+          "quotes": [
+            "we affirm the court of appeals and remand to the circuit court"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-klos-review-of-findings",
+      "category": "conceptual",
+      "question": "In the Wisconsin Klos disciplinary case, when can the supreme court reject a referee's factual findings?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "In re Disciplinary Proceedings Against Klos, 2026 WI 1 ¶23",
+          "provision_id": "us-wi:court_opinions:2026_wi_1",
+          "pinpoint": "¶23",
+          "document": "wi-case-2023ap1664",
+          "quotes": [
+            "affirm a referee's findings of fact unless they are clearly erroneous"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-klos-costs-deadline",
+      "category": "exact_lookup",
+      "question": "How long did the Wisconsin Supreme Court give Bryant Klos to pay the costs of his disciplinary proceeding?",
+      "jurisdiction": "us-wi",
+      "provisions": [
+        {
+          "citation": "In re Disciplinary Proceedings Against Klos, 2026 WI 1 ¶30",
+          "provision_id": "us-wi:court_opinions:2026_wi_1",
+          "pinpoint": "¶30",
+          "document": "wi-case-2023ap1664",
+          "quotes": [
+            "within 60 days of the date of"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-madison-anonymous-complaints",
+      "category": "conceptual",
+      "question": "Will Madison, Wisconsin's police department consider a misconduct complaint if the person leaves their name off?",
+      "jurisdiction": "us-wi-madison",
+      "provisions": [
+        {
+          "citation": "Madison Police Department, Professional Standards and Internal Affairs Complaint Investigation Methods Available For Receiving Community Member Complaints, p. 2",
+          "provision_id": "us-wi-madison:agency_policy:madison-pd/professional_standards_and_internal_affairs_complaint_investigation",
+          "pinpoint": "Methods Available For Receiving Community Member Complaints, p. 2",
+          "document": "wi-policy-complaints",
+          "quotes": [
+            "Anonymous complaints will be accepted and investigated based on the available information"
+          ]
+        }
+      ],
+      "agency": "madison-pd"
+    },
+    {
+      "id": "wi-madison-delayed-complaint",
+      "category": "conceptual",
+      "question": "How does Madison, Wisconsin's police complaint policy handle a complaint filed long after the incident?",
+      "jurisdiction": "us-wi-madison",
+      "provisions": [
+        {
+          "citation": "Madison Police Department, Professional Standards and Internal Affairs Complaint Investigation Procedure, item 4",
+          "provision_id": "us-wi-madison:agency_policy:madison-pd/professional_standards_and_internal_affairs_complaint_investigation",
+          "pinpoint": "Procedure, item 4",
+          "document": "wi-policy-complaints",
+          "quotes": [
+            "reviewed/investigated as best as possible given the available information"
+          ]
+        }
+      ],
+      "agency": "madison-pd"
+    },
+    {
+      "id": "wi-madison-category-c",
+      "category": "conceptual",
+      "question": "Who generally investigates a Category C complaint under the Madison, Wisconsin police discipline policy?",
+      "jurisdiction": "us-wi-madison",
+      "provisions": [
+        {
+          "citation": "Madison Police Department, Professional Standards and Internal Affairs Complaint Investigation Investigating Complaints, item 5",
+          "provision_id": "us-wi-madison:agency_policy:madison-pd/professional_standards_and_internal_affairs_complaint_investigation",
+          "pinpoint": "Investigating Complaints, item 5",
+          "document": "wi-policy-complaints",
+          "quotes": [
+            "PSIA will typically investigate all Category C, D, and E"
+          ]
+        }
+      ],
+      "agency": "madison-pd"
+    },
+    {
+      "id": "wi-madison-missed-witness",
+      "category": "conceptual",
+      "question": "What should a Madison, Wisconsin police supervisor record if a witness stops responding during a misconduct investigation?",
+      "jurisdiction": "us-wi-madison",
+      "provisions": [
+        {
+          "citation": "Madison Police Department, Professional Standards and Internal Affairs Complaint Investigation Steps in a Complaint Investigation, 3(a)",
+          "provision_id": "us-wi-madison:agency_policy:madison-pd/professional_standards_and_internal_affairs_complaint_investigation",
+          "pinpoint": "Steps in a Complaint Investigation, 3(a)",
+          "document": "wi-policy-complaints",
+          "quotes": [
+            "the attempts to contact the complainant/witness shall be documented in the record"
+          ]
+        }
+      ],
+      "agency": "madison-pd"
+    },
+    {
+      "id": "wi-madison-employee-rep",
+      "category": "conceptual",
+      "question": "Can a Madison, Wisconsin police employee contact a representative for an internal complaint interview?",
+      "jurisdiction": "us-wi-madison",
+      "provisions": [
+        {
+          "citation": "Madison Police Department, Professional Standards and Internal Affairs Complaint Investigation Steps in a Complaint Investigation, 3(b)",
+          "provision_id": "us-wi-madison:agency_policy:madison-pd/professional_standards_and_internal_affairs_complaint_investigation",
+          "pinpoint": "Steps in a Complaint Investigation, 3(b)",
+          "document": "wi-policy-complaints",
+          "quotes": [
+            "An employee must be allowed to contact a representative in any interview if desired"
+          ]
+        }
+      ],
+      "agency": "madison-pd"
+    },
+    {
+      "id": "wi-madison-written-response",
+      "category": "conceptual",
+      "question": "If a Madison, Wisconsin police employee has a pre-determination hearing for a complaint, may they respond in writing instead of appearing?",
+      "jurisdiction": "us-wi-madison",
+      "provisions": [
+        {
+          "citation": "Madison Police Department, Professional Standards and Internal Affairs Complaint Investigation Steps in a Complaint Investigation, 4(b)",
+          "provision_id": "us-wi-madison:agency_policy:madison-pd/professional_standards_and_internal_affairs_complaint_investigation",
+          "pinpoint": "Steps in a Complaint Investigation, 4(b)",
+          "document": "wi-policy-complaints",
+          "quotes": [
+            "the employee can opt to submit a written response"
+          ]
+        }
+      ],
+      "agency": "madison-pd"
+    },
+    {
+      "id": "mn-breath-warrant-refusal",
+      "category": "conceptual",
+      "question": "Under Minnesota's DWI statute, what authorizes the blood or urine test whose refusal is a crime?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 169A.20 subd. 2(2)",
+          "provision_id": "us-mn:statutes:169a.20",
+          "pinpoint": "subd. 2(2)",
+          "document": "mn-stat-169a.20-2026",
+          "quotes": [
+            "as required by a search warrant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-dwi-hazardous-2015",
+      "category": "amended",
+      "question": "As of March 2015, what effect did a hazardous substance need to have on a driver's ability for Minnesota's DWI hazardous-substance clause to apply?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 169A.20 subd. 1(3)",
+          "provision_id": "us-mn:statutes:169a.20",
+          "pinpoint": "subd. 1(3)",
+          "document": "mn-stat-169a.20-2014",
+          "quotes": [
+            "so as to substantially impair the person's ability to drive or operate the motor vehicle"
+          ]
+        }
+      ],
+      "as_of": "2015-03-01",
+      "notes": "The 2014 edition uses the earlier hazardous-substance wording. The 2026 edition uses an intoxicating-substance knowledge standard."
+    },
+    {
+      "id": "mn-dwi-intoxicating-knowledge",
+      "category": "amended",
+      "question": "What does Minnesota's amended DWI clause for an intoxicating substance say the driver must know or have reason to know?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 169A.20 subd. 1(3)",
+          "provision_id": "us-mn:statutes:169a.20",
+          "pinpoint": "subd. 1(3)",
+          "document": "mn-stat-169a.20-2026",
+          "quotes": [
+            "knows or has reason to know that the substance has the capacity to cause impairment"
+          ]
+        }
+      ],
+      "notes": "Use the amended intoxicating-substance text rather than the superseded hazardous-substance wording."
+    },
+    {
+      "id": "mn-dwi-motorboat-repeal",
+      "category": "amended",
+      "question": "What happened to the former subdivision 1b in Minnesota's DWI statute?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 169A.20 subd. 1b",
+          "provision_id": "us-mn:statutes:169a.20",
+          "pinpoint": "subd. 1b",
+          "document": "mn-stat-169a.20-2026",
+          "quotes": [
+            "[Repealed, 1Sp2021 c 6 art 3 s 13]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-bodycam-comment",
+      "category": "conceptual",
+      "question": "Before Minnesota local police buy or implement body cameras, what opportunity must it give the public?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 626.8473 subd. 2",
+          "provision_id": "us-mn:statutes:626.8473",
+          "pinpoint": "subd. 2",
+          "document": "mn-stat-626.8473",
+          "quotes": [
+            "must provide an opportunity for public comment"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-bodycam-policy-online",
+      "category": "conceptual",
+      "question": "A Minnesota agency has a website. Where must it put its written policy for portable recording devices?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 626.8473 subd. 3(a)",
+          "provision_id": "us-mn:statutes:626.8473",
+          "pinpoint": "subd. 3(a)",
+          "document": "mn-stat-626.8473",
+          "quotes": [
+            "The written policy must be posted on the agency's website"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-bodycam-unauthorized-use",
+      "category": "conceptual",
+      "question": "May a Minnesota department start using portable recording systems before adopting the written policy required by law?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 626.8473 subd. 3(a)",
+          "provision_id": "us-mn:statutes:626.8473",
+          "pinpoint": "subd. 3(a)",
+          "document": "mn-stat-626.8473",
+          "quotes": [
+            "Use of a portable recording system without adoption of a written policy meeting the requirements of this section is prohibited"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-shoplifting-market-value",
+      "category": "conceptual",
+      "question": "For retail merchandise, what price does Minnesota normally use to figure out its value for a theft charge?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. Stat. § 609.52 subd. 1(3)",
+          "provision_id": "us-mn:statutes:609.52",
+          "pinpoint": "subd. 1(3)",
+          "document": "mn-stat-609.52-2026",
+          "quotes": [
+            "retail market value at the time of the theft"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-rule-breath-course",
+      "category": "conceptual",
+      "question": "Under Minnesota's breath-test rules, what kind of course qualifies a person to give a breath test at a peace officer's direction?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. R. 7502.0400",
+          "provision_id": "us-mn:administrative_code:7502.0400",
+          "document": "mn-rules-7502",
+          "quotes": [
+            "satisfactorily completed a course given or approved by the commissioner or acting agents"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-rule-breath-software",
+      "category": "conceptual",
+      "question": "Which Minnesota official approves the software used for evidentiary breath analysis?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. R. 7502.0410 subp. 2",
+          "provision_id": "us-mn:administrative_code:7502.0410",
+          "pinpoint": "subp. 2",
+          "document": "mn-rules-7502",
+          "quotes": [
+            "software that has been approved by the director, Forensic Science Laboratory"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-rule-breath-operator-id",
+      "category": "conceptual",
+      "question": "In Minnesota's breath-test rules, what identifying credential is a certified operator issued after specialized training?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. R. 7502.0100 subp. 2b",
+          "provision_id": "us-mn:administrative_code:7502.0100",
+          "pinpoint": "subp. 2b",
+          "document": "mn-rules-7502",
+          "quotes": [
+            "been issued a certification number by the commissioner"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-rule-intoxilyzer-technology",
+      "category": "exact_lookup",
+      "question": "What technology does the instrument named in Minnesota Rule 7502.0425, subpart 1, use?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. R. 7502.0425 subp. 1",
+          "provision_id": "us-mn:administrative_code:7502.0425",
+          "pinpoint": "subp. 1",
+          "document": "mn-rules-7502",
+          "quotes": [
+            "Intoxilyzer 5000EN, that employs infrared technology"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-rule-0420-repeal",
+      "category": "amended",
+      "question": "Are any subparts of Minnesota's old breath-instrument rule 7502.0420 still in force?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "Minn. R. 7502.0420 subps. 1–3",
+          "provision_id": "us-mn:administrative_code:7502.0420",
+          "pinpoint": "subps. 1–3",
+          "document": "mn-rules-7502",
+          "quotes": [
+            "[Repealed, 28 SR 397]",
+            "[Repealed, 35 SR 2014]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-slh-employment",
+      "category": "conceptual",
+      "question": "Did the Minnesota Supreme Court in State v. S.L.H. treat helping someone meet their employment goals as a core judicial function?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "State v. S.L.H., A06-1750 p. 12",
+          "provision_id": "us-mn:court_opinions:a06-1750",
+          "pinpoint": "p. 12",
+          "document": "mn-case-slh",
+          "quotes": [
+            "But helping individuals achieve employment goals is not"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-slh-expungement",
+      "category": "conceptual",
+      "question": "In Minnesota's State v. S.L.H., did the high court find that the district judge erred by declining to seal criminal records held outside the judiciary?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "State v. S.L.H., A06-1750 p. 16",
+          "provision_id": "us-mn:court_opinions:a06-1750",
+          "pinpoint": "p. 16",
+          "document": "mn-case-slh",
+          "quotes": [
+            "did not err in declining to exercise inherent authority to expunge S.L.H."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-slh-disposition",
+      "category": "exact_lookup",
+      "question": "What outcome does the Minnesota Supreme Court's syllabus give for the appeal in State v. S.L.H.?",
+      "jurisdiction": "us-mn",
+      "provisions": [
+        {
+          "citation": "State v. S.L.H., A06-1750 slip opinion p. 2",
+          "provision_id": "us-mn:court_opinions:a06-1750",
+          "pinpoint": "slip opinion p. 2",
+          "document": "mn-case-slh",
+          "quotes": [
+            "appellant‟s criminal records held outside the judicial branch. Affirmed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mn-minneapolis-complaint-camera",
+      "category": "conceptual",
+      "question": "Under Minneapolis, Minnesota's approved 4-223 policy text, can police use a camera to discourage someone from filing a complaint?",
+      "jurisdiction": "us-mn-minneapolis",
+      "provisions": [
+        {
+          "citation": "Minneapolis Police Department, 4-223 II.B.1(a)",
+          "provision_id": "us-mn-minneapolis:agency_policy:minneapolis-pd/4-223",
+          "pinpoint": "II.B.1(a)",
+          "document": "mn-policy-bwc",
+          "quotes": [
+            "from observing police activity, making inquiries, or making a complaint"
+          ]
+        }
+      ],
+      "agency": "minneapolis-pd"
+    },
+    {
+      "id": "mn-minneapolis-ridicule",
+      "category": "conceptual",
+      "question": "What does the approved Minneapolis, Minnesota camera policy say about showing a recording to make fun of someone?",
+      "jurisdiction": "us-mn-minneapolis",
+      "provisions": [
+        {
+          "citation": "Minneapolis Police Department, 4-223 II.B.1(b)",
+          "provision_id": "us-mn-minneapolis:agency_policy:minneapolis-pd/4-223",
+          "pinpoint": "II.B.1(b)",
+          "document": "mn-policy-bwc",
+          "quotes": [
+            "Recordings shall not be used or shown to ridicule, embarrass, or intimidate"
+          ]
+        }
+      ],
+      "agency": "minneapolis-pd"
+    },
+    {
+      "id": "mn-minneapolis-camera-purpose",
+      "category": "conceptual",
+      "question": "What public trust goal does Minneapolis, Minnesota give for its approved body-worn and in-car camera policy?",
+      "jurisdiction": "us-mn-minneapolis",
+      "provisions": [
+        {
+          "citation": "Minneapolis Police Department, 4-223 I",
+          "provision_id": "us-mn-minneapolis:agency_policy:minneapolis-pd/4-223",
+          "pinpoint": "I",
+          "document": "mn-policy-bwc",
+          "quotes": [
+            "Enhance accountability and improve public trust and MPD legitimacy"
+          ]
+        }
+      ],
+      "agency": "minneapolis-pd"
+    },
+    {
+      "id": "mn-minneapolis-complaint-recording",
+      "category": "conceptual",
+      "question": "Does the approved Minneapolis, Minnesota camera policy cover taking a crime report over the phone?",
+      "jurisdiction": "us-mn-minneapolis",
+      "provisions": [
+        {
+          "citation": "Minneapolis Police Department, 4-223 III.E.2(d)",
+          "provision_id": "us-mn-minneapolis:agency_policy:minneapolis-pd/4-223",
+          "pinpoint": "III.E.2(d)",
+          "document": "mn-policy-bwc",
+          "quotes": [
+            "When taking a complaint or a report of crime, in person or over the phone"
+          ]
+        }
+      ],
+      "agency": "minneapolis-pd"
+    },
+    {
+      "id": "ia-records-remote",
+      "category": "conceptual",
+      "question": "Can an Iowa public-records custodian make me appear in person to request a copy?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 22.3 1",
+          "provision_id": "us-ia:statutes:22.3",
+          "pinpoint": "1",
+          "document": "ia-stat-22.3",
+          "quotes": [
+            "shall not require the physical presence of a person requesting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-records-fast-request",
+      "category": "amended",
+      "question": "Under Iowa's revised open-records fee law, what costs should remain when the record takes less than 30 minutes to produce?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 22.3 1",
+          "provision_id": "us-ia:statutes:22.3",
+          "pinpoint": "1",
+          "document": "ia-stat-22.3",
+          "quotes": [
+            "at no cost other than copying costs for a record which takes less than thirty minutes to produce"
+          ]
+        }
+      ],
+      "notes": "Match the 2026 first-30-minutes language, including the copying-cost qualification."
+    },
+    {
+      "id": "ia-records-2021-estimate",
+      "category": "amended",
+      "question": "As of November 2021, when did an Iowa public-records custodian have to communicate an estimated expense for a copy request?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 22.3 1",
+          "provision_id": "us-ia:statutes:22.3",
+          "pinpoint": "1",
+          "document": "ia-stat-22.3-2021",
+          "quotes": [
+            "such estimated expenses shall be communicated to the requester upon receipt of the request"
+          ]
+        }
+      ],
+      "as_of": "2021-11-01",
+      "notes": "The 2021 edition uses estimated expenses. The 2022 amendment adds the reasonableness and first-thirty-minutes language."
+    },
+    {
+      "id": "ia-records-cost-challenge",
+      "category": "conceptual",
+      "question": "Does Iowa's open records statute let a person challenge whether a custodian's expenses are reasonable?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 22.3 1",
+          "provision_id": "us-ia:statutes:22.3",
+          "pinpoint": "1",
+          "document": "ia-stat-22.3",
+          "quotes": [
+            "A person may contest the reasonableness of the custodian’s expenses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-records-no-overhead",
+      "category": "conceptual",
+      "question": "Can an Iowa records office include its routine electricity and insurance in the actual costs for providing copies?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 22.3 2",
+          "provision_id": "us-ia:statutes:22.3",
+          "pinpoint": "2",
+          "document": "ia-stat-22.3",
+          "quotes": [
+            "ordinary expenses or costs such as employment benefits, depreciation, maintenance, electricity, or insurance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-records-veterans",
+      "category": "conceptual",
+      "question": "May an Iowa county recorder charge for copies needed to file a Veterans Affairs benefit claim?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 22.3 2",
+          "provision_id": "us-ia:statutes:22.3",
+          "pinpoint": "2",
+          "document": "ia-stat-22.3",
+          "quotes": [
+            "A county recorder shall not charge a fee",
+            "claims for benefits with the Iowa department of veterans affairs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-records-civil-initial-burden",
+      "category": "exact_lookup",
+      "question": "After the Iowa requester establishes the facts listed in section 22.10(2), which side has to demonstrate compliance?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 22.10 2",
+          "provision_id": "us-ia:statutes:22.10",
+          "pinpoint": "2",
+          "document": "ia-stat-22.10",
+          "quotes": [
+            "the burden of going forward shall be on the defendant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-records-ignorance",
+      "category": "conceptual",
+      "question": "Can the defendant in an Iowa open-records enforcement case defend the violation by saying they did not know the law?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Code § 22.10 4",
+          "provision_id": "us-ia:statutes:22.10",
+          "pinpoint": "4",
+          "document": "ia-stat-22.10",
+          "quotes": [
+            "Ignorance of the legal requirements of this chapter is not a defense"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-rule-device-certifier",
+      "category": "conceptual",
+      "question": "What Iowa laboratory is responsible for certifying evidentiary breath testing devices?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Admin. Code r. 661—157.2 157.2(5)",
+          "provision_id": "us-ia:administrative_code:661—157.2",
+          "pinpoint": "157.2(5)",
+          "document": "ia-rules-661-157",
+          "quotes": [
+            "All certifications of evidentiary breath testing devices shall be made by the division of criminal investigation criminalistics laboratory"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-rule-operator-designee",
+      "category": "conceptual",
+      "question": "What credentials does Iowa require of a designee who certifies evidentiary breath test operators?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Admin. Code r. 661—157.2 157.2(5)",
+          "provision_id": "us-ia:administrative_code:661—157.2",
+          "pinpoint": "157.2(5)",
+          "document": "ia-rules-661-157",
+          "quotes": [
+            "A designee shall be a person trained and certified by the division of criminal investigation criminalistics laboratory"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-rule-device-certification-frequency",
+      "category": "exact_lookup",
+      "question": "What annual rule and maximum interval does Iowa administrative rule 661—157.2 set for evidentiary breath device certifications?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Admin. Code r. 661—157.2 157.2(2)",
+          "provision_id": "us-ia:administrative_code:661—157.2",
+          "pinpoint": "157.2(2)",
+          "document": "ia-rules-661-157",
+          "quotes": [
+            "least once per calendar year",
+            "certifications shall not be more than 450 days"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-rule-approved-device-list",
+      "category": "conceptual",
+      "question": "Where can someone ask for Iowa's list of approved evidentiary breath-sample devices?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Admin. Code r. 661—157.2 157.2(3)",
+          "provision_id": "us-ia:administrative_code:661—157.2",
+          "pinpoint": "157.2(3)",
+          "document": "ia-rules-661-157",
+          "quotes": [
+            "The current list shall be available upon request to the Division of Criminal Investigation Criminalistics Laboratory"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-rule-operator-manual",
+      "category": "conceptual",
+      "question": "Does Iowa's evidentiary breath testing rule require the operator to follow the lab's operating instructions?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Iowa Admin. Code r. 661—157.2 157.2(4)",
+          "provision_id": "us-ia:administrative_code:661—157.2",
+          "pinpoint": "157.2(4)",
+          "document": "ia-rules-661-157",
+          "quotes": [
+            "shall proceed in accordance with the instructions included in an operating manual"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-belin-implied-refusal",
+      "category": "conceptual",
+      "question": "In Iowa's Belin v. Reynolds case, could a long delay amount to a refusal even without an express rejection?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Belin v. Reynolds, 22-0789 p. 14, II.B",
+          "provision_id": "us-ia:court_opinions:22-0789",
+          "pinpoint": "p. 14, II.B",
+          "document": "ia-case-belin",
+          "quotes": [
+            "shown through an unreasonable delay in producing records"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-belin-threshold",
+      "category": "conceptual",
+      "question": "Under Belin v. Reynolds, once the Iowa plaintiffs show the defendants are covered by the act and the requested records are governmental, what else must they initially show?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Belin v. Reynolds, 22-0789 p. 13, II.B",
+          "provision_id": "us-ia:court_opinions:22-0789",
+          "pinpoint": "p. 13, II.B",
+          "document": "ia-case-belin",
+          "quotes": [
+            "only burden is to demonstrate “that the defendant refused to make those government records available.”"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-belin-remand",
+      "category": "exact_lookup",
+      "question": "What did the Iowa Supreme Court do with the denial of the motion to dismiss in Belin v. Reynolds?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Belin v. Reynolds, 22-0789 p. 23, III",
+          "provision_id": "us-ia:court_opinions:22-0789",
+          "pinpoint": "p. 23, III",
+          "document": "ia-case-belin",
+          "quotes": [
+            "We affirm the district court’s denial of the defendants’ motion to dismiss"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-belin-constitutional-dismissal",
+      "category": "conceptual",
+      "question": "Did the Iowa Supreme Court in Belin v. Reynolds require dismissal of the timeliness claims at the pleading stage over the Governor's constitutional concerns?",
+      "jurisdiction": "us-ia",
+      "provisions": [
+        {
+          "citation": "Belin v. Reynolds, 22-0789 p. 23, II.B",
+          "provision_id": "us-ia:court_opinions:22-0789",
+          "pinpoint": "p. 23, II.B",
+          "document": "ia-case-belin",
+          "quotes": [
+            "we do not believe that the Governor’s constitutional concerns require dismissal of the plaintiffs’ claims"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia-dsm-create-record",
+      "category": "conceptual",
+      "question": "Does Des Moines, Iowa's 2022 records policy require the city to make a record that does not already exist?",
+      "jurisdiction": "us-ia-des-moines",
+      "provisions": [
+        {
+          "citation": "City of Des Moines, Policy 1.6 Charges for Search and Copies, policy p. 2",
+          "provision_id": "us-ia-des-moines:agency_policy:des-moines-city/policy_1.6",
+          "pinpoint": "Charges for Search and Copies, policy p. 2",
+          "document": "ia-policy-records",
+          "quotes": [
+            "the City shall have no obligation to create a record in response to a request"
+          ]
+        }
+      ],
+      "agency": "des-moines-city"
+    },
+    {
+      "id": "ia-dsm-authorize-estimate",
+      "category": "conceptual",
+      "question": "What must a requester do with a cost estimate before Des Moines, Iowa starts retrieving or reproducing city records under its 2022 policy?",
+      "jurisdiction": "us-ia-des-moines",
+      "provisions": [
+        {
+          "citation": "City of Des Moines, Policy 1.6 In General, policy p. 2",
+          "provision_id": "us-ia-des-moines:agency_policy:des-moines-city/policy_1.6",
+          "pinpoint": "In General, policy p. 2",
+          "document": "ia-policy-records",
+          "quotes": [
+            "The requester must agree to the estimate and authorize the City to proceed"
+          ]
+        }
+      ],
+      "agency": "des-moines-city"
+    },
+    {
+      "id": "ia-dsm-electronic-format",
+      "category": "conceptual",
+      "question": "What formats does Des Moines, Iowa's 2022 policy say records are generally provided in?",
+      "jurisdiction": "us-ia-des-moines",
+      "provisions": [
+        {
+          "citation": "City of Des Moines, Policy 1.6 Charges for Search and Copies, policy p. 2",
+          "provision_id": "us-ia-des-moines:agency_policy:des-moines-city/policy_1.6",
+          "pinpoint": "Charges for Search and Copies, policy p. 2",
+          "document": "ia-policy-records",
+          "quotes": [
+            "Records will generally be provided in PDF or hard copy format"
+          ]
+        }
+      ],
+      "agency": "des-moines-city"
+    },
+    {
+      "id": "ia-dsm-post-export-check",
+      "category": "conceptual",
+      "question": "Who checks the accuracy of data after Des Moines, Iowa staff export it from an application under the 2022 policy?",
+      "jurisdiction": "us-ia-des-moines",
+      "provisions": [
+        {
+          "citation": "City of Des Moines, Policy 1.6 Electronic Information Requests, policy p. 3",
+          "provision_id": "us-ia-des-moines:agency_policy:des-moines-city/policy_1.6",
+          "pinpoint": "Electronic Information Requests, policy p. 3",
+          "document": "ia-policy-records",
+          "quotes": [
+            "the information must be reviewed for accuracy by the department/division that maintains that data"
+          ]
+        }
+      ],
+      "agency": "des-moines-city"
+    },
+    {
+      "id": "ia-dsm-email-custodian",
+      "category": "conceptual",
+      "question": "Are emails about city business between Des Moines, Iowa officials and employees considered public records under the 2022 policy?",
+      "jurisdiction": "us-ia-des-moines",
+      "provisions": [
+        {
+          "citation": "City of Des Moines, Policy 1.6 Emails, policy p. 3",
+          "provision_id": "us-ia-des-moines:agency_policy:des-moines-city/policy_1.6",
+          "pinpoint": "Emails, policy p. 3",
+          "document": "ia-policy-records",
+          "quotes": [
+            "Emails to and from City officials and employees concerning public business are considered public records"
+          ]
+        }
+      ],
+      "agency": "des-moines-city"
+    },
+    {
+      "id": "ia-dsm-courtesy-copy",
+      "category": "conceptual",
+      "question": "Can someone request a free courtesy copy of supporting documents presented before a Des Moines, Iowa council action under the 2022 policy?",
+      "jurisdiction": "us-ia-des-moines",
+      "provisions": [
+        {
+          "citation": "City of Des Moines, Policy 1.6 Courtesy Copies, policy p. 3",
+          "provision_id": "us-ia-des-moines:agency_policy:des-moines-city/policy_1.6",
+          "pinpoint": "Courtesy Copies, policy p. 3",
+          "document": "ia-policy-records",
+          "quotes": [
+            "may, upon request, be given free of charge"
+          ]
+        }
+      ],
+      "agency": "des-moines-city"
+    },
+    {
+      "id": "il-dui-nondriving-control",
+      "category": "conceptual",
+      "question": "Does the opening language of Illinois's DUI statute cover having actual physical control of a vehicle as well as driving it?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "625 ILCS 5/11-501 (a) intro.",
+          "provision_id": "us-il:statutes:625_ilcs_5/11-501",
+          "pinpoint": "(a) intro.",
+          "document": "il-stat-11-501",
+          "quotes": [
+            "shall not drive or be in actual physical control of any vehicle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-dui-per-se-breath",
+      "category": "exact_lookup",
+      "question": "What alcohol concentration threshold is stated in 625 ILCS 5/11-501(a)(1) in Illinois?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "625 ILCS 5/11-501 (a)(1)",
+          "provision_id": "us-il:statutes:625_ilcs_5/11-501",
+          "pinpoint": "(a)(1)",
+          "document": "il-stat-11-501",
+          "quotes": [
+            "or breath is 0.08 or more"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-dui-combined-influence",
+      "category": "conceptual",
+      "question": "How impaired must a driver be under Illinois's DUI clause for the combined influence of alcohol and another drug?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "625 ILCS 5/11-501 (a)(5)",
+          "provision_id": "us-il:statutes:625_ilcs_5/11-501",
+          "pinpoint": "(a)(5)",
+          "document": "il-stat-11-501",
+          "quotes": [
+            "to a degree that renders the person incapable of safely driving"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-stop-nearby",
+      "category": "conceptual",
+      "question": "Where must Illinois officers conduct the temporary questioning permitted under section 107-14?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "725 ILCS 5/107-14 (a)",
+          "provision_id": "us-il:statutes:725_ilcs_5/107-14",
+          "pinpoint": "(a)",
+          "document": "il-stat-107-14",
+          "quotes": [
+            "questioning will be conducted in the vicinity of where the person was stopped"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-stop-receipt",
+      "category": "conceptual",
+      "question": "When the Illinois stop-receipt requirement applies, what identifying information and explanation must the officer include?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "725 ILCS 5/107-14 (b)",
+          "provision_id": "us-il:statutes:725_ilcs_5/107-14",
+          "pinpoint": "(b)",
+          "document": "il-stat-107-14",
+          "quotes": [
+            "provides the reason for the stop and contains the officer's name and badge number"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-dui-pay-evaluation",
+      "category": "conceptual",
+      "question": "Who pays for the professional substance-use evaluation required after a finding of guilt for DUI in Illinois?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "625 ILCS 5/11-501.01 (a)",
+          "provision_id": "us-il:statutes:625_ilcs_5/11-501.01",
+          "pinpoint": "(a)",
+          "document": "il-stat-11-501.01",
+          "quotes": [
+            "The cost of any professional evaluation shall be paid for by the individual required to undergo the professional evaluation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-dui-panel-supervision",
+      "category": "conceptual",
+      "question": "Can an Illinois judge require a DUI victim impact panel when the person receives court supervision?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "625 ILCS 5/11-501.01 (b)",
+          "provision_id": "us-il:statutes:625_ilcs_5/11-501.01",
+          "pinpoint": "(b)",
+          "document": "il-stat-11-501.01",
+          "quotes": [
+            "including any person receiving a disposition of court supervision",
+            "may be required by the Court to attend a victim impact panel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-rules-license-term",
+      "category": "conceptual",
+      "question": "How long does an Illinois breath analysis operator's initial license last from the printed issue date under Part 1286?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "20 Ill. Adm. Code 1286.100 (c)",
+          "provision_id": "us-il:administrative_code:20_ill._adm._code_1286.100",
+          "pinpoint": "(c)",
+          "document": "il-rules-1286",
+          "quotes": [
+            "valid for a period of three years after the printed date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-rules-license-lapsed",
+      "category": "conceptual",
+      "question": "What course must an Illinois breath analysis operator take again if their license has been expired for more than a year?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "20 Ill. Adm. Code 1286.110 (b)",
+          "provision_id": "us-il:administrative_code:20_ill._adm._code_1286.110",
+          "pinpoint": "(b)",
+          "document": "il-rules-1286",
+          "quotes": [
+            "the individual must complete the initial licensure course"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-rules-breath-precision",
+      "category": "conceptual",
+      "question": "In Illinois, if an evidentiary breath instrument prints three decimal digits, how many of those digits form the breath analysis reading?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "20 Ill. Adm. Code 1286.210 (intro.)",
+          "provision_id": "us-il:administrative_code:20_ill._adm._code_1286.210",
+          "pinpoint": "(intro.)",
+          "document": "il-rules-1286",
+          "quotes": [
+            "the breath analysis reading consists of the first two digits to the right of the decimal point"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-rules-rbt-approval",
+      "category": "amended",
+      "question": "On what date did the Illinois rule end approval of the Intoximeters RBT IV evidentiary instrument?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "20 Ill. Adm. Code 1286.210 (a)(1)",
+          "provision_id": "us-il:administrative_code:20_ill._adm._code_1286.210",
+          "pinpoint": "(a)(1)",
+          "document": "il-rules-1286",
+          "quotes": [
+            "may be used until August 1, 2022, at which time the Intoximeters RBT IV will no longer be approved"
+          ]
+        }
+      ],
+      "notes": "The 2022 amendment gives a cutoff. This asks what the rule says about the date."
+    },
+    {
+      "id": "il-rules-nhtsa-removal",
+      "category": "conceptual",
+      "question": "When Illinois's rule allows continued approval after a device is removed from NHTSA's list, what is the default period before accounting for earlier removal from the state rule?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "20 Ill. Adm. Code 1286.210 (b)",
+          "provision_id": "us-il:administrative_code:20_ill._adm._code_1286.210",
+          "pinpoint": "(b)",
+          "document": "il-rules-1286",
+          "quotes": [
+            "period of 18 months subsequent to removal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-pepitone-tailoring",
+      "category": "conceptual",
+      "question": "Did the Illinois Supreme Court in People v. Pepitone say that rational-basis review requires a statute to be narrowly tailored?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "People v. Pepitone, 2018 IL 122034 ¶30",
+          "provision_id": "us-il:court_opinions:2018_il_122034",
+          "pinpoint": "¶30",
+          "document": "il-case-pepitone",
+          "quotes": [
+            "the rational basis test does not require narrow tailoring"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-pepitone-facial-challenge",
+      "category": "conceptual",
+      "question": "What interest did the Illinois Supreme Court link to the public park restriction when it rejected the facial challenge in People v. Pepitone?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "People v. Pepitone, 2018 IL 122034 ¶31",
+          "provision_id": "us-il:court_opinions:2018_il_122034",
+          "pinpoint": "¶31",
+          "document": "il-case-pepitone",
+          "quotes": [
+            "there is a rational relation between protecting the public, particularly children"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-legoo-park-exception",
+      "category": "conceptual",
+      "question": "In Illinois's People v. Legoo, did the court find any express exception in the flat public park ban in section 11-9.4-1(b)?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "People v. Legoo, 2020 IL 124965 ¶18",
+          "provision_id": "us-il:court_opinions:2020_il_124965",
+          "pinpoint": "¶18",
+          "document": "il-case-legoo",
+          "quotes": [
+            "The plain language of section 11-9.4-1(b) does not contain any express exception"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-legoo-plain-meaning",
+      "category": "conceptual",
+      "question": "What did the Illinois Supreme Court in People v. Legoo call the best indicator of the legislature's intent?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "People v. Legoo, 2020 IL 124965 ¶14",
+          "provision_id": "us-il:court_opinions:2020_il_124965",
+          "pinpoint": "¶14",
+          "document": "il-case-legoo",
+          "quotes": [
+            "The best indicator of legislative intent is the statutory language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-legoo-as-applied",
+      "category": "conceptual",
+      "question": "What does an as-applied constitutional challenger have to show under Illinois's People v. Legoo?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "People v. Legoo, 2020 IL 124965 ¶30",
+          "provision_id": "us-il:court_opinions:2020_il_124965",
+          "pinpoint": "¶30",
+          "document": "il-case-legoo",
+          "quotes": [
+            "unconstitutional as it applies to the specific facts and circumstances of the challenging party"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-chicago-bwc-disclosure",
+      "category": "conceptual",
+      "question": "Who can specifically authorize outside sharing of Chicago, Illinois police body-camera recordings under directive S03-14?",
+      "jurisdiction": "us-il-chicago",
+      "provisions": [
+        {
+          "citation": "Chicago Police Department, S03-14 III.E",
+          "provision_id": "us-il-chicago:agency_policy:chicago-pd/s03-14",
+          "pinpoint": "III.E",
+          "document": "il-policy-bwc",
+          "quotes": [
+            "by the Superintendent or an appointed designee"
+          ]
+        }
+      ],
+      "agency": "chicago-pd"
+    },
+    {
+      "id": "il-chicago-bwc-minimum-flag",
+      "category": "conceptual",
+      "question": "How long does the Chicago, Illinois police camera policy protect a flagged recording from alteration or destruction after it is flagged?",
+      "jurisdiction": "us-il-chicago",
+      "provisions": [
+        {
+          "citation": "Chicago Police Department, S03-14 XII.B",
+          "provision_id": "us-il-chicago:agency_policy:chicago-pd/s03-14",
+          "pinpoint": "XII.B",
+          "document": "il-policy-bwc",
+          "quotes": [
+            "two years after the recording was flagged"
+          ]
+        }
+      ],
+      "agency": "chicago-pd"
+    },
+    {
+      "id": "il-chicago-bwc-complaint-flag",
+      "category": "conceptual",
+      "question": "Which Chicago, Illinois police bureau flags body-camera footage tied to a complaint about a department member?",
+      "jurisdiction": "us-il-chicago",
+      "provisions": [
+        {
+          "citation": "Chicago Police Department, S03-14 XII.C.3(a)",
+          "provision_id": "us-il-chicago:agency_policy:chicago-pd/s03-14",
+          "pinpoint": "XII.C.3(a)",
+          "document": "il-policy-bwc",
+          "quotes": [
+            "The Bureau of Internal Affairs will flag recordings that relate to:",
+            "a complaint against a Department member"
+          ]
+        }
+      ],
+      "agency": "chicago-pd"
+    },
+    {
+      "id": "il-chicago-bwc-annual-report",
+      "category": "exact_lookup",
+      "question": "When is Chicago, Illinois's annual police body-camera report due to the state training board?",
+      "jurisdiction": "us-il-chicago",
+      "provisions": [
+        {
+          "citation": "Chicago Police Department, S03-14 XIV",
+          "provision_id": "us-il-chicago:agency_policy:chicago-pd/s03-14",
+          "pinpoint": "XIV",
+          "document": "il-policy-bwc",
+          "quotes": [
+            "on or before May 1 of each year"
+          ]
+        }
+      ],
+      "agency": "chicago-pd"
+    },
+    {
+      "id": "il-chicago-bwc-regular-retention",
+      "category": "conceptual",
+      "question": "What is the Chicago, Illinois Police Department’s default retention period for an unflagged body-camera recording?",
+      "jurisdiction": "us-il-chicago",
+      "provisions": [
+        {
+          "citation": "Chicago Police Department, S03-14 XII.A",
+          "provision_id": "us-il-chicago:agency_policy:chicago-pd/s03-14",
+          "pinpoint": "XII.A",
+          "document": "il-policy-bwc",
+          "quotes": [
+            "must be retained for a period of ninety days"
+          ]
+        }
+      ],
+      "agency": "chicago-pd"
+    },
+    {
+      "id": "il-chicago-bwc-proceeding-exception",
+      "category": "conceptual",
+      "question": "What does the Chicago, Illinois camera directive require before destroying a flagged recording used in an administrative proceeding?",
+      "jurisdiction": "us-il-chicago",
+      "provisions": [
+        {
+          "citation": "Chicago Police Department, S03-14 XII.B",
+          "provision_id": "us-il-chicago:agency_policy:chicago-pd/s03-14",
+          "pinpoint": "XII.B",
+          "document": "il-policy-bwc",
+          "quotes": [
+            "the recording will not be destroyed except upon a final disposition and order from the court"
+          ]
+        }
+      ],
+      "agency": "chicago-pd"
+    },
+    {
+      "id": "wi-madison-complaint-90-days",
+      "category": "exception",
+      "question": "What's the usual deadline for Madison, Wisconsin internal affairs to resolve a complaint, and who can extend it?",
+      "jurisdiction": "us-wi-madison",
+      "provisions": [
+        {
+          "citation": "Madison Police Department, Professional Standards and Internal Affairs Complaint Investigation Procedure, item 5",
+          "provision_id": "us-wi-madison:agency_policy:madison-pd/professional_standards_and_internal_affairs_complaint_investigation",
+          "pinpoint": "Procedure, item 5",
+          "document": "wi-policy-complaints",
+          "quotes": [
+            "within 90 days of the assignment of the complaint"
+          ]
+        }
+      ],
+      "agency": "madison-pd",
+      "exceptions": [
+        {
+          "citation": "Madison Police Department, Professional Standards and Internal Affairs Complaint Investigation Procedure, item 5",
+          "provision_id": "us-wi-madison:agency_policy:madison-pd/professional_standards_and_internal_affairs_complaint_investigation",
+          "pinpoint": "Procedure, item 5",
+          "document": "wi-policy-complaints",
+          "quotes": [
+            "An extension of these time limits may be granted by the Chief of Police"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "il-stop-receipt-screening",
+      "category": "exception",
+      "question": "When does Illinois's temporary-stop law require a receipt after a frisk, and does that rule apply to a routine security screening at an event?",
+      "jurisdiction": "us-il",
+      "provisions": [
+        {
+          "citation": "725 ILCS 5/107-14 (b)",
+          "provision_id": "us-il:statutes:725_ilcs_5/107-14",
+          "pinpoint": "(b)",
+          "document": "il-stat-107-14",
+          "quotes": [
+            "Upon completion of any stop under subsection (a) involving a frisk or search",
+            "the officer shall provide the person with a stop receipt"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "citation": "725 ILCS 5/107-14 (b)",
+          "provision_id": "us-il:statutes:725_ilcs_5/107-14",
+          "pinpoint": "(b)",
+          "document": "il-stat-107-14",
+          "quotes": [
+            "unless impractical, impossible, or under exigent circumstances",
+            "searches or inspections for routine security screenings at facilities or events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wi-milwaukee-complaint-deadline",
+      "category": "unanswerable",
+      "question": "How long does Milwaukee, Wisconsin's police department have to resolve an anonymous complaint under its own internal affairs policy?",
+      "jurisdiction": "us-wi",
+      "notes": "The available complaint procedure applies to Madison. Milwaukee's corresponding policy is absent."
+    },
+    {
+      "id": "wi-complaint-actual-queue",
+      "category": "unanswerable",
+      "question": "How many police misconduct complaints are still open in Madison, Wisconsin?",
+      "jurisdiction": "us-wi-madison",
+      "notes": "The complaint policy sets procedures and contains no caseload records.",
+      "agency": "madison-pd"
+    },
+    {
+      "id": "wi-gasper-remand-result",
+      "category": "unanswerable",
+      "question": "What was the final outcome in the Wisconsin trial court after the supreme court sent State v. Gasper back?",
+      "jurisdiction": "us-wi",
+      "notes": "The appellate opinion orders further proceedings. The later trial-court disposition is absent."
+    },
+    {
+      "id": "wi-trans-311-device-inventory",
+      "category": "unanswerable",
+      "question": "Which individual breath-test instruments are on Wisconsin's latest list of approved devices?",
+      "jurisdiction": "us-wi",
+      "notes": "Trans 311 names the office responsible for approval. The device list is outside the corpus."
+    },
+    {
+      "id": "wi-rule-ems-renewal",
+      "category": "unanswerable",
+      "question": "How often must a Wisconsin EMT renew a credential under Wis. Admin. Code DHS 110.09?",
+      "jurisdiction": "us-wi",
+      "notes": "The corpus lacks DHS 110.09 and the EMS credential rules."
+    },
+    {
+      "id": "wi-tort-notice-of-claim",
+      "category": "unanswerable",
+      "question": "By what deadline must I serve notice of a claim against a Wisconsin municipal official under Wis. Stat. § 893.80?",
+      "jurisdiction": "us-wi",
+      "notes": "The corpus lacks Chapter 893."
+    },
+    {
+      "id": "wi-historical-traffic-1998",
+      "category": "unanswerable",
+      "question": "What was the Wisconsin statute's underage driving alcohol limit on December 1, 1998?",
+      "jurisdiction": "us-wi",
+      "notes": "The relevant edition of Chapter 346 is absent. Later text cannot establish the threshold on this date.",
+      "as_of": "1998-12-01"
+    },
+    {
+      "id": "wi-appeal-filing-fee",
+      "category": "unanswerable",
+      "question": "What exact filing fee applies to a new Wisconsin Court of Appeals case today?",
+      "jurisdiction": "us-wi",
+      "notes": "The corpus has opinions, but no applicable fee schedule."
+    },
+    {
+      "id": "mn-st-paul-camera-retention",
+      "category": "unanswerable",
+      "question": "How long does St. Paul, Minnesota's police department keep ordinary, unflagged body-camera recordings under its own policy?",
+      "jurisdiction": "us-mn",
+      "notes": "The available local camera policy applies to Minneapolis. The St. Paul policy is absent."
+    },
+    {
+      "id": "mn-minneapolis-camera-inventory",
+      "category": "unanswerable",
+      "question": "How many in-car recording systems do Minneapolis, Minnesota police have in active service?",
+      "jurisdiction": "us-mn-minneapolis",
+      "notes": "The policy describes systems and procedures. No dated inventory is included.",
+      "agency": "minneapolis-pd"
+    },
+    {
+      "id": "mn-slh-post-ruling-records",
+      "category": "unanswerable",
+      "question": "Did S.L.H.'s criminal records held outside the court get sealed in Minnesota after the 2008 opinion?",
+      "jurisdiction": "us-mn",
+      "notes": "The opinion resolves the appeal. The later status of the records is outside the corpus."
+    },
+    {
+      "id": "mn-noise-st-paul",
+      "category": "unanswerable",
+      "question": "What time does St. Paul, Minnesota's city noise ordinance prohibit residential construction on Sundays?",
+      "jurisdiction": "us-mn",
+      "notes": "The corpus has no St. Paul ordinance."
+    },
+    {
+      "id": "mn-dwi-1965",
+      "category": "unanswerable",
+      "question": "What was Minnesota's legal alcohol threshold for impaired driving on January 1, 1965?",
+      "jurisdiction": "us-mn",
+      "notes": "The oldest indexed Minnesota DWI edition is from 2014.",
+      "as_of": "1965-01-01"
+    },
+    {
+      "id": "mn-mnsc-small-claims-cap",
+      "category": "unanswerable",
+      "question": "What dollar amount can an individual claim in Minnesota conciliation court under Minn. Stat. § 491A.01?",
+      "jurisdiction": "us-mn",
+      "notes": "Section 491A.01 is absent."
+    },
+    {
+      "id": "mn-fishing-nonresident-penalty",
+      "category": "unanswerable",
+      "question": "What is the Minnesota penalty for freshwater fishing without a required nonresident license under Chapter 97A?",
+      "jurisdiction": "us-mn",
+      "notes": "The corpus lacks Chapter 97A."
+    },
+    {
+      "id": "ia-cedar-rapids-requests",
+      "category": "unanswerable",
+      "question": "What deposit does Cedar Rapids, Iowa's own records policy require when a request is expensive to process?",
+      "jurisdiction": "us-ia",
+      "notes": "The local policy is from Des Moines. The Cedar Rapids policy is absent."
+    },
+    {
+      "id": "ia-belin-remand-outcome",
+      "category": "unanswerable",
+      "question": "What judgment did the Iowa district court ultimately enter after Belin v. Reynolds was remanded?",
+      "jurisdiction": "us-ia",
+      "notes": "The Iowa Supreme Court opinion stops at the remand. Later district-court records are outside the corpus."
+    },
+    {
+      "id": "ia-breath-calibration-log",
+      "category": "unanswerable",
+      "question": "On what date was the breath analyzer at the Des Moines, Iowa police station most recently certified?",
+      "jurisdiction": "us-ia",
+      "notes": "Iowa rules describe certification. The station's device records are absent."
+    },
+    {
+      "id": "ia-records-2026-response-time",
+      "category": "unanswerable",
+      "question": "What was the median turnaround for Des Moines, Iowa public-records requests in calendar year 2026?",
+      "jurisdiction": "us-ia-des-moines",
+      "notes": "The city policy describes process. No completion-time dataset is included.",
+      "agency": "des-moines-city"
+    },
+    {
+      "id": "ia-21-open-meetings-notice",
+      "category": "unanswerable",
+      "question": "What advance public notice does Iowa Code § 21.4 require before a meeting of a government body?",
+      "jurisdiction": "us-ia",
+      "notes": "The corpus has open-records sections from Chapter 22 and no text of the Chapter 21 notice provision."
+    },
+    {
+      "id": "ia-714.2-value-threshold",
+      "category": "unanswerable",
+      "question": "What dollar amount separates third- and fourth-degree theft under Iowa Code § 714.2?",
+      "jurisdiction": "us-ia",
+      "notes": "The corpus includes § 714.1 but does not include § 714.2."
+    },
+    {
+      "id": "ia-owi-1988",
+      "category": "unanswerable",
+      "question": "What blood-alcohol threshold appeared in Iowa's OWI statute on January 1, 1988?",
+      "jurisdiction": "us-ia",
+      "notes": "The corpus lacks the historical Iowa OWI statute for that date.",
+      "as_of": "1988-01-01"
+    },
+    {
+      "id": "il-evanston-bwc-retention",
+      "category": "unanswerable",
+      "question": "How long does Evanston, Illinois police policy retain unflagged officer body-camera recordings?",
+      "jurisdiction": "us-il",
+      "notes": "The corpus covers a Chicago directive. The Evanston policy is absent."
+    },
+    {
+      "id": "il-chicago-flag-count",
+      "category": "unanswerable",
+      "question": "How many Chicago, Illinois police body-camera recordings were flagged for internal complaints last month?",
+      "jurisdiction": "us-il-chicago",
+      "notes": "The directive describes who flags footage. Monthly counts are outside the corpus.",
+      "agency": "chicago-pd"
+    },
+    {
+      "id": "il-chicago-discipline-bwc",
+      "category": "unanswerable",
+      "question": "Which individual disciplinary cases in Chicago, Illinois last month involved a failure to activate a camera?",
+      "jurisdiction": "us-il-chicago",
+      "notes": "The directive discusses policy violations. Individual disciplinary case records are absent.",
+      "agency": "chicago-pd"
+    },
+    {
+      "id": "il-foia-5-ilcs-140-3",
+      "category": "unanswerable",
+      "question": "How many business days does the Illinois FOIA give an agency to respond to a noncommercial request under 5 ILCS 140/3?",
+      "jurisdiction": "us-il",
+      "notes": "The Illinois FOIA provision is absent. References to FOIA in the camera policy do not supply the requested deadline."
+    },
+    {
+      "id": "il-juvenile-records-access",
+      "category": "unanswerable",
+      "question": "Which people may inspect confidential Illinois juvenile court records under 705 ILCS 405/1-8?",
+      "jurisdiction": "us-il",
+      "notes": "The corpus lacks the Juvenile Court Act provision."
+    },
+    {
+      "id": "il-small-estate-affidavit",
+      "category": "unanswerable",
+      "question": "What is the asset limit for an Illinois small-estate affidavit under 755 ILCS 5/25-1?",
+      "jurisdiction": "us-il",
+      "notes": "The corpus lacks the Illinois Probate Act provision."
+    },
+    {
+      "id": "il-1984-dui-threshold",
+      "category": "unanswerable",
+      "question": "What per se alcohol concentration applied to driving in Illinois on January 1, 1984?",
+      "jurisdiction": "us-il",
+      "notes": "The Illinois DUI snapshot is from a recent edition. The 1984 text is absent.",
+      "as_of": "1984-01-01"
     }
   ]
 }

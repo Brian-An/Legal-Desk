@@ -1,8 +1,11 @@
 """Tests for the exact-citation retrieval benchmark (no API calls)."""
 
 from datetime import date
+from unittest.mock import patch
 
+import httpx
 import pytest
+from openai import APIConnectionError
 from pydantic import ValidationError
 
 from backend.benchmark.dataset import (
@@ -25,6 +28,9 @@ from backend.benchmark.metrics import (
     provision_matches,
     summarize,
 )
+from backend.benchmark.run import _run_question_with_retries
+from backend.benchmark.uncertainty import ScoredQuestion, bootstrap_comparison
+from backend.retrieval.scope import state_code
 
 
 def _doc(doc_id: str, jurisdiction: str, series: str, superseded_by: str | None = None) -> CorpusDocument:
@@ -279,3 +285,68 @@ class TestCommittedDataset:
 
         texts = {item.document.id: item.normalized_text for item in chunk_corpus(load_corpus())}
         assert find_missing_quotes(load_questions(), texts) == []
+
+
+def test_bootstrap_uses_paired_series_and_excludes_unanswerable_questions():
+    def scored(qid: str, series: str, recall: float, rank: int | None) -> ScoredQuestion:
+        return {"id": qid, "source_series": series, "recall_at_k": recall, "first_relevant_rank": rank}
+
+    baseline = [scored("a", "first", 0, None), scored("b", "first", 1, 1), scored("c", "second", 0.5, 2)]
+    variant = [scored("c", "second", 0.5, 2), scored("b", "first", 0, None), scored("a", "first", 1, 1)]
+    baseline.append({"id": "unanswered", "source_series": None, "recall_at_k": None, "first_relevant_rank": None})
+    assert bootstrap_comparison([baseline, variant], draws=100) == [
+        ((0.5, 0.5), (0.5, 0.5), (0, 0), (0, 0)),
+        ((0.5, 0.5), (0.5, 0.5), (0, 0), (0, 0)),
+    ]
+
+
+def test_bootstrap_distinguishes_clear_improvements_from_zero_change():
+    baseline: list[ScoredQuestion] = [
+        {"id": qid, "source_series": qid, "recall_at_k": 0.0, "first_relevant_rank": None}
+        for qid in ("a", "b")
+    ]
+    improved: list[ScoredQuestion] = [
+        {**q, "recall_at_k": 1.0, "first_relevant_rank": 1} for q in baseline
+    ]
+    assert bootstrap_comparison([baseline, improved], draws=100)[1] == ((1, 1), (1, 1), (1, 1), (1, 1))
+
+
+def test_bootstrap_requires_the_same_answerable_questions():
+    first: list[ScoredQuestion] = [
+        {"id": "a", "source_series": "first", "recall_at_k": 1.0, "first_relevant_rank": 1},
+    ]
+    with pytest.raises(ValueError, match="same answerable questions"):
+        bootstrap_comparison([first, []], draws=100)
+
+
+def test_benchmark_retries_the_question_after_an_embedding_connection_error(corpus: Corpus):
+    question = _question()
+    today = date(2026, 12, 20)
+    result = evaluate_question(question, corpus, [], [], confidence=0.0, low_confidence=True)
+    error = APIConnectionError(request=httpx.Request("POST", "https://example.test/embeddings"))
+    with (
+        patch("backend.benchmark.run._run_question", side_effect=[error, result]) as run_question,
+        patch("backend.benchmark.run.time.sleep") as sleep,
+    ):
+        assert _run_question_with_retries(question, corpus, {}, 5, today) is result
+
+    assert run_question.call_count == 2
+    run_question.assert_called_with(question, corpus, {}, 5, today)
+    sleep.assert_called_once_with(5)
+
+
+def test_committed_questions_cover_the_indexed_states_and_source_types():
+    questions = load_questions()
+    corpus = load_corpus().by_id()
+    assert len(questions) >= 150
+    assert sum(q.category is Category.UNANSWERABLE for q in questions) >= 30
+    cited_documents = {label.document for q in questions for label in q.provisions}
+    covered = {
+        (state_code(corpus[doc_id].jurisdiction), corpus[doc_id].source_type)
+        for doc_id in cited_documents
+    }
+    assert {
+        (state, source_type)
+        for state in {"us-wi", "us-mn", "us-ia", "us-il"}
+        for source_type in {"statute", "rule", "case_law", "policy"}
+    } <= covered

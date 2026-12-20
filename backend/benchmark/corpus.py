@@ -28,7 +28,7 @@ from backend.ingestion.normalizer import normalize_text
 from backend.ingestion.parser import parse_file
 from backend.ingestion.state import SyncState
 from backend.retrieval.hybrid_search import invalidate_corpus_cache
-from backend.sources.models import hash_text
+from backend.sources.models import AccessScope, hash_text
 
 logger = logging.getLogger(__name__)
 
@@ -53,19 +53,26 @@ def chunk_corpus(corpus: Corpus, strategy: ChunkStrategy | None = None) -> list[
     chunked: list[ChunkedDocument] = []
     for doc in corpus.documents:
         parsed = parse_file(str(doc.absolute_path))
-        # The chunker picks its hierarchy patterns from the subfolder name,
-        # which matches source_type for every corpus folder.
-        parsed.subfolder = doc.source_type
+        # Agency policies and rules use the same chunkers as production ingestion.
+        parsed.subfolder = "statute" if doc.source_type == "rule" else doc.source_type
         normalized = normalize_text(parsed.full_text)
         chunks = chunk_document(parsed, normalized, strategy=strategy)
-        # The manifest records no effective dates, so they stay unknown and
-        # an as-of question about a superseded edition cannot be established.
-        scope = DocumentScope(jurisdiction=doc.jurisdiction, superseded=doc.superseded_by is not None)
+        scope = DocumentScope(
+            jurisdiction=doc.jurisdiction,
+            agency=doc.agency or "",
+            effective_start=doc.effective_start,
+            effective_end=doc.effective_end,
+            superseded=doc.superseded_by is not None,
+        )
+        metadata = [extract_metadata(chunk, parsed, scope) for chunk in chunks]
+        if doc.agency:
+            for meta in metadata:
+                meta["access"] = AccessScope.PUBLIC.value
         chunked.append(ChunkedDocument(
             document=doc,
             normalized_text=normalized,
             chunks=chunks,
-            metadata=[extract_metadata(c, parsed, scope) for c in chunks],
+            metadata=metadata,
         ))
         logger.info(f"{doc.id}: {len(chunks)} chunks")
     return chunked

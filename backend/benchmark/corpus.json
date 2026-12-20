@@ -1,5 +1,5 @@
 {
-  "name": "exact-citation-v1",
+  "name": "exact-citation-expanded",
   "documents": [
     {
       "id": "wi-stats-ch1-2023-24",
@@ -188,6 +188,237 @@
       "edition": "Iowa Code 2026",
       "source_url": "https://www.legis.iowa.gov/docs/code/714.1.pdf",
       "retrieved_at": "2026-12-07"
+    },
+    {
+      "id": "wi-rules-trans311",
+      "path": "backend/benchmark/corpus/wi/wi-rules-trans311.pdf",
+      "sha256": "e8366a0bee4cbe39f817e603c4f6b9f54dcd8655b843193698918d68d282d45a",
+      "source_type": "rule",
+      "jurisdiction": "us-wi",
+      "series": "wi-rules-trans311",
+      "edition": "Wisconsin Administrative Code, Trans 311",
+      "source_url": "https://docs.legis.wisconsin.gov/code/admin_code/trans/311.pdf",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "wi-policy-complaints",
+      "path": "backend/benchmark/corpus/wi/wi-policy-complaints.pdf",
+      "sha256": "de6baf747efde4a6d3c46e961afb1fd7d7c3a38a2ebf717c6ce7960e9f27175f",
+      "source_type": "policy",
+      "jurisdiction": "us-wi-madison",
+      "series": "wi-policy-complaints",
+      "edition": "Official SOP snapshot, December 2026",
+      "source_url": "https://www.cityofmadison.com/police/documents/sop/PSIAcomplaintInv.pdf",
+      "retrieved_at": "2026-12-20",
+      "agency": "madison-pd"
+    },
+    {
+      "id": "mn-rules-7502",
+      "path": "backend/benchmark/corpus/mn/mn-rules-7502.html",
+      "sha256": "3ce98264fed0ba4de19efd8612934ebf7f001b52149e0f62fa7823e54c23edef",
+      "source_type": "rule",
+      "jurisdiction": "us-mn",
+      "series": "mn-rules-7502",
+      "edition": "Revisor's chapter 7502 snapshot, December 2026",
+      "source_url": "https://www.revisor.mn.gov/rules/7502/full",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "mn-stat-626.8473",
+      "path": "backend/benchmark/corpus/mn/mn-stat-626.8473.html",
+      "sha256": "6e7c9eaefa33a58571dfba5089ceae656307d66a7aff612ed82ecfae3d98a431",
+      "source_type": "statute",
+      "jurisdiction": "us-mn",
+      "series": "mn-stat-626.8473",
+      "edition": "2026 Minnesota Statutes",
+      "source_url": "https://www.revisor.mn.gov/statutes/cite/626.8473",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "mn-stat-169a.20-2014",
+      "path": "backend/benchmark/corpus/mn/mn-stat-169a.20-2014.html",
+      "sha256": "527213aa23882cbbae2fad11a3747e524f4dd114dba2291c9bc980b84452466d",
+      "source_type": "statute",
+      "jurisdiction": "us-mn",
+      "series": "mn-stat-169a.20",
+      "edition": "2014 Minnesota Statutes",
+      "source_url": "https://www.revisor.mn.gov/statutes/2014/cite/169A.20",
+      "retrieved_at": "2026-12-20",
+      "effective_start": "2009-07-01",
+      "effective_end": "2017-07-01",
+      "superseded_by": "mn-stat-169a.20-2026"
+    },
+    {
+      "id": "mn-case-slh",
+      "path": "backend/benchmark/corpus/mn/mn-case-slh.pdf",
+      "sha256": "70c63f5951663015f9e4710a1bff90bfe9db9d50201f47d932ad6fb314da5746",
+      "source_type": "case_law",
+      "jurisdiction": "us-mn",
+      "series": "mn-case-slh",
+      "edition": "Filed slip opinion, September 4, 2008",
+      "source_url": "https://www.mn.gov/web/prod/static/lawlib/live/archive/supct/0809/OPA061750-0904.pdf",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "mn-policy-bwc",
+      "path": "backend/benchmark/corpus/mn/mn-policy-bwc.pdf",
+      "sha256": "6adc176b605e480474fc8c07105638b41d86ce9afa329f53131a189cddadf94e",
+      "source_type": "policy",
+      "jurisdiction": "us-mn-minneapolis",
+      "series": "mn-policy-bwc",
+      "edition": "Approved policy text published July 2026",
+      "source_url": "https://www.minneapolismn.gov/media/-www-content-assets/documents/police/policies-pdfs/4-223-Body-Worn-Cameras-and-In-Car-Cameras--approved.1.pdf",
+      "retrieved_at": "2026-12-20",
+      "agency": "minneapolis-pd"
+    },
+    {
+      "id": "ia-stat-22.3",
+      "path": "backend/benchmark/corpus/ia/ia-stat-22.3.pdf",
+      "sha256": "35a88bc2ed2ae67c9e42b5d744b5f23b00e7bb53e798133d0dc872f9299771b0",
+      "source_type": "statute",
+      "jurisdiction": "us-ia",
+      "series": "ia-stat-22.3",
+      "edition": "2026 Iowa Code",
+      "source_url": "https://www.legis.iowa.gov/docs/code/2026/22.3.pdf",
+      "retrieved_at": "2026-12-20",
+      "effective_start": "2022-07-01"
+    },
+    {
+      "id": "ia-stat-22.3-2021",
+      "path": "backend/benchmark/corpus/ia/ia-stat-22.3-2021.pdf",
+      "sha256": "b69b3d0402338bb59bccd72061a45eea44c83e8237b4bdb6c3876e41dcd9f57e",
+      "source_type": "statute",
+      "jurisdiction": "us-ia",
+      "series": "ia-stat-22.3",
+      "edition": "2021 Iowa Code",
+      "source_url": "https://www.legis.iowa.gov/docs/code/2021/22.3.pdf",
+      "retrieved_at": "2026-12-20",
+      "effective_start": "2020-07-01",
+      "effective_end": "2022-07-01",
+      "superseded_by": "ia-stat-22.3"
+    },
+    {
+      "id": "ia-stat-22.10",
+      "path": "backend/benchmark/corpus/ia/ia-stat-22.10.pdf",
+      "sha256": "c4eae687969e9f9b8843204b2974be551ed195f8172e23096aff3a08863265a9",
+      "source_type": "statute",
+      "jurisdiction": "us-ia",
+      "series": "ia-stat-22.10",
+      "edition": "2026 Iowa Code",
+      "source_url": "https://www.legis.iowa.gov/docs/code/2026/22.10.pdf",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "ia-rules-661-157",
+      "path": "backend/benchmark/corpus/ia/ia-rules-661-157.pdf",
+      "sha256": "64966b3a8be11e667dbefebeb591dc88ed210a7093b88efa3956edd5c8bccf43",
+      "source_type": "rule",
+      "jurisdiction": "us-ia",
+      "series": "ia-rules-661-157",
+      "edition": "2025 Iowa Administrative Code, rule 661—157.2",
+      "source_url": "https://www.legis.iowa.gov/docs/iac/rule/02-05-2025.661.157.2.pdf",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "ia-case-belin",
+      "path": "backend/benchmark/corpus/ia/ia-case-belin.pdf",
+      "sha256": "586dec69991bcb9efc237695f6bf9178364d6a5d1a8041b76bbd7ddecc4862cd",
+      "source_type": "case_law",
+      "jurisdiction": "us-ia",
+      "series": "ia-case-belin",
+      "edition": "Filed opinion, April 14, 2023",
+      "source_url": "https://www.iowacourts.gov/courtcases/17572/embed/SupremeCourtOpinion",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "ia-policy-records",
+      "path": "backend/benchmark/corpus/ia/ia-policy-records.pdf",
+      "sha256": "82fd043bdacb98963e2ccd95058bc8aa0e601e64b489697cf0f7e63e6e72c10b",
+      "source_type": "policy",
+      "jurisdiction": "us-ia-des-moines",
+      "series": "ia-policy-records",
+      "edition": "Administrative Policy 1.6, city council ratification packet, June 27, 2022",
+      "source_url": "https://councildocs.dsm.city/resolutions/20220627/41.pdf",
+      "retrieved_at": "2026-12-20",
+      "agency": "des-moines-city"
+    },
+    {
+      "id": "il-stat-11-501",
+      "path": "backend/benchmark/corpus/il/il-stat-11-501.htm",
+      "sha256": "35414608f9e7ff626b834bb108bf3acf30c69307ad6e266d0dd560e3f0db20c3",
+      "source_type": "statute",
+      "jurisdiction": "us-il",
+      "series": "il-stat-11-501",
+      "edition": "Publisher excerpts in repository fixture, through P.A. 102-982",
+      "source_url": "https://www.ilga.gov/Documents/legislation/ilcs/documents/062500050K11-501.htm",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "il-stat-11-501.01",
+      "path": "backend/benchmark/corpus/il/il-stat-11-501.01.htm",
+      "sha256": "fb58549e4b7e125ff56d55ea4c1f9100a10cdaf2852d27a67aed23f40d531de4",
+      "source_type": "statute",
+      "jurisdiction": "us-il",
+      "series": "il-stat-11-501.01",
+      "edition": "Publisher snapshot in repository fixture, two printed versions (labels cover unchanged subsections)",
+      "source_url": "https://www.ilga.gov/Documents/legislation/ilcs/documents/062500050K11-501.01.htm",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "il-stat-107-14",
+      "path": "backend/benchmark/corpus/il/il-stat-107-14.htm",
+      "sha256": "5704f1ce5393ad7014336e6313f10b5755ec1a88f789b933da34b4f099a7bb8f",
+      "source_type": "statute",
+      "jurisdiction": "us-il",
+      "series": "il-stat-107-14",
+      "edition": "Publisher text through P.A. 99-352, repository fixture",
+      "source_url": "https://www.ilga.gov/Documents/legislation/ilcs/documents/072500050K107-14.htm",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "il-rules-1286",
+      "path": "backend/benchmark/corpus/il/il-rules-1286.pdf",
+      "sha256": "3d4829860fd8d2b3881b5bb25003d7ba735aa3f31357ea8411a7b20d8b9741da",
+      "source_type": "rule",
+      "jurisdiction": "us-il",
+      "series": "il-rules-1286",
+      "edition": "Illinois State Police booklet incorporating the 2022 amendment",
+      "source_url": "https://isp.illinois.gov/StaticFiles/docs/TrafficResources/Administrative%20Code%20Rules%202022_Complete%20Booklet.pdf",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "il-case-pepitone",
+      "path": "backend/benchmark/corpus/il/il-case-pepitone.pdf",
+      "sha256": "0053482218f0c617cbb5bdada726cdd3a14aa95f4d33397629739835a43511c8",
+      "source_type": "case_law",
+      "jurisdiction": "us-il",
+      "series": "il-case-pepitone",
+      "edition": "Published opinion, April 5, 2018",
+      "source_url": "https://www.illinoiscourts.gov/resources/d7cd3f00-72b1-4066-98d2-3f2cfb7b3c4e/122034.pdf",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "il-case-legoo",
+      "path": "backend/benchmark/corpus/il/il-case-legoo.pdf",
+      "sha256": "00b4030e278347e7fca65a4bb3aaa370198dcaf31a8bec33a1cf0db600f0f329",
+      "source_type": "case_law",
+      "jurisdiction": "us-il",
+      "series": "il-case-legoo",
+      "edition": "Published opinion, June 18, 2020",
+      "source_url": "https://www.illinoiscourts.gov/Opinions/SupremeCourt/2020/124965.pdf",
+      "retrieved_at": "2026-12-20"
+    },
+    {
+      "id": "il-policy-bwc",
+      "path": "backend/benchmark/corpus/il/il-policy-bwc.pdf",
+      "sha256": "35b300ae8d931e55afdeb20d60a8ef7a6506532a5db7e0af4e0a308607c12273",
+      "source_type": "policy",
+      "jurisdiction": "us-il-chicago",
+      "series": "il-policy-bwc",
+      "edition": "Chicago Police directive S03-14, June 2026",
+      "source_url": "https://directives.chicagopolice.org/api/publicDirective/6120",
+      "retrieved_at": "2026-12-20",
+      "agency": "chicago-pd"
     }
   ]
 }

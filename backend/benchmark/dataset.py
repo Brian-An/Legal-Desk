@@ -25,10 +25,12 @@ from pydantic import (
     model_validator,
 )
 
+from backend.retrieval.scope import state_code
 from backend.sources.models import (
     Collection,
     JurisdictionCode,
     Sha256Hex,
+    Slug,
     make_provision_id,
 )
 from backend.sources.registry import hash_file
@@ -79,9 +81,11 @@ class CorpusDocument(_Contract):
     # Relative to the repository root.
     path: str
     sha256: Sha256Hex
-    # Selects the chunker's hierarchy patterns, like the data/ subfolder names.
-    source_type: Literal["statute", "case_law", "training"]
+    source_type: Literal["statute", "rule", "case_law", "policy", "training"]
     jurisdiction: JurisdictionCode
+    agency: Slug | None = None
+    effective_start: date | None = None
+    effective_end: date | None = None
     # Documents in one series are editions of the same text.
     series: DocumentId
     edition: str = Field(min_length=1)
@@ -140,6 +144,8 @@ class Question(_Contract):
     category: Category
     question: str = Field(min_length=1)
     jurisdiction: JurisdictionCode | None = None
+    # The agency selected in the request for a publicly available local policy.
+    agency: Slug | None = None
     # Set when the question asks about the law on a past date.
     as_of: date | None = None
     provisions: tuple[ProvisionLabel, ...] = ()
@@ -247,8 +253,10 @@ def validate_labels(corpus: Corpus, questions: tuple[Question, ...]) -> list[str
                 problems.append(f"{q.id}: {label.citation} names unknown document {label.document!r}")
                 continue
             cited_series.setdefault(doc.series, set()).add(doc.id)
-            if q.jurisdiction and doc.jurisdiction != q.jurisdiction:
+            if q.jurisdiction and doc.jurisdiction not in (q.jurisdiction, state_code(q.jurisdiction)):
                 problems.append(f"{q.id}: {label.citation} is in {doc.jurisdiction}, question expects {q.jurisdiction}")
+            if doc.agency is not None and q.agency != doc.agency:
+                problems.append(f"{q.id}: {label.citation} is scoped to agency {doc.agency!r}")
             if q.as_of is None and doc.superseded_by is not None:
                 problems.append(f"{q.id}: {label.citation} cites superseded {doc.id} without an as_of date")
             if problem := _provision_id_problem(label, doc):

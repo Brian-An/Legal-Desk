@@ -10,6 +10,7 @@ import statistics
 from dataclasses import dataclass, field
 
 from backend.benchmark.dataset import Category, Corpus, ProvisionLabel, Question, squash
+from backend.retrieval.scope import state_code
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,9 @@ def first_match_rank(chunks: list[RetrievedChunk], provision: ProvisionLabel) ->
 def is_wrong_jurisdiction(chunk: RetrievedChunk, question: Question, corpus: Corpus) -> bool:
     if question.jurisdiction is None or chunk.document_id is None:
         return False
-    return corpus.by_id()[chunk.document_id].jurisdiction != question.jurisdiction
+    jurisdiction = corpus.by_id()[chunk.document_id].jurisdiction
+    question_state = state_code(question.jurisdiction)
+    return jurisdiction not in (question.jurisdiction, question_state)
 
 
 def is_wrong_version(chunk: RetrievedChunk, question: Question, corpus: Corpus) -> bool:

@@ -30,7 +30,7 @@ The test suite has **20 test files** with **620 test cases** covering unit tests
 | Exact Citations | `test_citations.py` | 52 | Citation parsing, lookup-only queries, publisher links, provision resolution, pinning, the no-model `/chat` path |
 | Answer Support | `test_answer_support.py` | 9 | The reviewed claim set, the support check's verdict parsing, lookups of every labeled statute on the benchmark corpus |
 | Sources | `test_sources.py` | 52 | Source registry, duplicate files, revision IDs, as-of resolution |
-| Benchmark | `test_benchmark.py` | 28 | Exact-citation labels, pinned corpus hashes, provision scoring |
+| Benchmark | `test_benchmark.py` | 33 | Exact-citation labels, corpus coverage and hashes, provision scoring, paired confidence intervals, and connection retries |
 | Sync | `test_sync.py` | 32 | Downloads, archive, embedding reuse, release validation, rollback |
 | Court opinions | `test_court_opinions.py` | 30 | Illinois opinion PDFs and feed, slip-to-final versions, the recent-only feed, verified backfill |
 | Publishers | `test_publishers.py` | 30 | Wisconsin and Minnesota chapter pages, source links, amendment replay, labeled as-of questions |
@@ -157,7 +157,7 @@ Runs real queries through the full pipeline. Organized into test classes:
 - **Reviewed set**: Every excerpt in `backend/benchmark/answer_support.json` occurs in its document, and the set covers supported, unsupported, and unanswerable cases
 - **Benchmark corpus**: Every current statute provision labeled in `questions.json` resolves from the index alone, with its labeled quotes in the section
 
-### `test_benchmark.py` - Exact-Citation Benchmark (28 tests)
+### `test_benchmark.py` - Exact-Citation Benchmark (33 tests)
 
 - **Matching**: Quotes match across dropped spaces and typographic punctuation, every quote must appear in one chunk, and identical text in another edition does not count
 - **Editions**: Uncited series expect their current edition, a cited edition replaces it, and `superseded_by` must stay within a series
@@ -381,17 +381,30 @@ Evaluated on a subset of queries via LLM-as-a-Judge.
 The golden set above counts a chunk as relevant when its source type matches, so a statute query is a hit as soon as any statute chunk ranks.
 The benchmark in `backend/benchmark/` instead requires the exact provision, from the right jurisdiction and edition.
 
-- **Corpus**: `backend/benchmark/corpus.json` pins 18 documents by SHA-256.
-  It holds the 10 PDFs in `data/`, Minnesota and Iowa sections on the same topics, and the 2021-22 edition of Wis. Stat. ch. 940, from before 2025 Wis. Act 24 renumbered the battery statutes.
-- **Labels**: `backend/benchmark/questions.json` holds 38 questions across exact lookups, conceptual questions, same-topic questions in other states, amended provisions, exceptions, and questions the corpus cannot answer.
+- **Corpus**: `backend/benchmark/corpus.json` pins 38 documents by SHA-256.
+  It covers statutes, rules, opinions, and local policies from Wisconsin, Minnesota, Iowa, and Illinois, including historical Wisconsin, Minnesota, and Iowa statute editions.
+- **Labels**: `backend/benchmark/questions.json` holds 156 human-reviewed questions, including 33 unanswerable questions.
+  The labels cover exact lookups, plain-language concepts, opinion holdings, same-topic questions in other states, amended and renumbered provisions, and exceptions.
   Each label names the citation, its provision ID from the source contract, the pinpoint, the exact corpus document, and verbatim quotes of the pinpoint passage.
   Questions about past law carry an `as_of` date and cite the edition in force then.
 - **Metrics**: exact-provision recall@5, MRR, wrong-jurisdiction and wrong-version hits in the top 5, the share of required exceptions in the assembled context window, context tokens sent to the model and the share of them repeating text already sent, and the share of labeled provisions the chunker keeps intact in a single retrievable unit.
 - **Isolation**: The run uses the production parser, chunker, scope resolution, hybrid search, relevance boost, and context assembly, but indexes into `.benchmark_cache/` instead of the app's collection.
   The index is keyed by chunk contents, chunk metadata, and embedding model, so a chunker or scope change re-embeds and an unchanged one reuses its embeddings.
-- **Scope**: Each question's jurisdiction and date are resolved from its text, as the API does, and `test_scope.py` checks that the resolver agrees with every question's `jurisdiction` and `as_of` labels.
+- **Scope**: Each question's state and date are resolved from its text.
+  Local policy questions specify an agency as the API request does, and `test_scope.py` checks the resolved state, agency, and date.
 
-### Baseline (existing chunker)
+### Expanded comparison (156 questions)
+
+Window chunking reached 85.4% recall@5, compared with 76.4% for structural chunking and 78.9% with parent context.
+Both paired recall intervals exclude zero.
+[Expanded chunking report](backend/benchmark/results/expanded-chunking.md)
+
+MiniLM with MMR at 0.7 reached 88.6% recall@5 compared with 85.4% for RRF.
+The paired recall difference was +3.3 percentage points with a 95% interval of [−0.78, +8.18] points.
+The paired MRR difference was +0.037 with a 95% interval of [+0.0135, +0.0641].
+[Expanded retrieval report](backend/benchmark/results/expanded-retrieval.md)
+
+### Historical baseline (38 questions)
 
 | Metric | Value |
 | --- | --- |
@@ -425,7 +438,7 @@ Recording reviewed effective dates for that edition would let both questions ret
 The higher LOW_CONFIDENCE rate comes from those abstentions and from unanswerable questions that now retrieve nothing.
 See `backend/benchmark/results/jurisdiction-scope.md` for per-question results.
 
-### Chunking: windows, rule parts, and rule parts with their section
+### Historical chunking comparison (38 questions)
 
 `python -m backend.benchmark.run --chunking` runs three variants with the same corpus, embedding model, questions, scope resolution, and 4,000-token context budget.
 
@@ -458,7 +471,7 @@ Sending a structural hit with its section improves ranking over the bare rule pa
 Before this comparison the parser read Wisconsin Statutes pages across both columns, interleaving them line by line, and the normalizer kept running headers that looked like section headings, so all three variants are measured on the corrected text and the earlier baseline numbers are not comparable.
 See `backend/benchmark/results/chunking.md` for the breakdown by source type and category and the questions where the variants differ.
 
-### Reranking and MMR
+### Historical reranking and MMR comparison (38 questions)
 
 `python -m backend.benchmark.run --retrieval` runs reranking and MMR settings on the configured chunker (windows, parent context on), with the same corpus, questions, scope resolution, and 4,000-token context budget.
 The first run downloads each cross-encoder through fastembed.
