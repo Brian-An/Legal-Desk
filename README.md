@@ -534,12 +534,19 @@ pytest backend/tests/test_rag_evals.py -v    # 98 RAG evaluation tests (needs a 
 python -m backend.benchmark.run --label latest
 ```
 
-Runs 38 labeled questions against a fixed, multi-state corpus and writes `backend/benchmark/results/latest.md` and `.json`.
+Runs 156 human-reviewed questions, including 33 unanswerable questions, against a pinned corpus for Wisconsin, Minnesota, Iowa, and Illinois and writes `backend/benchmark/results/latest.md` and `.json`.
 It scores exact-provision recall@5, wrong-jurisdiction and wrong-version hits, and whether the context includes required exceptions, without calling an answer model.
 The first run for a given chunker embeds the corpus with `OPENAI_API_KEY`, and later runs reuse `.benchmark_cache/`.
-The baseline for the existing chunker is in `backend/benchmark/results/baseline.md`.
-`python -m backend.benchmark.run --chunking` compares window, rule-part, and rule-part-with-section chunking and writes `backend/benchmark/results/chunking.md`.
-`python -m backend.benchmark.run --retrieval` compares cross-encoder reranking and MMR settings and writes `backend/benchmark/results/retrieval.md`.
+The [expanded chunking comparison](backend/benchmark/results/expanded-chunking.md) and [expanded retrieval comparison](backend/benchmark/results/expanded-retrieval.md) use the 156-question corpus.
+`python -m backend.benchmark.run --chunking --label expanded-chunking` compares window, rule-part, and rule-part-with-section chunking.
+`python -m backend.benchmark.run --retrieval --label expanded-retrieval` compares cross-encoder reranking and MMR settings.
+
+Both comparisons report 95% bootstrap confidence intervals for recall and MRR, including paired changes from the first variant.
+The bootstrap samples source series so that questions drawing on the same source and its editions stay together.
+A paired interval that excludes zero indicates a difference at the nominal 5% level for that comparison.
+Use `--corpus` and `--questions` with separate draft manifests during label review.
+Add `--validate-only` to check hashes and quoted text without embedding or running retrieval.
+Before committing benchmark labels, have a person review the source edition, pinpoint, quotes, required exceptions, and whether the fixed corpus supports each question.
 
 ### Exact Citations and Answer Support
 

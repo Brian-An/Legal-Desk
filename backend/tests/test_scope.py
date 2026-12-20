@@ -30,6 +30,7 @@ from backend.retrieval.scope import (
     mentioned_states,
     parse_as_of,
     resolve_scope,
+    state_code,
 )
 
 TODAY = date(2026, 12, 7)
@@ -447,9 +448,11 @@ class TestResolveScope:
 
     def test_agrees_with_benchmark_labels(self):
         for question in load_questions():
-            resolution = self._resolve(question.question)
+            resolution = self._resolve(question.question, agency=question.agency)
+            assert question.jurisdiction is not None, question.id
+            assert [s.jurisdiction for s in resolution.scopes] == [state_code(question.jurisdiction)], question.id
             scope = resolution.scopes[0]
-            assert [s.jurisdiction for s in resolution.scopes] == [question.jurisdiction], question.id
+            assert scope.agency == question.agency, question.id
             assert (scope.as_of if scope.historical else None) == question.as_of, question.id
 
 

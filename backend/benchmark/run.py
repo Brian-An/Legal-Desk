@@ -19,13 +19,17 @@ Cross-encoder models are downloaded on first use.
 import argparse
 import json
 import logging
+import shlex
 import sys
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
+
+from openai import APIConnectionError
+from pydantic import ValidationError
 
 from backend.benchmark.corpus import (
     DEFAULT_CACHE_DIR,
@@ -37,6 +41,8 @@ from backend.benchmark.corpus import (
 )
 from backend.benchmark.dataset import (
     BENCHMARK_DIR,
+    CORPUS_MANIFEST_PATH,
+    QUESTIONS_PATH,
     Category,
     Corpus,
     Question,
@@ -54,6 +60,7 @@ from backend.benchmark.metrics import (
     provision_chunk_coverage,
     summarize,
 )
+from backend.benchmark.uncertainty import Interval, bootstrap_comparison
 from backend.config import ChunkStrategy, settings
 from backend.generation.formatter import compute_response_metadata
 from backend.ingestion.extract import embedding_text
@@ -62,7 +69,7 @@ from backend.retrieval.hybrid_search import CorpusSnapshot, get_corpus_snapshot
 from backend.retrieval.pipeline import retrieve
 from backend.retrieval.scope import resolve_scope
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("backend.benchmark.run")
 
 DEFAULT_RESULTS_DIR = BENCHMARK_DIR / "results"
 # The context budget every variant gets, as in the API.
@@ -187,11 +194,12 @@ def _run_question(
     k: int,
     today: date,
 ) -> QuestionResult:
-    # Scope comes from the question text, as in the API; the resolver is
-    # tested to agree with each question's jurisdiction and as_of labels.
+    # State and date come from the question text. An agency, if supplied,
+    # represents the scope selected in the API request.
     resolution = resolve_scope(
         question.question,
         indexed_jurisdictions={doc.jurisdiction for doc in corpus.documents},
+        agency=question.agency,
         today=today,
     )
     started = time.perf_counter()
@@ -234,6 +242,20 @@ def _run_question(
     )
 
 
+def _run_question_with_retries(
+    question: Question, corpus: Corpus, source_ids: dict[str, str], k: int, today: date,
+) -> QuestionResult:
+    # The SDK handles short interruptions. Give a longer outage time to clear
+    # without including the failed attempts in the recorded retrieval time.
+    for delay in (5, 15, 30):
+        try:
+            return _run_question(question, corpus, source_ids, k, today)
+        except APIConnectionError:
+            logger.warning("Embedding connection failed for %s. Retrying in %s seconds.", question.id, delay)
+            time.sleep(delay)
+    return _run_question(question, corpus, source_ids, k, today)
+
+
 def _retrievable_units(chunked: list[ChunkedDocument], parent_context: bool) -> list[RetrievedChunk]:
     """What one hit can put in front of the model, for every indexed chunk."""
     if not parent_context:
@@ -258,32 +280,49 @@ def _primary_source_type(question: Question, corpus: Corpus) -> str | None:
     return corpus.by_id()[question.provisions[0].document].source_type
 
 
+def _checked_chunks(
+    corpus: Corpus, questions: tuple[Question, ...], strategy: ChunkStrategy | None,
+) -> list[ChunkedDocument]:
+    _check_inputs(corpus, questions)
+    chunked = chunk_corpus(corpus, strategy=strategy)
+    missing = find_missing_quotes(
+        questions, {item.document.id: item.normalized_text for item in chunked},
+    )
+    if missing:
+        raise BenchmarkSetupError("\n".join(missing))
+    return chunked
+
+
 def run_benchmark(
     k: int = 5,
     cache_dir: Path = DEFAULT_CACHE_DIR,
     variant: Variant | None = None,
 ) -> dict:
     variant = variant or configured_variant()
-    corpus = load_corpus()
-    questions = load_questions()
-    _check_inputs(corpus, questions)
+    corpus, questions = load_corpus(), load_questions()
+    chunked = _checked_chunks(corpus, questions, variant.strategy)
+    return _score_variant(corpus, questions, chunked, variant, k, cache_dir)
 
-    chunked = chunk_corpus(corpus, strategy=variant.strategy)
-    missing = find_missing_quotes(
-        questions, {item.document.id: item.normalized_text for item in chunked},
-    )
-    if missing:
-        raise BenchmarkSetupError("\n".join(missing))
 
+def _score_variant(
+    corpus: Corpus,
+    questions: tuple[Question, ...],
+    chunked: list[ChunkedDocument],
+    variant: Variant,
+    k: int,
+    cache_dir: Path,
+) -> dict:
     source_ids = source_file_to_document_id(corpus)
     with benchmark_index(chunked, cache_dir), _variant_settings(variant):
         provision_count, split_provisions = provision_chunk_coverage(
             questions, _retrievable_units(chunked, variant.parent_context),
         )
         today = date.today()
-        results = [_run_question(q, corpus, source_ids, k, today) for q in questions]
+        results = [_run_question_with_retries(q, corpus, source_ids, k, today) for q in questions]
 
+    documents = corpus.by_id()
     source_types = {q.id: _primary_source_type(q, corpus) for q in questions}
+    source_series = {q.id: documents[q.provisions[0].document].series for q in questions if q.provisions}
     return {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "corpus": corpus.name,
@@ -319,7 +358,10 @@ def run_benchmark(
             source_type: asdict(summarize([r for r in results if source_types[r.id] == source_type]))
             for source_type in sorted({t for t in source_types.values() if t})
         },
-        "questions": [asdict(r) | {"source_type": source_types[r.id]} for r in results],
+        "questions": [
+            asdict(r) | {"source_type": source_types[r.id], "source_series": source_series.get(r.id)}
+            for r in results
+        ],
     }
 
 
@@ -366,8 +408,8 @@ def _tokens(value: float | None) -> str:
     return "-" if value is None else f"{value:,.0f}"
 
 
-def _command(label: str, mode: str | None = None) -> str:
-    return f"python -m backend.benchmark.run {f'--{mode} ' if mode else ''}--label {label}"
+def _command(label: str, mode: str | None = None, inputs: str = "") -> str:
+    return f"python -m backend.benchmark.run {f'--{mode} ' if mode else ''}--label {shlex.quote(label)}{inputs}"
 
 
 def _ms(value: float | None) -> str:
@@ -474,7 +516,13 @@ def render_report(run: dict, label: str, command: str | None = None) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_comparison(runs: list[dict], label: str, mode: str) -> str:
+def _format_interval(interval: Interval | None, fmt: Callable[[float], str]) -> str:
+    if interval is None:
+        return "-"
+    return f"[{fmt(interval[0])}, {fmt(interval[1])}]"
+
+
+def render_comparison(runs: list[dict], label: str, mode: str, command: str | None = None) -> str:
     """A side-by-side report of ``mode`` ("chunking" or "retrieval") variants run on the same inputs."""
     k = runs[0]["k"]
     names = [run["variant"]["name"] for run in runs]
@@ -490,7 +538,7 @@ def render_comparison(runs: list[dict], label: str, mode: str) -> str:
     lines = [
         f"# {mode.capitalize()} Benchmark: {label}",
         "",
-        f"Generated {runs[0]['generated_at']} from `{_command(label, mode)}`.",
+        f"Generated {runs[0]['generated_at']} from `{command or _command(label, mode)}`.",
         (
             f"Every variant uses corpus `{runs[0]['corpus']}` ({runs[0]['corpus_stats']['documents']} documents), "
             f"embeddings `{runs[0]['config']['embedding_model']}`, the same {len(runs[0]['questions'])} questions, "
@@ -528,6 +576,33 @@ def render_comparison(runs: list[dict], label: str, mode: str) -> str:
         row("Labeled provisions intact in one retrievable unit", _intact),
         row("Median retrieval time", summary("median_retrieval_ms", _ms)),
     ]
+    intervals = bootstrap_comparison([run["questions"] for run in runs])
+    lines += [
+        "",
+        "## Uncertainty",
+        "",
+        (
+            "95% percentile bootstrap intervals use 10,000 draws of answerable source series. "
+            "Questions sharing a primary source series stay together, including across editions. "
+            "Each draw uses the same series for every variant."
+        ),
+        (
+            "A paired interval that excludes zero indicates a difference at the nominal 5% level "
+            "for that comparison. Intervals omit run-to-run variation and use no multiple-comparison correction."
+        ),
+        "",
+        f"| Variant | Recall@{k} 95% CI | MRR 95% CI | Recall@{k} change vs. {names[0]} (pp) | MRR change vs. {names[0]} |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for name, estimate in zip(names, intervals, strict=True):
+        recall, mrr, recall_delta, mrr_delta = estimate
+        change = (
+            f"{_format_interval(recall_delta, lambda x: f'{100 * x:+.2f}')} | "
+            f"{_format_interval(mrr_delta, lambda x: f'{x:+.4f}')}"
+            if name != names[0] else "- | -"
+        )
+        lines.append(f"| `{name}` | {_format_interval(recall, _pct)} | {_format_interval(mrr, _num)} | {change} |")
+
     for title, key in (("By Source Type", "by_source_type"), ("By Category", "by_category")):
         groups = list(runs[0][key])
         lines += ["", f"## {title}: Recall@{k} / MRR / Exceptions / Mean Context Tokens", "", header, rule]
@@ -595,6 +670,9 @@ def main(argv: list[str] | None = None) -> int:
         "--retrieval", action="store_const", const="retrieval", dest="mode",
         help="compare reranking and MMR settings",
     )
+    parser.add_argument("--corpus", type=Path, default=CORPUS_MANIFEST_PATH, help="corpus manifest to score")
+    parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH, help="question set to score")
+    parser.add_argument("--validate-only", action="store_true", help="check corpus files and labels without embedding")
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
     args = parser.parse_args(argv)
@@ -604,34 +682,52 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("backend.benchmark").setLevel(logging.INFO)
 
     variants = {"chunking": VARIANTS, "retrieval": retrieval_variants()}.get(args.mode, (configured_variant(),))
-    runs = []
+    chunks_by_strategy: dict[ChunkStrategy | None, list[ChunkedDocument]] = {}
     try:
-        for variant in variants:
-            logger.info(f"Running variant {variant.name}")
-            runs.append(run_benchmark(k=args.k, cache_dir=args.cache_dir, variant=variant))
-    except BenchmarkSetupError as e:
+        corpus, questions = load_corpus(args.corpus), load_questions(args.questions)
+        strategies = (None,) if args.validate_only else dict.fromkeys(variant.strategy for variant in variants)
+        for strategy in strategies:
+            chunks_by_strategy[strategy] = _checked_chunks(corpus, questions, strategy)
+    except (BenchmarkSetupError, OSError, ValidationError) as e:
         print(f"Benchmark inputs are invalid:\n{e}", file=sys.stderr)
         return 1
+    if args.validate_only:
+        print(f"Validated {len(questions)} questions against {len(corpus.documents)} documents.")
+        return 0
 
-    for run in runs:
+    inputs = "".join(
+        f" --{name} {shlex.quote(str(path))}"
+        for name, path, default in (
+            ("corpus", args.corpus, CORPUS_MANIFEST_PATH), ("questions", args.questions, QUESTIONS_PATH),
+        )
+        if path != default
+    )
+    if args.k != 5:
+        inputs += f" --k {args.k}"
+    command = _command(label, args.mode, inputs)
+
+    runs = []
+    for variant in variants:
+        logger.info("Running variant %s", variant.name)
+        run = _score_variant(
+            corpus, questions, chunks_by_strategy[variant.strategy], variant, args.k, args.cache_dir,
+        )
+        runs.append(run)
+        name = f"{label}-{variant.name}" if args.mode else label
+        md_path = _write(args.results_dir, name, run, render_report(run, name, command))
         s = run["summary"]
         print(
-            f"{run['variant']['name']}: recall@{args.k} {_pct(s['recall_at_k'])}, "
+            f"{variant.name}: recall@{args.k} {_pct(s['recall_at_k'])}, "
             f"exceptions {_pct(s['exception_coverage'])}, "
             f"wrong jurisdiction {s['wrong_jurisdiction_hits']}, wrong version {s['wrong_version_hits']}, "
             f"mean context tokens {_tokens(s['mean_context_tokens'])}, "
-            f"median retrieval {_ms(s['median_retrieval_ms'])}"
+            f"median retrieval {_ms(s['median_retrieval_ms'])}",
+            flush=True,
         )
 
     if args.mode:
-        command = _command(label, args.mode)
-        for run in runs:
-            name = f"{label}-{run['variant']['name']}"
-            _write(args.results_dir, name, run, render_report(run, name, command))
         md_path = args.results_dir / f"{label}.md"
-        md_path.write_text(render_comparison(runs, label, args.mode), encoding="utf-8")
-    else:
-        md_path = _write(args.results_dir, label, runs[0], render_report(runs[0], label))
+        md_path.write_text(render_comparison(runs, label, args.mode, command), encoding="utf-8")
     print(f"Wrote {_display(md_path)}")
     return 0
 
