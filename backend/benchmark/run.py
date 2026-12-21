@@ -61,12 +61,13 @@ from backend.benchmark.metrics import (
     summarize,
 )
 from backend.benchmark.uncertainty import Interval, bootstrap_comparison
-from backend.config import ChunkStrategy, settings
+from backend.config import MINILM_RERANK_MODEL, ChunkStrategy, settings
 from backend.generation.formatter import compute_response_metadata
 from backend.ingestion.extract import embedding_text
 from backend.retrieval.context import expand_to_section
 from backend.retrieval.hybrid_search import CorpusSnapshot, get_corpus_snapshot
 from backend.retrieval.pipeline import retrieve
+from backend.retrieval.rerank import top_rerank_probability
 from backend.retrieval.scope import resolve_scope
 
 logger = logging.getLogger("backend.benchmark.run")
@@ -130,7 +131,7 @@ def configured_variant() -> Variant:
 
 
 RERANK_MODELS = {
-    "minilm": "Xenova/ms-marco-MiniLM-L-12-v2",
+    "minilm": MINILM_RERANK_MODEL,
     "bge": "BAAI/bge-reranker-base",
 }
 MMR_LAMBDAS = (0.85, 0.7, 0.5)
@@ -239,6 +240,7 @@ def _run_question(
         context_tokens=context_tokens,
         duplicated_tokens=_duplicated_tokens(retrieval.passages, snapshot, context_tokens),
         retrieval_ms=retrieval_ms,
+        rerank_probability=top_rerank_probability(boosted),
     )
 
 
@@ -318,6 +320,7 @@ def _score_variant(
             questions, _retrievable_units(chunked, variant.parent_context),
         )
         today = date.today()
+        abstention_threshold = settings.rerank_abstention_threshold
         results = [_run_question_with_retries(q, corpus, source_ids, k, today) for q in questions]
 
     documents = corpus.by_id()
@@ -339,6 +342,7 @@ def _score_variant(
             "parent_context_max_tokens": settings.PARENT_CONTEXT_MAX_TOKENS,
             "rerank_model": variant.rerank_model,
             "rerank_candidates": settings.RERANK_CANDIDATES,
+            "rerank_abstention_threshold": abstention_threshold,
             "mmr_lambda": variant.mmr_lambda,
             "context_token_limit": CONTEXT_TOKEN_LIMIT,
             "embedding_model": settings.EMBEDDING_MODEL,

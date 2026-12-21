@@ -171,7 +171,7 @@ Retrieval runs on every user query and produces a ranked, token-budgeted context
 | Citation Lookup  | `citations.py`, `provisions.py` | `find_citations()`, `resolve_provision()` | Parses statute citations ("Wis. Stat. § 346.63(1)(a)", "Minn. Stat. § 169A.20, subd. 1", "Iowa Code § 321J.2(2)") and resolves each to its in-scope, effective text by rebuilding the section from its indexed chunks and walking the pinpoint markers. A resolved provision is placed ahead of the search results, carrying its publisher pinpoint link (`backend/sources/citation_styles.py`). A query that only asks for the provision is answered with its verbatim text without retrieval or generation. |
 | Query Expansion  | `query_expand.py`    | `enhance_query()`           | Expands law enforcement abbreviations (35 mappings in `abbreviations.py`), maps colloquialisms to legal terms (34 mappings in `legal_terms.py`), extracts exact statute numbers and case citations, resolves chapter hints.              |
 | Hybrid Search    | `hybrid_search.py`   | `execute_hybrid_search()`   | Runs **two parallel searches** within one scope: semantic (ChromaDB cosine similarity with the scope's `where` filter) and keyword (**BM25Okapi** ranked over in-scope chunks only). Results merged via **Reciprocal Rank Fusion** (k=60). |
-| Reranking (optional) | `rerank.py`      | `rerank()`                  | With `RERANK_MODEL` set, each search fetches `RERANK_CANDIDATES` and a local ONNX cross-encoder (fastembed) scores them against the expanded query, each chunk by its best window of 384 tokens so nothing falls past the model's 512-word-piece limit. Its ranking joins semantic and BM25 as a third RRF list, and its probability is the relevance the confidence score reads. |
+| Reranking (optional) | `rerank.py`      | `rerank()`                  | With `RERANK_MODEL` set, each search fetches `RERANK_CANDIDATES` and a local ONNX cross-encoder (fastembed) scores them against the expanded query. Each chunk keeps the best score across its windows. The reranker ranking joins semantic and BM25 as a third RRF list. |
 | Relevance Boost  | `relevnace_boost.py` | `apply_relevance_boost()`   | Applies multiplicative score adjustments: policy queries with local department sources boosted (×1.5), state jurisdiction (×1.2), exact statute match (×1.3), chapter hint match (×1.15).           |
 | MMR (optional)   | `mmr.py`             | `mmr_order()`               | With `MMR_LAMBDA` below 1, reorders the boosted results by maximal marginal relevance over their stored embeddings, so near-duplicate chunks do not take consecutive context slots. |
 | Cross-References | `cross_ref.py`       | `detect_cross_references()` | Parses cross-reference language ("see also §", "pursuant to §", "§ X applies", "Chapter X") to extract cited statute/chapter numbers.                                                                                                    |
@@ -479,7 +479,12 @@ For law enforcement environments with strict data sovereignty requirements:
 
 ### Confidence Scoring Algorithm
 
-Confidence is computed from retrieval signals alone — no extra LLM call. The algorithm in `formatter.py:compute_response_metadata()` sums four components:
+With a reranker cutoff configured, confidence is the highest reranker probability among retained hits across scopes.
+If the score is below the cutoff, `/api/chat` returns insufficient evidence before building a prompt or calling the answer model.
+The [MiniLM calibration report](backend/benchmark/results/abstention.md) documents the default cutoff and held-out results.
+Other rerankers can opt in with `RERANK_ABSTENTION_THRESHOLD`.
+
+Without a reranker cutoff, the confidence score sums these four components from the fused ranking.
 
 ```
 confidence = base + topic_relevance + rrf_strength + score_variance + source_diversity
@@ -489,7 +494,7 @@ confidence = base + topic_relevance + rrf_strength + score_variance + source_div
 | ------------------ | ---------- | ---------------------------------------------------------------------------------------- |
 | Base               | 0.20       | Constant floor — ensures a minimum score for any response                                |
 | Topic relevance    | 0.25       | Exact keyword match (statute/citation) or synonym match in top-3 results                 |
-| RRF score strength | 0.30       | Top result's RRF score normalized against theoretical max (rank-1 in both lists ≈ 0.033) |
+| RRF score strength | 0.30       | Top result's RRF score normalized against theoretical max (about 0.033 for two lists or 0.050 for three) |
 | Score variance     | 0.10       | High variance in top-5 scores indicates a dominant relevant result                       |
 | Source diversity   | 0.30       | +0.10 per distinct source file in top-5, capped at 0.30                                  |
 
@@ -502,7 +507,8 @@ confidence = base + topic_relevance + rrf_strength + score_variance + source_div
 - Source diversity: 3 distinct files → +0.10 × 3 = 0.30 (capped)
 - **Total: min(0.20 + 0.25 + 0.30 + 0.08 + 0.30, 1.0) = 1.0** → clamped to 1.0
 
-Final score clamped to [0.0, 1.0], rounded to 3 decimal places. `LOW_CONFIDENCE` flag triggers when confidence < 0.6.
+The RRF-based score is clamped to [0.0, 1.0] and rounded to three decimal places for display.
+`LOW_CONFIDENCE` triggers when the unrounded score is below 0.6.
 
 ### Jurisdiction and Effective-Date Scope
 

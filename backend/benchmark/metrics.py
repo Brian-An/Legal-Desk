@@ -87,6 +87,7 @@ class QuestionResult:
     # Wall time of retrieval, including the query embedding request.
     retrieval_ms: float = 0.0
     top_k: list[dict] = field(default_factory=list)
+    rerank_probability: float | None = None
 
 
 def evaluate_question(
@@ -100,6 +101,7 @@ def evaluate_question(
     context_tokens: int = 0,
     duplicated_tokens: int = 0,
     retrieval_ms: float = 0.0,
+    rerank_probability: float | None = None,
 ) -> QuestionResult:
     top_k = ranked[:k]
 
@@ -147,6 +149,7 @@ def evaluate_question(
         context_tokens=context_tokens,
         duplicated_tokens=duplicated_tokens,
         retrieval_ms=retrieval_ms,
+        rerank_probability=rerank_probability,
         top_k=[
             {
                 "rank": rank,

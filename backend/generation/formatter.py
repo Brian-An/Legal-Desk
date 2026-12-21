@@ -10,8 +10,10 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError
 
+from backend.config import settings
 from backend.generation.prompt import passage_excerpts
 from backend.generation.safety import build_safety_addendum
+from backend.retrieval.rerank import top_rerank_probability
 
 logger = logging.getLogger(__name__)
 
@@ -44,33 +46,17 @@ def _relevance(result: dict) -> float:
     return result.get("boosted_score", result.get("rrf_score", 0.0)) / (_RRF_MAX * lists / 2)
 
 
-def compute_response_metadata(
-    search_results: list[dict],
-    final_answer: str,
-    enhanced_query: dict,
-) -> dict:
-    """Compute confidence score (0.0-1.0) and boolean flags.
+def _rrf_confidence(search_results: list[dict], enhanced_query: dict) -> float:
+    """Compute the fallback confidence from the fused ranking.
 
     Confidence components:
         - topic_relevance: query synonyms found in top-3 result text/metadata (+0.25)
         - top_relevance: the top result's relevance (up to +0.30)
         - score_variance: spread between top-1 and top-5 scores (0.0 to +0.10)
         - distinct_sources: unique source files in top 5 (+0.10 each, cap +0.30)
-
-    Boolean flags:
-        - LOW_CONFIDENCE: confidence < 0.6
-        - OUTDATED_POSSIBLE: delegated to safety module
-        - JURISDICTION_NOTE: delegated to safety module
-        - USE_OF_FORCE_CAUTION: delegated to safety module
     """
     if not search_results:
-        return {
-            "confidence_score": 0.0,
-            "LOW_CONFIDENCE": True,
-            "OUTDATED_POSSIBLE": False,
-            "JURISDICTION_NOTE": False,
-            "USE_OF_FORCE_CAUTION": False,
-        }
+        return 0.0
 
     score = 0.20  # base score
 
@@ -120,12 +106,28 @@ def compute_response_metadata(
     })
     score += min(distinct_files * 0.10, 0.30)
 
-    # Clamp to [0.0, 1.0]
-    confidence = max(0.0, min(1.0, score))
+    return max(0.0, min(1.0, score))
+
+
+def compute_response_metadata(
+    search_results: list[dict],
+    final_answer: str,
+    enhanced_query: dict,
+) -> dict:
+    """Use the reranker probability when a cutoff is configured, with RRF as fallback."""
+    threshold = settings.rerank_abstention_threshold
+    probability = top_rerank_probability(search_results)
+    if threshold is not None and probability is not None:
+        confidence_score = probability
+        low_confidence = probability < threshold
+    else:
+        confidence = _rrf_confidence(search_results, enhanced_query)
+        confidence_score = round(confidence, 3)
+        low_confidence = confidence < 0.6
 
     return {
-        "confidence_score": round(confidence, 3),
-        "LOW_CONFIDENCE": confidence < 0.6,
+        "confidence_score": confidence_score,
+        "LOW_CONFIDENCE": low_confidence,
         "OUTDATED_POSSIBLE": False,  # set later by safety module
         "JURISDICTION_NOTE": False,  # set later by safety module
         "USE_OF_FORCE_CAUTION": False,  # set later by safety module

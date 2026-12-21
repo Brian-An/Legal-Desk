@@ -9,6 +9,10 @@ ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 # opinion paragraph, policy step), packed within its section without overlap.
 ChunkStrategy = Literal["window", "structural"]
 
+MINILM_RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-12-v2"
+# Held-out calibration in backend/benchmark/results/abstention.md.
+_MINILM_ABSTENTION_THRESHOLD = 0.10
+
 
 class Settings(BaseSettings):
 
@@ -61,6 +65,8 @@ class Settings(BaseSettings):
     RERANK_MODEL: str = ""
     # Candidates each search fetches for the reranker to rescore.
     RERANK_CANDIDATES: int = Field(default=50, gt=0)
+    # Override the calibrated cutoff, or provide one for a different model.
+    RERANK_ABSTENTION_THRESHOLD: float | None = Field(default=None, ge=0.0, le=1.0)
     # Maximal marginal relevance: the weight of relevance against similarity
     # to chunks ranked above. 1.0 ranks by relevance alone.
     MMR_LAMBDA: float = Field(default=1.0, ge=0.0, le=1.0)
@@ -87,6 +93,16 @@ class Settings(BaseSettings):
     # A Retry-After longer than this fails the request instead of waiting.
     SYNC_MAX_RETRY_AFTER_SECONDS: float = Field(default=300.0, ge=0)
     SYNC_TIMEOUT_SECONDS: float = Field(default=60.0, gt=0)
+
+    @property
+    def rerank_abstention_threshold(self) -> float | None:
+        if not self.RERANK_MODEL:
+            return None
+        if self.RERANK_ABSTENTION_THRESHOLD is not None:
+            return self.RERANK_ABSTENTION_THRESHOLD
+        if self.RERANK_MODEL.casefold() == MINILM_RERANK_MODEL.casefold():
+            return _MINILM_ABSTENTION_THRESHOLD
+        return None
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 

@@ -504,8 +504,9 @@ Replacing the RRF order with the reranker's order lowered recall@5 to 60.6% (Min
 Scoring chunks whole also hid the answer: 44% of window chunks exceed the 512 word pieces MiniLM and bge read, and for `wi-cdl-owi-conceptual` the answering subsection, § 346.63(5)(a), starts at word piece 850.
 The reranker therefore scores each chunk by its best window of whole lines of up to 384 tokens under the chunk's context header.
 
-The confidence score stays on the RRF scale, with a three-list maximum when reranked.
-Reading the cross-encoder's probability instead flagged 60% of unanswerable questions as LOW_CONFIDENCE, against 20%, but also 24% of answerable ones, against 6%, and five unanswerable questions are too few to recalibrate the threshold.
+This historical comparison used an RRF confidence score with a three-list maximum when reranked.
+At the time, using the cross-encoder probability flagged 60% of unanswerable questions and 24% of answerable questions, compared with 20% and 6% on the RRF scale.
+The [expanded abstention calibration](backend/benchmark/results/abstention.md) uses a separate held-out split.
 See `backend/benchmark/results/retrieval.md` for the breakdown by source type and category and the questions where the settings differ.
 
 ## Interpretation Guide

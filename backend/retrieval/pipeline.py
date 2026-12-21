@@ -26,7 +26,7 @@ from backend.retrieval.mmr import mmr_order
 from backend.retrieval.provisions import ProvisionLookup, resolve_provision
 from backend.retrieval.query_expand import enhance_query
 from backend.retrieval.relevnace_boost import apply_relevance_boost
-from backend.retrieval.rerank import rerank
+from backend.retrieval.rerank import rerank, top_rerank_probability
 from backend.retrieval.scope import RetrievalScope
 
 logger = logging.getLogger(__name__)
@@ -85,8 +85,8 @@ def _pin(ranked: list[dict], lookups: tuple[ProvisionLookup, ...]) -> list[dict]
     top = max((_score(r) for r in ranked), default=0.0)
     # A pinned provision shares the top result's scale, which the confidence
     # score reads from whether the results were reranked.
-    reranked = [r["rerank_score"] for r in ranked if "rerank_score" in r]
-    relevance = {"rerank_score": max(reranked)} if reranked else {}
+    probability = top_rerank_probability(ranked)
+    relevance = {"rerank_score": probability} if probability is not None else {}
     pinned = [
         lookup.provision.as_ranked_chunk(top, settings.PARENT_CONTEXT_MAX_TOKENS) | relevance
         for lookup in lookups if lookup.provision
