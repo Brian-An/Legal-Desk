@@ -1,0 +1,60 @@
+backend/config.py
+  s_d643b023cb5430::t_68ccac840f9690 13-14
+  s_d643b023cb5430::t_c0c73fc753a925 12,68-69,97-105
+  s_d643b023cb5430::t_36468e41fbd33a 15
+  s_d643b023cb5430::t_29a05152797950 106
+backend/retrieval/pipeline.py
+  s_d643b023cb5430::t_0434bbd9f778a6 29,88-89
+backend/benchmark/results/abstention.md
+  s_d643b023cb5430::t_7560c93a4d03bc 5
+  s_d643b023cb5430::t_d8da74396e425d 1-4,6-21
+backend/generation/formatter.py
+  s_d643b023cb5430::t_280b8ae3510911 13,16,49-50,59,109-126,129-130
+backend/benchmark/abstention.py
+  s_d643b023cb5430::t_3f3280f38087a5 1-123,125-127,130,134-149,152-154,156,158-167,169-173
+  s_d643b023cb5430::t_cae8b95e84c91f 155,157,168
+  s_d643b023cb5430::t_82f174a34e5d03 124,128-129,131-133,150-151
+backend/tests/test_api.py
+  s_d643b023cb5430::t_ea96fdb17a9c68 3,7,10,120-127,132,135-144,146-154,156-161
+  s_d643b023cb5430::t_3ba2ee41666d69 128-130,133-134,145,155
+  s_d643b023cb5430::t_307addb5aae1eb 131
+backend/benchmark/metrics.py
+  s_d643b023cb5430::t_6fe03afffe163c 90,104,152
+backend/api/routes.py
+  s_d643b023cb5430::t_282fba4a7067c9 126,190-192
+  s_d643b023cb5430::t_9b629ddae9ba8e 46,130,186-189,193,203
+backend/retrieval/rerank.py
+  s_d643b023cb5430::t_ba9a2a4063ac52 50-52
+  s_d643b023cb5430::t_ed0b4a84cfcd18 53-54
+README.md
+  s_d643b023cb5430::t_550e35c9b654e4 544-545,553
+  s_d643b023cb5430::t_512c249f4feb11 604
+  s_d643b023cb5430::t_065bc3021dc8cb 546-552
+TESTS.MD
+  s_d643b023cb5430::t_dea530be6c937a 507-509
+backend/benchmark/run.py
+  s_d643b023cb5430::t_2ae437928e3bd6 323,345
+  s_d643b023cb5430::t_13abdbaf4d7638 64,70,134
+  s_d643b023cb5430::t_e245baa9d97096 243
+ARCHITECTURE.MD
+  s_d643b023cb5430::t_a254988fec2ead 174,482-487,497,510-511
+backend/tests/test_benchmark.py
+  s_d643b023cb5430::t_09dec00430d5d3 11,233-250
+  s_d643b023cb5430::t_b0c8e01226eb4d 251-252
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cd1bab99e173373e2f7d7f7e7b25a77d2e5066f6",
+  "prompts": {},
+  "sessions": {
+    "s_d643b023cb5430": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29662-3c1d-7203-8c43-d40e3207ae2e",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "brian-an <brian.an0906@hotmail.com>"
+    }
+  }
+}
