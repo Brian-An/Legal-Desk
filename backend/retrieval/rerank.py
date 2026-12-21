@@ -47,6 +47,11 @@ def _probability(logit: float) -> float:
     return 1.0 / (1.0 + math.exp(-logit))
 
 
+def top_rerank_probability(ranked: list[dict]) -> float | None:
+    """Highest relevance probability among the retained results across scopes."""
+    return max((hit["rerank_score"] for hit in ranked if "rerank_score" in hit), default=None)
+
+
 def windows(chunk: dict, max_tokens: int) -> list[str]:
     """``chunk``'s text as consecutive runs of whole lines of at most ``max_tokens``.
 

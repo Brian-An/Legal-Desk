@@ -541,6 +541,16 @@ The [expanded chunking comparison](backend/benchmark/results/expanded-chunking.m
 `python -m backend.benchmark.run --chunking --label expanded-chunking` compares window, rule-part, and rule-part-with-section chunking.
 `python -m backend.benchmark.run --retrieval --label expanded-retrieval` compares cross-encoder reranking and MMR settings.
 
+The [MiniLM abstention report](backend/benchmark/results/abstention.md) shows the threshold trade-off on held-out questions from the expanded set.
+With MiniLM enabled, `/api/chat` skips the answer model below the calibrated cutoff and reports that it could not find an answer in the indexed sources.
+
+```bash
+RERANK_MODEL=Xenova/ms-marco-MiniLM-L-12-v2 python -m backend.benchmark.run --label minilm-scores
+python -m backend.benchmark.abstention backend/benchmark/results/minilm-scores.json
+```
+
+Add `--plot <image.png>` to the second command to save the curve with Matplotlib installed.
+
 Both comparisons report 95% bootstrap confidence intervals for recall and MRR, including paired changes from the first variant.
 The bootstrap samples source series so that questions drawing on the same source and its editions stay together.
 A paired interval that excludes zero indicates a difference at the nominal 5% level for that comparison.
@@ -591,6 +601,7 @@ All settings are managed via environment variables loaded from `.env` through `p
 | `PARENT_CONTEXT_MAX_TOKENS` | `1000`                   | Largest section sent whole; longer sections send the lead-in and definitions around the hit |
 | `RERANK_MODEL`           | `""`                        | Local cross-encoder (a fastembed `TextCrossEncoder` name) whose ranking of search candidates joins the RRF fusion; empty for none |
 | `RERANK_CANDIDATES`      | `50`                        | Candidates each search fetches for the reranker                |
+| `RERANK_ABSTENTION_THRESHOLD` | `0.10` for MiniLM | Probability cutoff for an enabled reranker. Other models require an explicit cutoff. |
 | `MMR_LAMBDA`             | `1.0`                       | Maximal marginal relevance weight of relevance against similarity to higher-ranked chunks; `1.0` turns MMR off |
 | `SYNC_REQUEST_INTERVAL_SECONDS` | `1.0`                | Minimum delay between requests to the same publisher host  |
 | `SYNC_MAX_ATTEMPTS`      | `4`                         | Attempts per download before the sync fails                |

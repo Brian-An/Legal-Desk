@@ -43,6 +43,7 @@ from backend.retrieval.context import describe_passage
 from backend.retrieval.hybrid_search import indexed_jurisdictions
 from backend.retrieval.pipeline import RetrievalResult, retrieve
 from backend.retrieval.provisions import LookupStatus, ProvisionLookup, resolve_provision
+from backend.retrieval.rerank import top_rerank_probability
 from backend.retrieval.scope import STATE_NAMES, ScopeResolution, resolve_scope
 
 router = APIRouter()
@@ -122,11 +123,11 @@ def _no_evidence_answer(resolution: ScopeResolution) -> str:
     )
 
 
-def _insufficient(answer: str, scope_info: ScopeInfo) -> ChatResponse:
+def _insufficient(answer: str, scope_info: ScopeInfo, *, confidence_score: float = 0.0) -> ChatResponse:
     return ChatResponse(
         answer=answer,
         evidence_status="insufficient",
-        confidence_score=0.0,
+        confidence_score=confidence_score,
         flags=ResponseFlags(LOW_CONFIDENCE=True),
         disclaimer=DISCLAIMER,
         scope=scope_info,
@@ -182,6 +183,14 @@ async def chat(request: ChatRequest, caller: Caller):
         if not passages:
             return _insufficient(_no_evidence_answer(resolution), scope_info)
 
+        ranked = retrieval.ranked
+        threshold = settings.rerank_abstention_threshold
+        probability = top_rerank_probability(ranked)
+        if threshold is not None and probability is not None and probability < threshold:
+            return _insufficient(
+                "I couldn't find an answer in the indexed sources.", scope_info, confidence_score=probability,
+            )
+
         # 3. Build prompt
         prompt = build_prompt(request.query, passages, resolution.scopes)
         system_prompt = get_system_prompt()
@@ -191,7 +200,7 @@ async def chat(request: ChatRequest, caller: Caller):
 
         # 5. Check citations against the passages sent to the model
         formatted = format_response(
-            raw_response, retrieval.ranked, retrieval.enhanced, request.query, passages,
+            raw_response, ranked, retrieval.enhanced, request.query, passages,
         )
         return ChatResponse(**formatted, scope=scope_info)
 

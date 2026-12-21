@@ -1,10 +1,13 @@
 """Tests for the API layer (routes, middleware, response format)."""
 
+from dataclasses import replace
 from datetime import date
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
 
+from backend.config import MINILM_RERANK_MODEL, settings
 from backend.main import app
 from backend.generation.formatter import DISCLAIMER
 from backend.retrieval.pipeline import RetrievalResult, ScopedEvidence
@@ -114,6 +117,48 @@ class TestHealthEndpoint:
 
 
 class TestChatEndpoint:
+    @pytest.mark.parametrize(
+        ("model", "probability", "abstains"),
+        [("custom", 0.49, True), ("custom", 0.50, False), ("", None, False)],
+    )
+    def test_reranker_cutoff(self, monkeypatch, model, probability, abstains):
+        monkeypatch.setattr(settings, "RERANK_MODEL", model)
+        monkeypatch.setattr(settings, "RERANK_ABSTENTION_THRESHOLD", 0.50)
+        evidence = _MOCK_RETRIEVAL.evidence[0]
+        if probability is None:
+            ranked = [{**evidence.ranked[0], "boosted_score": 0.0033}]
+        else:
+            # Fused rank and reranker probability can order the hits differently.
+            ranked = [
+                {**evidence.ranked[0], "rerank_score": 0.01},
+                {**evidence.ranked[0], "id": "c2", "boosted_score": 0.03, "rerank_score": probability},
+            ]
+        retrieval = replace(_MOCK_RETRIEVAL, evidence=(replace(evidence, ranked=ranked),))
+        draft = '{"complete":true,"paragraphs":[{"text":"A supported answer.","citations":[{"passage":1,"excerpt":1}]}]}'
+
+        with patch("backend.api.routes.indexed_jurisdictions", return_value={"us-wi"}), \
+                patch("backend.api.routes.retrieve", return_value=retrieval), \
+                patch("backend.api.routes.generate_response", return_value=draft) as generate:
+            response = client.post("/api/chat", json={"query": "What is OWI?"})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["confidence_score"] == (0.33 if probability is None else probability)
+        if abstains:
+            generate.assert_not_called()
+            assert data["evidence_status"] == "insufficient"
+            assert "indexed sources" in data["answer"]
+            assert data["flags"]["LOW_CONFIDENCE"]
+            assert data["sources"] == data["answer_paragraphs"] == []
+        else:
+            generate.assert_called_once()
+            assert data["evidence_status"] == "supported"
+            assert data["flags"]["LOW_CONFIDENCE"] is (probability is None)
+
+    def test_minilm_has_a_default_cutoff(self, monkeypatch):
+        monkeypatch.setattr(settings, "RERANK_MODEL", MINILM_RERANK_MODEL)
+        monkeypatch.setattr(settings, "RERANK_ABSTENTION_THRESHOLD", None)
+        assert settings.rerank_abstention_threshold is not None
+
     def test_chat_success(self):
         patches = _patch_pipeline()
         for p in patches:

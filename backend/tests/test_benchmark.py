@@ -8,6 +8,7 @@ import pytest
 from openai import APIConnectionError
 from pydantic import ValidationError
 
+from backend.benchmark.abstention import Score, curve, operating_point, split
 from backend.benchmark.dataset import (
     Category,
     Corpus,
@@ -227,6 +228,26 @@ class TestSummaries:
         total, split = provision_chunk_coverage((question,), chunks)
         assert total == 2
         assert split == [BATTERY.citation]
+
+
+class TestAbstentionCalibration:
+    def test_holdout_keeps_source_editions_together(self):
+        scores = [
+            Score(f"{series}-{edition}", series, 0.90)
+            for series in ("law-a", "law-b") for edition in ("old", "new")
+        ] + [Score("absent-a", None, 0.10), Score("absent-b", None, 0.10)]
+        calibration, held_out = split(scores)
+        assert len(calibration) == len(held_out) == 3
+        assert {s.source_series for s in calibration if s.source_series}.isdisjoint(
+            s.source_series for s in held_out if s.source_series
+        )
+
+    def test_cutoff_respects_the_false_abstention_limit(self):
+        scores = [Score(f"answer-{i}", "law", probability) for i, probability in enumerate([0.30] + [0.90] * 9)]
+        scores += [Score("absent-a", None, 0.35), Score("absent-b", None, 0.90)]
+        selected = operating_point(curve(scores))
+        assert selected.threshold == 0.36
+        assert selected.answerable_flagged == selected.unanswerable_flagged == 1
 
 
 # ---------------------------------------------------------------------------
